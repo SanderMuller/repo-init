@@ -96,7 +96,7 @@ PRESET_OWNED = [
 # does not accept them, so a stub that passes one fails at runtime.
 DEPRECATED_PRESET_ARGS = ["instanceOf:", "if:", "earlyReturn:"]
 
-DEP_LINE = re.compile(r'^\s+- "sandermuller/rector-preset: ~\d+\.\d+\.0"', re.M)
+DEP_LINE = re.compile(r'^\s+- "sandermuller/rector-preset: \^\d+\.\d+"', re.M)
 DEPS = REPO_ROOT / "references" / "per-category-deps.yml"
 
 exit_code = 0
@@ -165,7 +165,7 @@ def check_preset_matches_doc(category: str, text: str, doc_rows: dict[str, str])
 
 def check_dependency_listed() -> None:
     if not DEP_LINE.search(DEPS.read_text()):
-        fail("references/per-category-deps.yml does not list sandermuller/rector-preset with a ~X.Y.0 constraint")
+        fail("references/per-category-deps.yml does not list sandermuller/rector-preset with a ^X.Y constraint")
 
 
 def expected_categories() -> list[str]:

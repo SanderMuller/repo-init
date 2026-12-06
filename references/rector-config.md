@@ -8,9 +8,11 @@ question — either side can be the stale one.
 ## The preset
 
 Every stub builds on `sandermuller/rector-preset`, a shared `require-dev`
-dependency (see `shared-dev-deps.md`). Its version follows Rector's minor:
-`~2.8.0` requires `rector/rector: ~2.8.0`. Bump the preset to move Rector to a
-new minor. The preset's own README
+dependency (see `shared-dev-deps.md`). Its version follows Rector's minor, and
+each release caps Rector at that minor: preset 2.9.x requires
+`rector/rector: ~2.9.2`. Projects require the preset with `^2.9`, so
+`composer update` moves the preset and Rector to a new minor together. A
+`~X.Y.Z` constraint holds both on one minor. The preset's own README
 (`vendor/sandermuller/rector-preset/README.md`) is the full reference; this file
 records what repo-init relies on.
 
@@ -100,7 +102,7 @@ A project leaves out one detected extension set with `withoutSets: [...]`, for
 example `withoutSets: [HihahoSetList::ALL]` in a project that runs single
 hihaho rules. The other detected sets stay on. The preset throws for a set it
 did not detect. `withoutSets` needs rector-preset 2.8.1 or later: 2.8.0
-fails on the unknown parameter, so a project that uses it requires `~2.8.1`.
+fails on the unknown parameter. The canonical `^2.9` constraint covers it.
 
 ## `withSkip` — laravel-project reference list
 

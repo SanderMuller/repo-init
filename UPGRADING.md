@@ -20,6 +20,14 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.24.x → 1.25.0 (rector-preset caret constraint)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit`; the upgrade phase asks before it changes the constraint.
+
+- **`sandermuller/rector-preset` uses `^2.9`, not `~2.8.0`.** With a `~X.Y.0` constraint, `composer update` and `composer bump` never reach the next preset minor, so Rector also stays on one minor. Each preset release caps `rector/rector` at its own minor (preset 2.9.x requires `rector/rector: ~2.9.2`), so the caret moves both together when the preset releases a new minor. The audit flags a `~X.Y.Z` constraint, and a caret below `^2.9`, as NON-CANONICAL. The upgrade phase offers `^X.Y` at the installed minor or `^2.9`, whichever is higher.
+
+---
+
 ## 1.23.x → 1.24.0 (laravel-project rule packs)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on a `laravel-project`; the upgrade phase adds the packages and asks before each config edit.
