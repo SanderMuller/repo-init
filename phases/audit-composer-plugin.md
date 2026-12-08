@@ -32,7 +32,7 @@ Detect `test-framework` from existing deps (`pestphp/pest` vs `phpunit/phpunit`)
 - [ ] `phpstan-baseline.neon`
 - [ ] `rector.php`
 - [ ] `phpunit.xml` (if test-framework=phpunit) OR `tests/Pest.php` (if pest)
-- [ ] 6 shared workflows (`phpstan.yml`, `pint-check.yml`, `rector-check.yml`, `cache-prune.yml`, `zizmor.yml`, `update-changelog.yml`) + `run-tests.yml` (PHP-only matrix, no Laravel axis)
+- [ ] 6 shared workflows (`phpstan.yml`, `pint-check.yml`, `rector-check.yml`, `cache-prune.yml`, `zizmor.yml`, `update-changelog.yml`) + `.github/scripts/prepend-changelog.sh` + `run-tests.yml` (PHP-only matrix, no Laravel axis)
 - [ ] `.github/zizmor.yml` (zizmor rule config — disables `unpinned-uses`, since every workflow here is tag-pinned by convention)
 - [ ] `.github/dependabot.yml`
 

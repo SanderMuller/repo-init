@@ -40,6 +40,7 @@ Check each expected path. If absent, mark MISSING and add to the report.
 - [ ] `.github/workflows/zizmor.yml`
 - [ ] `.github/workflows/run-tests.yml`
 - [ ] `.github/workflows/update-changelog.yml`
+- [ ] `.github/scripts/prepend-changelog.sh` (run by `update-changelog.yml`)
 - [ ] `.github/zizmor.yml` (zizmor rule config — disables `unpinned-uses`, since every workflow here is tag-pinned by convention)
 - [ ] `.github/dependabot.yml`
 

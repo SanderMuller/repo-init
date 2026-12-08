@@ -23,6 +23,7 @@ CANONICAL_CHECKS=(
     "SanderMuller/laravel-queue-insights laravel-package .github/workflows/pint-check.yml stubs/shared/.github/workflows/pint-check.yml"
     "SanderMuller/laravel-queue-insights laravel-package .github/workflows/rector-check.yml stubs/shared/.github/workflows/rector-check.yml"
     "SanderMuller/laravel-queue-insights laravel-package .github/workflows/update-changelog.yml stubs/shared/.github/workflows/update-changelog.yml"
+    "SanderMuller/laravel-queue-insights laravel-package .github/scripts/prepend-changelog.sh stubs/shared/.github/scripts/prepend-changelog.sh"
 
     "SanderMuller/solana-pubkey php-package .lpv stubs/php-package/.lpv"
     "SanderMuller/solana-pubkey php-package pint.json stubs/shared/pint.json"

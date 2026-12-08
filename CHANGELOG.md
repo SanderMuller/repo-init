@@ -218,20 +218,6 @@ Raise the floor and drop both packages in one pass:
 ```bash
 composer remove --dev rector/type-perfect symplify/phpstan-extensions --no-update
 composer require --dev tomasvotruba/type-coverage:^2.3 symplify/phpstan-rules:^14.12
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 `UPGRADING.md` carries the full migration.
@@ -330,21 +316,6 @@ Additive. Re-running `audit` on an already-scaffolded `laravel-project` surfaces
 ```bash
 composer global update sandermuller/repo-init
 composer global exec -- boost sync --scope=user --all
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 **Full Changelog**: [https://github.com/SanderMuller/repo-init/compare/1.12.0...1.13.0](https://github.com/SanderMuller/repo-init/compare/1.12.0...1.13.0)
@@ -380,22 +351,6 @@ Additive for repo-init itself. Re-running `audit` on an already-scaffolded repo 
 ```bash
 composer global update sandermuller/repo-init
 composer global exec -- boost sync --scope=user --all
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 **Full Changelog**: [https://github.com/SanderMuller/repo-init/compare/1.11.0...1.12.0](https://github.com/SanderMuller/repo-init/compare/1.11.0...1.12.0)
@@ -427,23 +382,6 @@ Run the `upgrade` phase for the repo's category — it carries the atomic Pest 4
 ```bash
 composer global update sandermuller/repo-init
 composer global exec -- boost sync --scope=user --all
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 **Full Changelog**: [https://github.com/SanderMuller/repo-init/compare/1.10.0...1.11.0](https://github.com/SanderMuller/repo-init/compare/1.10.0...1.11.0)
@@ -461,24 +399,6 @@ The tag left the interactive skill-tag picker. The stub hard-codes it:
 
 ```php
 ->withTags(['voice'__SKILL_TAGS__])
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 `__SKILL_TAGS__` now renders each picked tag with a **leading** comma (`, 'php', 'jira'`), so both cases substitute exactly, with no cleanup step:
@@ -545,25 +465,6 @@ Audit phases gained a HIGH-severity rule for the duplicate registration. Upgrade
 ```bash
 composer remove --dev rector/type-perfect --no-update
 composer require --dev tomasvotruba/type-coverage:^2.3
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 `--no-update` keeps the removal a pure `composer.json` edit, so `vendor/` never holds both packages. Running a plain `composer remove` first resolves immediately and leaves `parameters.type_perfect:` in `phpstan.neon.dist` unregistered while `type-coverage` is still below 2.3 — PHPStan then fails boot the other way.
@@ -950,37 +851,6 @@ The new contract:
 ```bash
 composer global update sandermuller/repo-init
 composer global exec -- boost sync --scope=user --all
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 For existing scaffolded packages, the next audit walk will surface the `sandermuller/package-boost-php: true` entry as MEDIUM-stale. The upgrade phase handles removal correctly — bump first, then drop the entry.
@@ -1064,39 +934,6 @@ Doc reconciliation only — the published archive content is identical to 0.8.1:
 ```bash
 composer global update sandermuller/repo-init
 composer global exec -- boost sync --scope=user --all
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 No further steps. Scaffold output, the `repo-init` skill, audit/upgrade phases, stubs — all identical to 0.8.1.
@@ -1134,40 +971,6 @@ If you installed 0.8.0:
 ```bash
 composer global update sandermuller/repo-init
 composer global exec -- boost sync --scope=user --all
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 The Composer archive for 0.8.1 contains the full stub tree; downstream scaffolders that broke on 0.8.0 work again.
@@ -1189,41 +992,6 @@ Full changelog at [CHANGELOG.md](https://github.com/SanderMuller/repo-init/blob/
 ```bash
 composer global require sandermuller/repo-init
 composer global exec -- boost sync --scope=user --all
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 The `composer global exec --` form runs `boost` from Composer's global `vendor/bin/` regardless of the user's current directory; the literal `--` stops Composer from interpreting boost's flags as its own. `--scope=user --all` publishes every globally-installed package's `resources/boost/skills/` into `~/.{agent}/skills/<vendor>__<package>/`. See `references/boost-core-user-scope.md` for the full contract.
@@ -1240,41 +1008,6 @@ repo-init now uses the shared `sandermuller/boost-skills` library (code-review, 
 
 ```bash
 gh release create X.Y.Z --notes-file internal/release-notes-X.Y.Z.md
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 repo-init already shipped this workflow as a stub for scaffolded packages (`stubs/shared/.github/workflows/update-changelog.yml`); it now also runs on repo-init itself. `CONTRIBUTING.md` + `RELEASING.md` updated to match.
@@ -1321,41 +1054,6 @@ vendor/bin/boost sync           # was: composer boost:sync
 
 # After `composer global require` (any cwd):
 composer global exec -- boost sync --scope=user --all   # new: global skill refresh
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 `stubs/shared/boost.php` + repo-init's own `boost.php` docblocks updated accordingly.
@@ -1385,41 +1083,6 @@ Upgrade repo-init itself:
 ```bash
 composer global update sandermuller/repo-init
 composer global exec -- boost sync --scope=user --all
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 
 For an existing scaffolded repo:

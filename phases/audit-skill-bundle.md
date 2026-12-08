@@ -25,6 +25,7 @@ None for `skill-bundle`. The category has no sub-flags.
 - [ ] `.github/workflows/cache-prune.yml`
 - [ ] `.github/workflows/zizmor.yml`
 - [ ] `.github/workflows/update-changelog.yml`
+- [ ] `.github/scripts/prepend-changelog.sh` (run by `update-changelog.yml`)
 - [ ] `.github/zizmor.yml` (zizmor rule config — disables `unpinned-uses`, since every workflow here is tag-pinned by convention)
 - [ ] `.github/dependabot.yml`
 

@@ -21,6 +21,7 @@ Per-file declaration of how the upgrade phase reconciles a stub against an exist
 - `.github/workflows/zizmor.yml`
 - `.github/zizmor.yml`
 - `.github/workflows/update-changelog.yml`
+- `.github/scripts/prepend-changelog.sh`
 - `.github/dependabot.yml`
 - `tests/Pest.php` (pest-only; replaced when test-framework is pest)
 - `phpunit.xml` (phpunit-only)
