@@ -11,7 +11,7 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 <!-- verified-sha: cf44d13fa010b39c6e71a29d69a6b56c5e6b4524 -->
 
-## Fixed
+### Fixed
 
 - The local Sentry receiver stays off by default in a local checkout with a real DSN. With 1.26.0, such a checkout sent each event to sentry.io and to the receiver, with the checkout name as `server_name`. Audit flags a `config/sentry.php` default that ignores the DSN. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#1260--1261-local-sentry-receiver-fixes).
 - Upgrade sets `SENTRY_SPOTLIGHT=false` in `phpunit.xml`, so a `.env` value cannot turn the receiver on in the test suite, and lists the keys in `.env.example` commented out.
