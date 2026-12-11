@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.26.1](https://github.com/sandermuller/repo-init/compare/1.26.0...1.26.1) - 2026-12-11
+
+<!-- verified-sha: cf44d13fa010b39c6e71a29d69a6b56c5e6b4524 -->
+
+## Fixed
+
+- The local Sentry receiver stays off by default in a local checkout with a real DSN. With 1.26.0, such a checkout sent each event to sentry.io and to the receiver, with the checkout name as `server_name`. Audit flags a `config/sentry.php` default that ignores the DSN. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#1260--1261-local-sentry-receiver-fixes).
+- Upgrade sets `SENTRY_SPOTLIGHT=false` in `phpunit.xml`, so a `.env` value cannot turn the receiver on in the test suite, and lists the keys in `.env.example` commented out.
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.26.0...1.26.1>
+
 ## [1.26.0](https://github.com/sandermuller/repo-init/compare/1.25.0...1.26.0) - 2026-12-11
 
 <!-- verified-sha: 7c1101160720cb153199624e4844eb0c86506568 -->
