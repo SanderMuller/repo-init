@@ -573,6 +573,17 @@ Blade PHP is a multi-line `@php ... @endphp` block, never the single-line `@php(
 
 Stubs: `stubs/laravel-project/.ai/rules/views.md`, `stubs/laravel-project/tests/Unit/Blade/InlinePhpDirectiveTest.php`.
 
+### 5.10 Local Sentry receiver (`references/laravel-local-sentry.md`)
+
+`laravel-project` only, and only when the app already requires `sentry/sentry-laravel`. In local development the app sends events to a receiver on `http://localhost:8979`; `tools/verify/sentry-events.mjs` reads the events of one checkout. repo-init owns the app side and the `composer sentry` start command, not how a Mac keeps the receiver running, and never adds the Sentry package. Bootstrap skips it.
+
+- `config/sentry.php` and `config/logging.php` — edits, not copies. `logging.php` changes only when errors reach Sentry through a log channel.
+- `app/Providers/LocalSentryServiceProvider.php` — Context keys `workspace` and `agent_peer`, registered in the one place the app registers providers.
+- `composer sentry` — starts the receiver, or shows the events of the one that already runs.
+- `'sentry-local'` in `withTags()` — syncs the `local-sentry-events` skill from `sandermuller/boost-skills` 2.71.0 or later.
+
+Stubs: `stubs/laravel-local-sentry/app/Providers/LocalSentryServiceProvider.php`, `stubs/laravel-local-sentry/tools/verify/sentry-events.mjs`.
+
 ---
 
 ## 6. Never-Touch List (`checklists/per-category-never-touch.md`)

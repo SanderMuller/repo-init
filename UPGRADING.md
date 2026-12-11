@@ -20,6 +20,16 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.25.x → 1.26.0 (local Sentry receiver)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on a `laravel-project` that requires `sentry/sentry-laravel`; the upgrade phase asks before each change.
+
+- **App side of the local Sentry receiver.** In local development the app sends its Sentry events to `http://localhost:8979`, and `tools/verify/sentry-events.mjs` reads the events of one checkout. The parts: edits to `config/sentry.php` and, where errors go through a log channel, `config/logging.php`; a new `LocalSentryServiceProvider` stub; the reader stub; a `composer sentry` script that starts the receiver or shows its events; and the `sentry-local` skill tag, which needs `sandermuller/boost-skills` `^2.71`. See `references/laravel-local-sentry.md`.
+- **No new dependency.** repo-init does not add `sentry/sentry-laravel`, and bootstrap skips this. How a Mac keeps the receiver running is out of scope; `composer sentry` runs it in a terminal tab.
+- **sentry-php 5 is not covered.** 5.0 removes `spotlight_url`.
+
+---
+
 ## 1.24.x → 1.25.0 (rector-preset caret constraint)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit`; the upgrade phase asks before it changes the constraint.

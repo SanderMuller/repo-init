@@ -216,6 +216,13 @@ that the previous PHPStan run wrote. The order stays: Rector output must still
 pass PHPStan. Run `composer phpstan` once more after a change that adds calls,
 then `composer rector`.
 
+### The local Sentry receiver (laravel-project)
+
+Only when the app requires `sentry/sentry-laravel`. One extra key, `sentry`,
+in `merge-keys` mode. The exact value and the reasons are in
+`references/laravel-local-sentry.md`, "`composer sentry`". Never add the
+receiver to `dev`.
+
 ## Merge semantics
 
 - New target (bootstrap): write the full scripts block as composed above.

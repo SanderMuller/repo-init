@@ -207,6 +207,21 @@ Same logic as `audit-laravel-package.md` §OUTDATED — apply each file's mode f
 - [ ] **`config/app.php` `debug`** (HIGH severity): the value must be cast to `bool` and default to `false`. Both the inline `(bool) env('APP_DEBUG', false)` shape and hihaho's assign-`false`-then-override shape are canonical. Flag a default of `true` or a missing cast.
 - [ ] **`config/hashing.php` lowering the bcrypt rounds** (LOW severity): only applies when the app publishes the file. The framework default is already `env('BCRYPT_ROUNDS', 12)`, so an unpublished `config/hashing.php` is canonical and is NOT a finding. Flag only a published file that sets fewer than 12 rounds or turns `verify` off.
 
+### Local Sentry receiver (see `$REPO_INIT_HOME/references/laravel-local-sentry.md`)
+
+Only when `sentry/sentry-laravel` is in `require`. Without it, report one informational line ("no Sentry SDK; the local receiver does not apply") and skip this section. Never report the missing package as MISSING.
+
+- [ ] **Version floors** (MEDIUM severity): the floors in the reference table "Version floors" (read the installed versions from `composer.lock`). On sentry-php 5, report the section as NEEDS-CONFIRMATION and stop: 5.0 removes `spotlight_url`.
+- [ ] **`config/sentry.php` without the local receiver** (MEDIUM severity): `spotlight` must be `env('SENTRY_SPOTLIGHT', env('APP_ENV') === 'local') === true` (directly or through a variable), `spotlight_url` must read `env('SENTRY_SPOTLIGHT_URL', ...)`, and `server_name` must be `basename(base_path())` only when Spotlight is on. Flag a commented-out `spotlight` line, a `spotlight` that can be a string (the SDK then does not boot without a DSN), a `spotlight_url` without `env()`, and a default on port 8969. Do not flag a default other than `http://localhost:8979`: the receiver URL can change, and `SENTRY_SPOTLIGHT_URL` is the one place to change it.
+- [ ] **No error path to the receiver** (MEDIUM severity): find how errors reach Sentry. When a `sentry` log channel joins the stack only under a DSN condition (`$sentryEnabled` in hihaho and mijntp), flag that condition when it does not also accept Spotlight. An app that calls `Integration::handles($exceptions)` in `bootstrap/app.php` needs no `logging.php` change.
+- [ ] **`sentry` log channel below `warning` in local** (MEDIUM severity; only when the channel joins the stack under Spotlight): a `level` that resolves to `debug` or `info` locally, for example `env('LOG_LEVEL', 'debug')`, sends each log line as an event: a cost per line, and noise in the stream.
+- [ ] **Exceptions reported twice** (MEDIUM severity): the app calls `Integration::handles($exceptions)` AND a `sentry` log channel at `error` or lower joins the stack. The handler and the channel can then each send the same exception. No reference app has both paths, so this is NEEDS-CONFIRMATION: report one exception and count the events with `node tools/verify/sentry-events.mjs --since 5m`. Keep one path when it arrives twice.
+- [ ] **No `workspace` / `agent_peer` Context** (LOW severity): MISSING when no code adds both Context keys under the Spotlight + local guard. Any class is fine; `stubs/laravel-local-sentry/app/Providers/LocalSentryServiceProvider.php` is the canonical shape.
+- [ ] **Provider registered twice** (MEDIUM severity): `LocalSentryServiceProvider` in both `bootstrap/providers.php` and the `providers` array of `config/app.php`. It must be in the one place the app uses.
+- [ ] **`tools/verify/sentry-events.mjs` missing** (LOW severity): MISSING.
+- [ ] **`composer sentry` script** (LOW severity): MISSING when `scripts.sentry` is absent. NON-CANONICAL when it lacks `Composer\Config::disableProcessTimeout`, `SENTRY_CLI_NO_TELEMETRY=1` or a `sentry@^4.8.0`-or-newer spec, or when its port differs from the `spotlight_url` default in `config/sentry.php`. Flag the receiver inside `composer dev`.
+- [ ] **`'sentry-local'` missing from `withTags(...)`** (LOW severity; only with `sandermuller/project-boost-laravel`): without the tag (boost-skills 2.71.0 or later), the `local-sentry-events` skill from `sandermuller/boost-skills` does not sync.
+
 ## EXTRA findings
 
 Informational. Common laravel-project extras (all legit, don't push for removal):

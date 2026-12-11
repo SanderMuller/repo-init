@@ -250,6 +250,20 @@ sends what the canon says it sends:
 php artisan test --filter=ApplicationIntegrity
 ```
 
+### Local Sentry receiver fixes
+
+Only when `sentry/sentry-laravel` is in `require`, and only when the version floors in `$REPO_INIT_HOME/references/laravel-local-sentry.md` hold. Never add the Sentry package. Each fix is prompted. Apply them together: one part alone sends no event the agent can read.
+
+- **`config/sentry.php`**: add the `$spotlight` line, `spotlight`, `spotlight_url` and the conditional `server_name`, as the reference shows. Replace a commented-out `spotlight` line. Keep the other keys.
+- **Error path**: when errors reach Sentry through a log channel under a DSN condition, extend that condition as the reference shows. Edit the condition, not the channel lists. With `Integration::handles($exceptions)`, change nothing.
+- **Channel level**: when the `sentry` channel's `level` follows `LOG_LEVEL` outside production, prompt to apply the `match (true)` level in the reference.
+- **Context provider**: copy `stubs/laravel-local-sentry/app/Providers/LocalSentryServiceProvider.php`. Register it in `bootstrap/providers.php` on the Laravel 11+ structure, or in the `providers` array of `config/app.php` on the Laravel 10 structure. Never both. Skip the copy when other code already adds both Context keys.
+- **Reader**: copy `stubs/laravel-local-sentry/tools/verify/sentry-events.mjs` to the same path.
+- **Start command**: add the `sentry` script from the reference to `composer.json` `scripts`, verbatim. Keep its port equal to the port of the `spotlight_url` default. Never add the receiver to `composer dev`.
+- **Skill tag**: with `sandermuller/project-boost-laravel`, raise `sandermuller/boost-skills` to `^2.71` when it is lower, add `'sentry-local'` to `withTags()` and run `php artisan project-boost:sync`.
+
+Then run the app's PHPStan, Rector and Pint on the changed files. To check the whole path, run `composer sentry` in a terminal tab (it starts a receiver, or shows the events of the one that runs), report one exception locally (for example `php artisan tinker --execute 'report(new RuntimeException("local sentry check"));'`) and run `node tools/verify/sentry-events.mjs --since 5m`. When the user does not want a receiver started now, skip this check.
+
 ## Apply `.gitignore` append-only
 
 Add laravel-project-specific lines if missing:
