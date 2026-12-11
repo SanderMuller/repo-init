@@ -13,9 +13,11 @@ cd "$REPO_ROOT"
 
 # Map: canonical-repo → category → reverse-substitution token pair.
 # Format per line: "<owner>/<repo> <category> <repo-path-to-stub-eq> <stub-path>"
+# Only files that a reference repo keeps as the stub writes them. A file that
+# carries the repo's own settings (phpstan.neon.dist ignores, extra Pint rules)
+# can never stay under the threshold, so it is not listed.
 CANONICAL_CHECKS=(
     "SanderMuller/laravel-queue-insights laravel-package pint.json stubs/shared/pint.json"
-    "SanderMuller/laravel-queue-insights laravel-package phpstan.neon.dist stubs/laravel-package/phpstan.neon.dist"
     "SanderMuller/laravel-queue-insights laravel-package testbench.yaml stubs/laravel-package/testbench.yaml"
     "SanderMuller/laravel-queue-insights laravel-package .editorconfig stubs/shared/.editorconfig"
     "SanderMuller/laravel-queue-insights laravel-package .github/dependabot.yml stubs/shared/.github/dependabot.yml"
@@ -26,11 +28,6 @@ CANONICAL_CHECKS=(
     "SanderMuller/laravel-queue-insights laravel-package .github/scripts/prepend-changelog.sh stubs/shared/.github/scripts/prepend-changelog.sh"
 
     "SanderMuller/solana-pubkey php-package .lpv stubs/php-package/.lpv"
-    "SanderMuller/solana-pubkey php-package pint.json stubs/shared/pint.json"
-
-    "SanderMuller/laravel-fluent-validation-phpstan phpstan-extension pint.json stubs/shared/pint.json"
-
-    "SanderMuller/laravel-fluent-validation-rector rector-extension pint.json stubs/shared/pint.json"
 )
 
 # Drift threshold (in changed lines). Exceeding triggers a warning.
