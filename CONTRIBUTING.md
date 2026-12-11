@@ -51,7 +51,9 @@ CI runs all of the above on every push + PR.
 
 ## Stub drift detection
 
-A weekly GitHub Actions job (`.github/workflows/stub-drift.yml`) fetches each canonical reference repo's relevant files and diffs them against `stubs/`. If drift exceeds a per-file threshold, the workflow opens an issue with a suggested patch.
+A weekly GitHub Actions job (`.github/workflows/stub-drift.yml`) runs `.github/scripts/check-stub-drift.sh`. The script fetches the listed files from each canonical reference repo and diffs them against `stubs/`. When a file drifts past the threshold (5 changed lines), the job prints the diff in its log and still passes. It also tries to open an issue, but issues are off for this repo, so read the log of the weekly run.
+
+The script lists only files that a reference repo keeps as the stub writes them. Leave out a file that carries the repo's own settings, such as `phpstan.neon.dist` ignores or extra Pint rules: it can never stay under the threshold.
 
 When the canonical reference moves intentionally (e.g. queue-insights bumps a dep version), update the matching stub in this repo.
 
@@ -60,7 +62,7 @@ When the canonical reference moves intentionally (e.g. queue-insights bumps a de
 If you add a new category in Phase 8, add the matching canonical reference repo to:
 
 - `references/canonical-repos.md`
-- `.github/workflows/stub-drift.yml` (add to the matrix)
+- `CANONICAL_CHECKS` in `.github/scripts/check-stub-drift.sh`
 
 ## PRs
 
