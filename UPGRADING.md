@@ -20,6 +20,15 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.26.0 → 1.26.1 (local Sentry receiver fixes)
+
+Patch for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on an app that applied 1.26.0.
+
+- **Spotlight stays off by default when a DSN is set.** With 1.26.0, a local checkout with a real DSN sent each event to sentry.io and to the receiver. The `$spotlight` default in `config/sentry.php` now also checks the DSN.
+- **`phpunit.xml` sets `SENTRY_SPOTLIGHT=false`**, and `.env.example` lists the keys commented out.
+
+---
+
 ## 1.25.x → 1.26.0 (local Sentry receiver)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on a `laravel-project` that requires `sentry/sentry-laravel`; the upgrade phase asks before each change.

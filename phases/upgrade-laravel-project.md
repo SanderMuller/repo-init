@@ -258,6 +258,7 @@ Only when `sentry/sentry-laravel` is in `require`, and only when the version flo
 - **Error path**: when errors reach Sentry through a log channel under a DSN condition, extend that condition as the reference shows. Edit the condition, not the channel lists. With `Integration::handles($exceptions)`, change nothing.
 - **Channel level**: when the `sentry` channel's `level` follows `LOG_LEVEL` outside production, prompt to apply the `match (true)` level in the reference.
 - **Context provider**: copy `stubs/laravel-local-sentry/app/Providers/LocalSentryServiceProvider.php`. Register it in `bootstrap/providers.php` on the Laravel 11+ structure, or in the `providers` array of `config/app.php` on the Laravel 10 structure. Never both. Skip the copy when other code already adds both Context keys.
+- **`phpunit.xml` and `.env.example`**: add the `SENTRY_SPOTLIGHT=false` env line and the commented-out keys, as the reference shows.
 - **Reader**: copy `stubs/laravel-local-sentry/tools/verify/sentry-events.mjs` to the same path.
 - **Start command**: add the `sentry` script from the reference to `composer.json` `scripts`, verbatim. Keep its port equal to the port of the `spotlight_url` default. Never add the receiver to `composer dev`.
 - **Skill tag**: with `sandermuller/project-boost-laravel`, raise `sandermuller/boost-skills` to `^2.71` when it is lower, add `'sentry-local'` to `withTags()` and run `php artisan project-boost:sync`.

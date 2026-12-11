@@ -40,6 +40,7 @@ Traced in `vendor/sentry/*/CHANGELOG.md` and the source in mijntp
 |---|---|---|
 | `config/sentry.php` | always | edit |
 | `config/logging.php` | only when errors reach Sentry through the log channel | edit |
+| `phpunit.xml`, `.env.example` | always | edit |
 | `app/Providers/LocalSentryServiceProvider.php` | always | stub copy, registered once |
 | `tools/verify/sentry-events.mjs` | always | stub copy |
 | `composer sentry` script | always | edit |
@@ -50,7 +51,7 @@ Traced in `vendor/sentry/*/CHANGELOG.md` and the source in mijntp
 Add, above `return [`:
 
 ```php
-$spotlight = env('SENTRY_SPOTLIGHT', env('APP_ENV') === 'local') === true;
+$spotlight = env('SENTRY_SPOTLIGHT', env('APP_ENV') === 'local' && ! env('SENTRY_LARAVEL_DSN', env('SENTRY_DSN'))) === true;
 ```
 
 Inside the array, next to `dsn` (replace a commented-out `spotlight` line):
@@ -73,6 +74,9 @@ Why each line:
   documented `SENTRY_SPOTLIGHT=<url>` form leaves it a string, so the SDK does
   not boot. The URL goes in `spotlight_url`.
 - `SENTRY_SPOTLIGHT_URL`: the receiver URL can change (a managed receiver may pick its own port), so the URL lives in one env var. The audit does not fail an app on its default.
+- `! env('SENTRY_LARAVEL_DSN', ...)`: a local checkout with a real DSN keeps
+  Spotlight off by default. Otherwise each event goes to sentry.io and to the
+  receiver, and the checkout name lands as `server_name` in the real project.
 - `APP_ENV=testing` and production keep it off. `SENTRY_SPOTLIGHT=true` turns
   it on in any environment, and `false` turns it off locally. Laravel's `env()`
   casts only `true` and `false`: `1` or a URL stays a string, and `=== true`
@@ -80,6 +84,22 @@ Why each line:
   when `APP_ENV=local`.
 - `server_name` only when Spotlight is on, so production events keep the host
   name.
+
+### `phpunit.xml` and `.env.example`
+
+In `phpunit.xml`, inside `<php>`, add `<env name="SENTRY_SPOTLIGHT" value="false"/>`.
+`.env` is also loaded in tests, so without this line a developer's
+`SENTRY_SPOTLIGHT=true` turns Spotlight on in the test suite.
+
+In `.env.example`, document the keys commented out. An empty `SENTRY_SPOTLIGHT=`
+makes `env()` return an empty string, and `=== true` then turns Spotlight off:
+
+```dotenv
+# Local Sentry receiver (`composer sentry`). On by default when APP_ENV=local and no DSN is set.
+#SENTRY_SPOTLIGHT=true
+#SENTRY_SPOTLIGHT_URL=http://localhost:8979
+#SENTRY_LOG_LEVEL=warning
+```
 
 ### `config/logging.php`
 
@@ -189,7 +209,10 @@ Add to `scripts` in `composer.json`:
   terminal), it connects to it and shows its events. Tested on 4.8.0 by the Nexus
   session. So every app can carry the script, and running it twice is safe.
 - One receiver serves the whole Mac. When the terminal that started it closes,
-  the receiver stops for every app.
+  the receiver stops for every app. A `composer sentry` that runs as a viewer
+  does not take over: it retries the connection and stays a viewer, and
+  `/health` fails (tested on 4.8.0). Stop the viewers and start the receiver
+  again.
 - `SENTRY_CLI_NO_TELEMETRY=1`: the CLI loads its usage reporting unless this is
   `1` (traced in the 4.8.0 code).
 - `^4.8.0` is a minimum: the reader is proven on the `/stream` format of 4.8.0.
@@ -221,7 +244,7 @@ skill does not sync and go on.
 | Name | Value |
 |---|---|
 | Receiver | `http://localhost:8979` |
-| `SENTRY_SPOTLIGHT` | bool; default `true` when `APP_ENV=local` |
+| `SENTRY_SPOTLIGHT` | bool; default `true` when `APP_ENV=local` and no DSN is set |
 | `SENTRY_SPOTLIGHT_URL` | default `http://localhost:8979` |
 | `AGENT_PEER` | env var; the agent's name for console processes |
 | `X-Agent-Peer` | request header; the agent's name for web requests |
