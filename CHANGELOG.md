@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.26.0](https://github.com/sandermuller/repo-init/compare/1.25.0...1.26.0) - 2026-12-11
+
+<!-- verified-sha: 7c1101160720cb153199624e4844eb0c86506568 -->
+
+## Added
+
+- `laravel-project` apps that require `sentry/sentry-laravel` can send their Sentry events to a local receiver on `http://localhost:8979` in local development, instead of to sentry.io. repo-init does not add the package, bootstrap skips this, and sentry-php 5 is not covered. Audit and upgrade cover the `config/sentry.php` and `config/logging.php` edits, a `LocalSentryServiceProvider` that tags each event with the checkout and the agent, the `tools/verify/sentry-events.mjs` reader, and a `composer sentry` script that starts the receiver or shows its events. See [`references/laravel-local-sentry.md`](https://github.com/SanderMuller/repo-init/blob/main/references/laravel-local-sentry.md) and [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#125x--1260-local-sentry-receiver).
+- Upgrade adds the `sentry-local` tag to the boost config, which syncs the `local-sentry-events` skill from `sandermuller/boost-skills` 2.71.0 or later.
+- Audit flags a `sentry` log channel that sends `debug` or `info` records to the local receiver, and an app that can report one exception twice.
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.25.0...1.26.0>
+
 ## [1.25.0](https://github.com/sandermuller/repo-init/compare/1.24.0...1.25.0) - 2026-12-06
 
 <!-- verified-sha: ce7a5a8c936497f7694a117321a9c78c92e73691 -->
