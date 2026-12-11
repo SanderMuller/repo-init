@@ -11,7 +11,7 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 <!-- verified-sha: 7c1101160720cb153199624e4844eb0c86506568 -->
 
-## Added
+### Added
 
 - `laravel-project` apps that require `sentry/sentry-laravel` can send their Sentry events to a local receiver on `http://localhost:8979` in local development, instead of to sentry.io. repo-init does not add the package, bootstrap skips this, and sentry-php 5 is not covered. Audit and upgrade cover the `config/sentry.php` and `config/logging.php` edits, a `LocalSentryServiceProvider` that tags each event with the checkout and the agent, the `tools/verify/sentry-events.mjs` reader, and a `composer sentry` script that starts the receiver or shows its events. See [`references/laravel-local-sentry.md`](https://github.com/SanderMuller/repo-init/blob/main/references/laravel-local-sentry.md) and [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#125x--1260-local-sentry-receiver).
 - Upgrade adds the `sentry-local` tag to the boost config, which syncs the `local-sentry-events` skill from `sandermuller/boost-skills` 2.71.0 or later.
