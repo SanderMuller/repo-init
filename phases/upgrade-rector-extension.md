@@ -46,7 +46,7 @@ Single `composer require <list>` (NOT `--dev`):
 
 - `rector/rector: ^2` (mandatory)
 - `symplify/rule-doc-generator-contracts` (mandatory)
-- `driftingly/rector-laravel` (only if Laravel-aware opt-in confirmed)
+- Only if Laravel-aware opt-in confirmed, and the repo has neither arrangement: raise `rector/rector` to `^2.9.5`, which bundles rector-laravel. With `sandermuller/rector-preset` below 2.9 in `require-dev`, first run `composer require --dev "sandermuller/rector-preset:^2.9" -W`: an older preset caps Rector at its own minor, so Composer refuses `^2.9.5`. Use `driftingly/rector-laravel` instead only when the extension must support Rector 2.9.4 or older. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
 
 ## Migrate Pest 4 → 5 (ATOMIC)
 

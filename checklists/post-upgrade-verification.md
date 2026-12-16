@@ -19,10 +19,10 @@ Run after every upgrade phase. If anything is red, stop and report to the user b
 - [ ] `larastan` vs `phpstan/phpstan` exclusivity (per §5.3):
 
   ```bash
-  composer show --installed | grep -E '^(larastan/larastan|phpstan/phpstan) '
+  composer show --direct | grep -E '^(larastan/larastan|calebdw/phpstan-laravel|phpstan/phpstan) '
   ```
 
-  Laravel-aware categories: only `larastan/larastan`. Framework-agnostic: only `phpstan/phpstan`.
+  Laravel-aware categories: only `larastan/larastan` or `calebdw/phpstan-laravel`, not both. Framework-agnostic: only `phpstan/phpstan`. A Laravel-aware `phpstan-extension` lists `phpstan/phpstan` (in `require`) and one of the two Laravel packages.
 
 ## Tooling smoke tests
 
@@ -97,7 +97,7 @@ Stop and report to the user if ANY of:
 - BOTH `.config/boost.php` AND a root `boost.php` exist (boost-core hard error — every `boost` command throws until one is removed).
 - `composer install` fails post-upgrade.
 - A package was installed in BOTH `require` and `require-dev` (`composer show` reveals).
-- Both larastan + bare phpstan are installed.
+- Both larastan and phpstan-laravel are installed, or one of them next to bare phpstan in `require-dev`. A `phpstan-extension` keeps `phpstan/phpstan` in `require`; that is correct.
 - A never-touch path (per `checklists/per-category-never-touch.md`) was written to.
 - `composer validate` reports errors.
 - Lockfile + composer.json are out of sync.

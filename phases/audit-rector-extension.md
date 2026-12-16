@@ -10,7 +10,7 @@ Verify detection per `$REPO_INIT_HOME/references/detection-rules.md`: target has
 
 ## Opt-in confirmation
 
-- **Laravel-aware (`--with-laravel-sets`)?** Default `y` if `driftingly/rector-laravel` already in `require` OR `require-dev`. If `y`: audit expects `driftingly/rector-laravel` in `require` (not `require-dev`).
+- **Laravel-aware (`--with-laravel-sets`)?** Default `y` if `driftingly/rector-laravel` already in `require` OR `require-dev`, or if `src/` or `config/` uses the `RectorLaravel\` namespace. If `y`: audit expects one of the two arrangements under "OPTIONAL (Laravel-aware)" below.
 - `test-framework` — detect from existing deps (`pestphp/pest` vs `phpunit/phpunit`). No default forcing for rector-extension.
 
 ## MISSING files
@@ -33,7 +33,7 @@ From `$REPO_INIT_HOME/references/per-category-deps.md#rector-extension` MANDATOR
 
 OPTIONAL (Laravel-aware):
 
-- [ ] If opt-in: `driftingly/rector-laravel` in `require`.
+- [ ] If opt-in: `rector/rector` in `require` with a floor of 2.9.5 or later and no `driftingly/rector-laravel`, or `driftingly/rector-laravel` in `require` (not `require-dev`). Both are PRESENT. For the second, add a note: consumers cannot install Rector 2.9.5 or later, which bundles the package and conflicts with it. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
 
 ## MISSING dev deps (must be in `require-dev`)
 

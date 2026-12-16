@@ -78,8 +78,9 @@ return Preset::app(
         TestFieldStringToConstantRector::INTERNAL_MIDDLEWARE => ['auth', Authenticate::class],
         TestFieldStringToConstantRector::FIRST_PARTY_PREFIX => 'App\\',
     ])
-    // The preset adds FluentValidationSetList::ALL, POLISH and SIMPLIFY. These two are opt-in.
+    // The preset adds FluentValidationSetList::ALL, POLISH and SIMPLIFY. These three are opt-in.
     ->withSets([
+        FluentValidationSetList::RULE_SET,
         FluentValidationSetList::SCHEMA,
         FluentValidationSetList::VALIDATED_INPUT,
     ])

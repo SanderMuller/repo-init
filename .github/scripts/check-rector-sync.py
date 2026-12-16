@@ -67,6 +67,7 @@ EXTRA_IMPORTS = {
 # Sets a category may add with withSets(): the ones the preset leaves opt-in.
 ALLOWED_SETS = {
     "laravel-project": [
+        "FluentValidationSetList::RULE_SET",
         "FluentValidationSetList::SCHEMA",
         "FluentValidationSetList::VALIDATED_INPUT",
     ],

@@ -23,7 +23,7 @@ records what repo-init relies on.
 
 Each stub then adds `->withPhpSets(php__PHP_VERSION_NEON__: true)`. The
 `laravel-project` stub also configures six `hihaho/rector-rules` rules and adds
-two laravel-fluent-validation sets (see "hihaho/rector-rules wiring" and
+three laravel-fluent-validation sets (see "hihaho/rector-rules wiring" and
 "laravel-fluent-validation sets" below). The package stubs add nothing else. A
 project adds its configured rules and its own skips to the result.
 
@@ -50,7 +50,8 @@ The preset sets up, in both presets:
   `LARAVEL_COLLECTION`, `LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME`,
   `LARAVEL_FACADE_ALIASES_TO_FULL_NAMES`), `PestSetList::CODING_STYLE` from
   `pestphp/pest-plugin-rector`, `HihahoSetList::ALL` and the
-  laravel-fluent-validation sets.
+  laravel-fluent-validation sets. Preset 2.9.0 adds the rector-laravel sets only for
+  the standalone package, see "rector-laravel: standalone or bundled" below.
 - `withComposerBased()`: `app()` turns on the set of each installed framework
   (Laravel, Symfony, Doctrine, Twig). Both presets turn on the PHPUnit set only
   when `phpunit/phpunit` is installed and `pestphp/pest` is not, because a Pest
@@ -64,6 +65,68 @@ parameter. `withCache()` resets the container cache directory.
 
 The test-framework variant needs no `rector.php` edit: the preset reads the
 installed test framework.
+
+## rector-laravel: standalone or bundled
+
+Rector 2.9.5 and later bundle `driftingly/rector-laravel` and conflict with the
+standalone package. The class names stay the same (`RectorLaravel\...`). A Laravel
+repo has one of two arrangements, and both are canonical:
+
+| | Standalone | Bundled |
+|---|---|---|
+| Installed `rector/rector` | 2.9.4 or older | 2.9.5 or later |
+| `driftingly/rector-laravel` | `^2.7.3` in `require-dev` | absent |
+| The five Laravel sets | the preset adds them | preset 2.9.0 and older do not add them, see below |
+
+Bootstrap installs the standalone package, because preset 2.9.0 detects only that
+one. Composer then keeps Rector at 2.9.4. Keep the arrangement a repo has, and
+never add the standalone package next to Rector 2.9.5 or later: Composer refuses
+it, or downgrades Rector to 2.9.4 when the command has `-W`.
+
+To move a repo to the bundled copy, run the commands below. Raise
+`sandermuller/rector-preset` to `^2.9` first when it is older: it caps Rector at its
+own minor, so Rector would stay below 2.9.5 and the repo would have neither copy.
+
+```bash
+composer remove --dev driftingly/rector-laravel
+composer update rector/rector
+```
+
+Two things break without an extra step:
+
+- **Preset 2.9.0 and older drop the Laravel sets, with no error.** They look for
+  the standalone package only. Add the sets to `rector.php` by hand:
+
+  ```php
+  ->withSets([
+      LaravelSetList::LARAVEL_CODE_QUALITY,
+      LaravelSetList::LARAVEL_ARRAYACCESS_TO_METHOD_CALL,
+      LaravelSetList::LARAVEL_COLLECTION,
+      LaravelSetList::LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME,
+      LaravelSetList::LARAVEL_FACADE_ALIASES_TO_FULL_NAMES,
+  ])
+  ```
+
+  With `Preset::app()`, also pass `ApplyDefaultInsteadOfNullCoalesceRector` and
+  `ReplaceServiceContainerCallArgRector` to `withSkip()`. The preset skips these
+  two only when it adds the sets itself. Pass
+  `unskip: [ClosureToArrowFunctionRector::class]` to `Preset::app()` too. Rector
+  2.9.5 took that rule out of its PHP sets, so the preset's skip prints a
+  "never registered" warning, and the `rector-check.yml` stub fails on a warning.
+  `Preset::package()` needs only the sets. To check the result, run
+  `vendor/bin/rector list-rules | grep -c RectorLaravel` before and after the
+  move: the count must not drop.
+- **`hihaho/rector-rules` 1.7.2 and older use `webmozart/assert` but do not
+  require it.** The standalone package brought it in. Without it, Rector stops
+  with `Class "Webmozart\Assert\Assert" not found`. Run
+  `composer require --dev webmozart/assert`, unless `calebdw/phpstan-laravel` is
+  installed, which requires it too.
+
+A Laravel-aware `rector-extension` requires `rector/rector: ^2.9.5` and no
+standalone package. The standalone package in `require` keeps every consumer on
+Rector 2.9.4, so use it only when the extension must support those versions. Do not
+add the five sets to the extension's own `rector.php`: its source is Rector rules,
+not Laravel code.
 
 ## Skips in the preset
 
@@ -157,7 +220,7 @@ statement, so it removed an `authorize()` that throws on a denied Gate check.
 `return true`, which matches the `FormRequest` default. A fixture with
 `Gate::inspect()` and a `throw` stays unchanged on 2.7.3. The rule is in
 `LARAVEL_CODE_QUALITY`, so every Laravel stub floors `driftingly/rector-laravel`
-at `^2.7.3`.
+at `^2.7.3`. The copy in Rector 2.9.5 is newer than that.
 
 Five more rules are skipped in both apps but scoped to project-specific paths, so
 they carry over as a prompt rather than a default:
@@ -235,16 +298,21 @@ it uses.
 
 `laravel-project` always carries `sandermuller/laravel-fluent-validation-rector`.
 The presets add `FluentValidationSetList::ALL`, `POLISH` and `SIMPLIFY` when it is
-installed. The stub adds the two opt-in sets that `mijntp` runs:
+installed. The stub adds the three opt-in sets that `hihaho` and `mijntp` run:
 
 ```php
 ->withSets([
+    FluentValidationSetList::RULE_SET,
     FluentValidationSetList::SCHEMA,
     FluentValidationSetList::VALIDATED_INPUT,
 ])
 ```
 
-`SCHEMA` turns a FormRequest `rules()` array into a `schema(FluentSchema $rules)`
+`RULE_SET` (from 1.21.0) rewrites an inline `Validator::make()` or `validator()`
+call to `RuleSet::from()`. It leaves a validator alone when `RuleSet` would validate
+differently, for example one with a wildcard key. The canonical floor is `^1.21.1`,
+because 1.21.0 can convert a rule to a method that the fluent rule class does not
+have. `SCHEMA` turns a FormRequest `rules()` array into a `schema(FluentSchema $rules)`
 builder method. `VALIDATED_INPUT` (from 1.12.0) rewrites reads of the validated
 input to the typed `ValidatedInput` accessors. On Laravel 12 it skips reads
 through `$request->safe()` unless the request uses `HasFluentRules` from

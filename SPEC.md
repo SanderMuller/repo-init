@@ -117,7 +117,7 @@ sandermuller/repo-init/
     ├── laravel-project/
     │   ├── boost.json
     │   ├── phpstan.neon.dist                     # paths: [app, routes, config, database, tests]
-    │   ├── rector.php                            # Preset::app() + configured hihaho/rector-rules rules + fluent-validation SCHEMA/VALIDATED_INPUT
+    │   ├── rector.php                            # Preset::app() + configured hihaho/rector-rules rules + fluent-validation RULE_SET/SCHEMA/VALIDATED_INPUT
     │   └── README.append.md                      # Hihaho rule-pack onboarding paragraph
     ├── laravel-package/                          # Default sander-style (manual ServiceProvider)
     │   ├── composer.json
@@ -401,8 +401,8 @@ Split into **MANDATORY** (audit flags MISSING if absent) and **OPTIONAL/CONDITIO
 |---|---|---|---|
 | `laravel-package` | suggest (not mandatory) | `livewire/livewire` (suggested only — not auto-installed, not audited) | — |
 | `laravel-package` | sub-flag `hihaho-package-tools-flavoured` (or `--variant=spatie`) | — | `spatie/laravel-package-tools` |
-| `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` (replaces shared `phpstan/phpstan` — see §5.3) | `illuminate/support` |
-| `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `driftingly/rector-laravel` |
+| `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` or `calebdw/phpstan-laravel` (replaces shared `phpstan/phpstan` — see §5.3) | `illuminate/support` |
+| `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `rector/rector: ^2.9.5` (bundles rector-laravel), or `driftingly/rector-laravel` for an older Rector |
 
 The "Laravel-aware" sub-detection for phpstan/rector extensions: if the existing repo already has `illuminate/*` in `require`, opt-in is auto-set to `y`; otherwise the audit asks the user. For bootstrap, asked at the bootstrap prompt.
 
@@ -410,9 +410,9 @@ When the `phpstan-extension` Laravel-aware opt-in fires, `larastan/larastan` is 
 
 ### 5.3 `larastan` vs `phpstan/phpstan` exclusivity
 
-`larastan/larastan` requires `phpstan/phpstan` transitively. Categories use exactly one of them:
+`larastan/larastan` and `calebdw/phpstan-laravel` both require `phpstan/phpstan` transitively. Categories use exactly one of the three:
 
-- Laravel-aware → `larastan/larastan` only.
+- Laravel-aware → `larastan/larastan` (what bootstrap installs) or `calebdw/phpstan-laravel` only.
 - Framework-agnostic → `phpstan/phpstan` only.
 
 Phase files spell this out so the agent never `composer require`s both in the same call.
@@ -521,7 +521,7 @@ Per-category `withPaths` and `withSets`:
 
 | Category | `withPaths` | Extra `withSets` |
 |---|---|---|
-| `laravel-project` | `app, routes, config, database, tests` | `LaravelSetList::LARAVEL_*`, `Hihaho\RectorRules\Set\HihahoSetList::ALL`, `FluentValidationSetList::SCHEMA` and `VALIDATED_INPUT` |
+| `laravel-project` | `app, routes, config, database, tests` | `LaravelSetList::LARAVEL_*`, `Hihaho\RectorRules\Set\HihahoSetList::ALL`, `FluentValidationSetList::RULE_SET`, `SCHEMA` and `VALIDATED_INPUT` |
 | `laravel-package` | `src, tests, workbench` | `LaravelSetList::LARAVEL_*`, `Pest\Rector\Set\PestSetList::CODING_STYLE` when pest |
 | `php-package` | `src, tests` | `Pest\Rector\Set\PestSetList::CODING_STYLE` when pest |
 | `phpstan-extension` | `src, tests` | (none) |
@@ -1034,7 +1034,7 @@ The "dogfood" property therefore reduces to: every stub in `stubs/` was generate
 
 33. **Spec layout matches Resolved Questions.** **Decision:** §2 package layout enumerates `stubs/laravel-package-spatie/`, `references/upgrade-merge-modes.md`, `references/composer-failure-modes.md`, `references/placeholder-rules.md`. Phase 1 + Phase 2 implementation tasks create them explicitly. Phase 7 adds a layout-matches-Resolved-Qs CI check as the regression guard. **Rationale:** Resolves codex v4 #5 — spec body and implementation plan stay in sync; path-integrity CI fails on drift.
 
-34. **No dep in both `require` AND `require-dev` (extended to all categories).** **Decision:** §5.1.1 extended to drop `phpstan/phpstan` from shared deps for `phpstan-extension` (matching the existing `rector/rector` exclusion for `rector-extension`). §5.2 rewritten so optional/conditional rows never duplicate scope — `phpstan-extension` Laravel-aware adds `larastan/larastan` to `require-dev` and `illuminate/support` to `require` only (not both). `rector-extension` Laravel-aware adds `driftingly/rector-laravel` to `require` only. **Rationale:** Resolves codex v5 #1 — composer rejects duplicate scope; spec must consistently enforce.
+34. **No dep in both `require` AND `require-dev` (extended to all categories).** **Decision:** §5.1.1 extended to drop `phpstan/phpstan` from shared deps for `phpstan-extension` (matching the existing `rector/rector` exclusion for `rector-extension`). §5.2 rewritten so optional/conditional rows never duplicate scope — `phpstan-extension` Laravel-aware adds `larastan/larastan` to `require-dev` and `illuminate/support` to `require` only (not both). `rector-extension` Laravel-aware changes `require` only (see §5.2). **Rationale:** Resolves codex v5 #1 — composer rejects duplicate scope; spec must consistently enforce.
 
 35. **Bootstrap sync executability — `orchestra/testbench` in repo-init's own `require`.** **Decision:** Repo-init's own `composer.json` declares `orchestra/testbench` in `require` (alongside `sandermuller/package-boost`). When the target installs `composer require --dev sandermuller/repo-init`, testbench installs alongside as a transitive dev dep, so `vendor/bin/testbench package-boost:sync` works immediately at §3.3 step 2 without waiting for the bootstrap phase to install the shared dev deps. **Rationale:** Resolves codex v5 #2 — propagation path is now executable from the very first call. **Superseded by RQ40 (v7):** repo-init is installed **globally**, never as a target's `--dev` dependency, so nothing rides along into a target's `vendor/`. Its `composer.json` `require` carries only `php` + `sandermuller/boost-core`; `orchestra/testbench` was removed and `sandermuller/package-boost-php` moved to `require-dev` (repo-init's own maintenance tooling). Skill propagation is boost-core's global-context auto-sync at `composer global require` time — see §2 and §3.3.
 

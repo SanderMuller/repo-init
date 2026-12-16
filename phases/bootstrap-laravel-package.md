@@ -101,6 +101,8 @@ Pick exactly one of these per the user's choice; never both.
 
 ### 6. Run `composer install`
 
+Only when the user asks for `calebdw/phpstan-laravel`: replace the `larastan/larastan` line in `composer.json` `require-dev` with `"calebdw/phpstan-laravel": "^1.14"` before the check below, and read `larastan/larastan` in step 7 as that package. With both installed, PHPStan does not start. See `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
+
 **Precondition check:** `vendor/` directory exists AND `composer.lock` exists AND `composer validate --check-lock --no-check-publish --no-check-version` returns 0.
 
 **If precondition met:** skip — deps already installed cleanly.

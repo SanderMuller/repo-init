@@ -132,7 +132,7 @@ Single `composer require --dev <list>`. Shared list MINUS bare `phpstan/phpstan`
 
 If Laravel-aware opt-in:
 
-- `larastan/larastan` (REPLACES bare `phpstan/phpstan` in `require-dev` — but since `phpstan/phpstan` is in `require` for this category anyway, this only means "add larastan, don't add bare phpstan to require-dev"). If `phpstan/phpstan` is somehow in `require-dev`, remove it (`composer remove --dev phpstan/phpstan`) before adding larastan.
+- `larastan/larastan` (REPLACES bare `phpstan/phpstan` in `require-dev` — but since `phpstan/phpstan` is in `require` for this category anyway, this only means "add larastan, don't add bare phpstan to require-dev"). If `phpstan/phpstan` is somehow in `require-dev`, remove it (`composer remove --dev phpstan/phpstan`) before adding larastan. Skip larastan when `calebdw/phpstan-laravel` is installed: it takes the same place.
 
 On failure, consult `references/composer-failure-modes.md`.
 
@@ -164,7 +164,7 @@ Same logic as upgrade-laravel-package.md — apply each file's mode from `$REPO_
 
 - **`sandermuller/rector-preset` on a `~X.Y.Z` constraint, or a caret below `^2.9`**: change it to `^X.Y`, with `X.Y` the installed minor or `2.9`, whichever is higher (for example `~2.9.0` and `~2.8.1` both become `^2.9`), then run `composer update sandermuller/rector-preset rector/rector`. Each preset release caps `rector/rector` at its own minor, so the caret is safe, and later Rector minors arrive with the preset.
 - **`phpstan/phpstan` in BOTH `require` and `require-dev`**: Composer rejects on install. Remove from `require-dev` (`composer remove --dev phpstan/phpstan`); keep `require: phpstan/phpstan: ^2`.
-- **`larastan/larastan` in `require-dev` but no `illuminate/*` in `require`**: ask the user — Laravel-aware? If yes, add `illuminate/support`. If no, remove larastan.
+- **`larastan/larastan` or `calebdw/phpstan-laravel` in `require-dev` but no `illuminate/*` in `require`**: ask the user — Laravel-aware? If yes, add `illuminate/support`. If no, remove the Laravel package.
 - **Test-framework is Pest**: tolerate but inform user that PHPStan's `RuleTestCase` is PHPUnit-based; testing with Pest works but is less idiomatic.
 - **`composer.lock` committed**: prompt to remove from git tracking.
 - **`tests/Rules/stubs/` exists but not in classmap**: add to classmap (via merge-keys patch above).

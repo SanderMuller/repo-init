@@ -198,14 +198,58 @@ When the rules are turned on in an existing app, put the findings in a separate
 baseline file (`mijntp` uses `phpstan-baseline-hihaho-rules.neon`), per "Baseline"
 below.
 
+## `calebdw/phpstan-laravel` in place of larastan
+
+`calebdw/phpstan-laravel` started as a fork of larastan and does the same job.
+`hihaho` and `mijntp` run it. A Laravel-aware repo has exactly one of the two, and
+both are canonical. Bootstrap installs `larastan/larastan`. Keep the package a repo
+has, and swap it only when the user asks. With both installed, PHPStan does not
+start: larastan 3.16.0 next to phpstan-laravel 1.14.1 stops with
+`Undefined constant "Larastan\Larastan\LARAVEL_VERSION"`.
+
+`phpstan/extension-installer` loads it, as it does larastan. It needs PHP `^8.3`
+and Laravel 12.67 or 13.38 and later (1.14.1), so a package that tests its lowest
+supported versions cannot test an older Laravel with it installed.
+
+Its parameters sit under `laravel:`. The larastan names do not exist there, and
+PHPStan stops with `Unexpected item`. The larastan block of the `laravel-project`
+stub becomes:
+
+```neon
+parameters:
+    laravel:
+        modelPropertyType: true
+        rules:
+            envCallOutsideConfig: true
+            modelAppends: true
+            octaneCompatibility: false
+```
+
+| larastan | phpstan-laravel |
+|---|---|
+| `noEnvCallsOutsideOfConfig: true` | `laravel.rules.envCallOutsideConfig: true` (the default) |
+| `checkModelProperties: true` | `laravel.modelPropertyType: true` |
+| `checkModelAppends: true` | `laravel.rules.modelAppends: true` (the default) |
+| `checkOctaneCompatibility: false` | `laravel.rules.octaneCompatibility: false` (the default) |
+| `checkConfigTypes: true` | no key: always on |
+
+A missing key is drift only when its default differs from the value above, so only
+`modelPropertyType` is. The package stubs set no larastan parameter and need no
+change.
+
+For a swap, follow the package's own guide,
+<https://phpstan-laravel.dev/latest/migrating-from-larastan/>. It also renames the error
+identifiers (`larastan.*` becomes `laravel.*`), which changes baselines and inline
+ignores.
+
 ## `larastan` vs `phpstan/phpstan` exclusivity
 
-`larastan/larastan` requires `phpstan/phpstan` transitively. Categories use exactly one of them:
+`larastan/larastan` and `calebdw/phpstan-laravel` both require `phpstan/phpstan` transitively. Categories use exactly one of the three:
 
-- Laravel-aware (laravel-project, laravel-package, Laravel-aware phpstan-extension) → `larastan/larastan` only.
+- Laravel-aware (laravel-project, laravel-package, Laravel-aware phpstan-extension) → `larastan/larastan` or `calebdw/phpstan-laravel` only.
 - Framework-agnostic (php-package, framework-agnostic phpstan-extension, rector-extension) → `phpstan/phpstan` only.
 
-Phase files spell this out — never `composer require` both in the same call.
+Phase files spell this out — never `composer require` two of them in the same call.
 
 ## Why these parameters
 

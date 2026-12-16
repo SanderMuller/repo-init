@@ -57,7 +57,7 @@ What to look at:
 - `composer.json` — `type: rector-extension`, `extra.rector.includes: ["config/config.php"]`, `rector/rector: ^2` in `require` (NOT in `require-dev` — see §5.1.1), `symplify/rule-doc-generator-contracts` in `require`, `config.allow-plugins.rector/extension-installer: true`.
 - `config/config.php` — Rector service registration.
 
-Secondary reference (Laravel-aware variant): [`hihaho/rector-rules`](https://github.com/hihaho/rector-rules) — adds `driftingly/rector-laravel`.
+Secondary reference (rules for Laravel code): [`hihaho/rector-rules`](https://github.com/hihaho/rector-rules) — does not use the rector-laravel sets or require the package.
 
 ## `laravel-project`
 

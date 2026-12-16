@@ -138,9 +138,9 @@ Expect exactly one line: `tomasvotruba/type-coverage` at `2.3.x`, and no `rector
 
 Per-category mandatory `require-dev` for `laravel-package`:
 
-- `larastan/larastan` (NEVER also `phpstan/phpstan` per §5.3 exclusivity)
+- `larastan/larastan` (NEVER also `phpstan/phpstan` per §5.3 exclusivity) — skip it when `calebdw/phpstan-laravel` is installed. Swap one for the other only when the user asks. See `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
 - `laravel/boost` — required for `testbench.yaml` to boot (lists `Laravel\Boost\BoostServiceProvider`). Missing → `boost sync` / `testbench` fatals with `Class "Laravel\Boost\BoostServiceProvider" not found`. Added in repo-init 0.2.5.
-- `driftingly/rector-laravel`
+- `driftingly/rector-laravel` — skip it when the installed `rector/rector` is 2.9.5 or later: that Rector bundles the package, and Composer refuses both. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled", also for a move to the bundled copy when the user asks for it.
 - `sandermuller/package-boost-laravel` — the Laravel-flavoured boost umbrella (pulls `sandermuller/boost-core` + `sandermuller/package-boost-php` transitively). Replaced the bare `package-boost-php` for Laravel-category packages in repo-init 0.5.0.
 
 Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal — `laravel/pao`, `laravel/pint`, `phpstan/extension-installer`, `phpstan/phpstan-strict-rules`, `phpstan/phpstan-deprecation-rules`, `phpstan/phpstan-phpunit`, `rector/rector`, `sandermuller/rector-preset` (`^2.9`), `spaze/phpstan-disallowed-calls`, `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `tomasvotruba/cognitive-complexity`, `tomasvotruba/type-coverage` (`^2.3` — it bundles the abandoned `rector/type-perfect`, which must NOT be installed alongside it; see shared-dev-deps.md "Type-perfect dep"), `nunomaduro/collision`, `orchestra/testbench`, `sandermuller/boost-skills`).
@@ -154,8 +154,8 @@ Single batched `composer require --dev <list>` call.
 
 Respect `larastan` vs `phpstan/phpstan` exclusivity (§5.3): never `composer require` both in the same call. If one is already installed, install only the other:
 
-- Laravel-aware → install `larastan/larastan`, NOT bare `phpstan/phpstan`.
-- (laravel-package is always Laravel-aware → larastan only.)
+- Laravel-aware → install `larastan/larastan`, NOT bare `phpstan/phpstan`. Install nothing when `calebdw/phpstan-laravel` is present.
+- (laravel-package is always Laravel-aware → never bare phpstan.)
 
 On failure, consult `references/composer-failure-modes.md`.
 
@@ -164,6 +164,10 @@ On failure, consult `references/composer-failure-modes.md`.
 Skip if `rector.php` already returns `Preset::package(...)`. Runs after "Apply MISSING dev deps", so `sandermuller/rector-preset` is installed, and on every test framework.
 
 Offer to migrate a hand-written config to `Preset::package()` (ask first; `rector.php` is notify-only). Keep the project's `withPhpSets()`, configured rules, path skips and rule skips the preset does not already cover. Drop what the preset owns: `withCache()`, `withParallel()`, `withMemoryLimit()`, `withImportNames()`, `withAttributesSets()`, `withFluentCallNewLine()`, `withPreparedSets()` (pass a set the project turns off as a preset parameter), `withPaths()` when the detected paths match, `withComposerBased()`, and the extension sets the preset registers (see `$REPO_INIT_HOME/references/rector-config.md` "The preset"). Keep every other set in `withSets()`, for example `FluentValidationSetList::SCHEMA`, which the preset leaves opt-in. When an extension is installed but the project does not run one of the sets the preset registers for it, pass that set to `withoutSets`, so the switch does not turn it on. For example, a project that runs single hihaho rules passes `withoutSets: [HihahoSetList::ALL]`. When you write it, also make sure the constraint is at least `^2.9`, so a lowest-version install cannot pick 2.8.0, which lacks the parameter. Then update the package and confirm with `composer show sandermuller/rector-preset` that 2.9.0 or later is installed. Run `vendor/bin/rector process --dry-run` before and after; the diff after the switch shows only the changes the preset defaults bring.
+
+## Add the Laravel sets for a bundled rector-laravel (prompted)
+
+Only with an installed `rector/rector` of 2.9.5 or later and `sandermuller/rector-preset` 2.9.0 or older. This also applies to a config that was on the preset already. Ask first, then add the five `LaravelSetList` sets from `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled" to `withSets()`, and keep them when they are there. That preset does not add them.
 
 ## Apply OUTDATED files per merge mode
 
@@ -210,7 +214,8 @@ For each NON-CANONICAL finding:
 - **`.gitattributes` missing `.ai/ export-ignore`**: insert `.ai/ export-ignore` line after `.agents/ export-ignore` inside the `# >>> package-boost (managed) >>>` block.
 - **PHP floor below the category floor**: prompt "bump `require.php` to `^8.4` (`^8.5` for `laravel-project`)?" The bump is ATOMIC with the type-perfect / symplify migration above — both successors need PHP `^8.4` Single-line composer.json edit. Warn that this may require Composer to re-resolve deps; suggest `composer update --lock` after.
 - **Two managed blocks in `.gitattributes`**: prompt "merge the `# >>> repo-init (managed) >>>` block into the `# >>> package-boost (managed) >>>` block per the contract in `references/gitattributes-managed-block.md`?" Move repo-init's entries into package-boost's block (dedupe), then remove the standalone repo-init block.
-- **Both `phpstan/phpstan` and `larastan/larastan` in `require-dev`**: prompt "remove `phpstan/phpstan` (transitively provided by larastan)?" `composer remove --dev phpstan/phpstan`.
+- **Both `phpstan/phpstan` and `larastan/larastan` (or `calebdw/phpstan-laravel`) in `require-dev`**: prompt "remove `phpstan/phpstan` (the Laravel extension provides it transitively)?" `composer remove --dev phpstan/phpstan`.
+- **Both `larastan/larastan` and `calebdw/phpstan-laravel`**: ask which one to keep, and remove the other with `composer remove --dev`.
 - **`minimum-stability` / `prefer-stable`**: add `"minimum-stability": "stable"` + `"prefer-stable": true` to `composer.json` if absent or if `prefer-stable` isn't `true`. If `minimum-stability` is looser than `stable`, **default to tightening it to `stable`** — keep `dev` only when the author confirms the package is actively co-developed against unreleased sibling packages (being on `0.x`, or having downstream / production dependents, is a reason to tighten, NOT to keep `dev`; see `references/version-defaults.md`). Never loosen a passing `stable` baseline.
 
 ## Migrate boost config to `.config/` (canonical layout)

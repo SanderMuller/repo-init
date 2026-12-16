@@ -59,13 +59,17 @@ shared:
       require-dev:
         - phpunit/phpunit
 
+# Two Laravel deps below have an accepted alternative:
+# - larastan/larastan: calebdw/phpstan-laravel can take its place (phpstan-config.md).
+# - driftingly/rector-laravel: absent is correct with Rector 2.9.5+, which bundles
+#   it and conflicts with it (rector-config.md).
 categories:
 
   laravel-project:
     mandatory:
       require:
         - zae/strict-transport-security  # HSTS middleware for the security canon — see references/laravel-security-canon.md. The rest of `require` is the laravel new baseline + the user's app deps; not enumerated here.
-        - "sandermuller/laravel-fluent-validation: ^1.47"  # fluent validation rules; its PHPStan and Rector siblings below are require-dev
+        - "sandermuller/laravel-fluent-validation: ^1.48.3"  # fluent validation rules; its PHPStan and Rector siblings below are require-dev
       # IMPORTANT: CLI implementations MUST filter the require-dev list by
       # what `laravel new` already installed. Laravel 13+ ships some of these
       # in `require` (laravel/tinker moved from require-dev → require). The
@@ -82,7 +86,7 @@ categories:
         - "hihaho/phpstan-rules: ^4.0.1"  # phpstan/extension-installer loads extension.neon; the stub includes named-argument-manifest.neon by hand and sets the rule parameters (see phpstan-config.md "hihaho/phpstan-rules")
         - "hihaho/rector-rules: ^1.7"  # Preset::app() adds HihahoSetList::ALL; the stub configures six rules by hand (see rector-config.md "hihaho/rector-rules wiring")
         - "sandermuller/laravel-fluent-validation-phpstan: ^0.5.1"  # phpstan/extension-installer loads it
-        - "sandermuller/laravel-fluent-validation-rector: ^1.16"  # Preset::app() adds ALL, POLISH and SIMPLIFY; the stub adds SCHEMA and VALIDATED_INPUT
+        - "sandermuller/laravel-fluent-validation-rector: ^1.21.1"  # Preset::app() adds ALL, POLISH and SIMPLIFY; the stub adds RULE_SET, SCHEMA and VALIDATED_INPUT
     optional:
       with-health-checks:
         default-inference: spatie/laravel-health in require
@@ -166,9 +170,11 @@ categories:
         - sandermuller/package-boost-php  # framework-agnostic boost umbrella; pulls boost-core transitively
     optional:
       laravel-aware:
-        default-inference: driftingly/rector-laravel in require OR require-dev
-        require:
-          - driftingly/rector-laravel
+        # Rector 2.9.5+ bundles driftingly/rector-laravel and conflicts with it, so
+        # this adds no package. Raise rector/rector in `require` to ^2.9.5. See
+        # rector-config.md "rector-laravel: standalone or bundled".
+        default-inference: driftingly/rector-laravel in require OR require-dev, or RectorLaravel\ used in src/ or config/
+        require: []
         require-dev: []
     shared-exclusions:
       - rector/rector  # because added to require

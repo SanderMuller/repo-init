@@ -20,6 +20,18 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.26.x → 1.27.0 (fluent-validation `RULE_SET`, Rector 2.9.5, phpstan-laravel)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on a Laravel repo; the upgrade phase asks before it edits `rector.php`.
+
+- **The stub `rector.php` adds `FluentValidationSetList::RULE_SET`** next to `SCHEMA` and `VALIDATED_INPUT`. The set rewrites an inline `Validator::make()` or `validator()` call to `RuleSet::from()`. See `references/rector-config.md` "laravel-fluent-validation sets".
+- **Higher floors.** `sandermuller/laravel-fluent-validation-rector` goes from `^1.16` to `^1.21.1`, and `sandermuller/laravel-fluent-validation` from `^1.47` to `^1.48.3`, which the Rector package requires.
+- **Rector 2.9.5 and later are supported without `driftingly/rector-laravel`.** That Rector bundles the package and conflicts with the standalone one. The audit accepts both arrangements, and bootstrap still installs the standalone package. A move to the bundled copy needs extra steps with `sandermuller/rector-preset` 2.9.0 and `hihaho/rector-rules` 1.7.2. See `references/rector-config.md` "rector-laravel: standalone or bundled".
+- **A Laravel-aware `rector-extension` requires `rector/rector: ^2.9.5`** instead of `driftingly/rector-laravel`. An extension that has the standalone package in `require` stays valid, but keeps its consumers on Rector 2.9.4.
+- **`calebdw/phpstan-laravel` is accepted in place of `larastan/larastan`.** Bootstrap still installs larastan. See `references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
+
+---
+
 ## 1.26.0 → 1.26.1 (local Sentry receiver fixes)
 
 Patch for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on an app that applied 1.26.0.

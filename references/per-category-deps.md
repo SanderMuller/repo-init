@@ -8,7 +8,7 @@ What each category adds on top of the shared list (`shared-dev-deps.md`). Split 
 
 | Category | Adds to `require-dev` | Adds to `require` |
 |---|---|---|
-| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `driftingly/rector-laravel`, `sandermuller/project-boost-laravel`, `hihaho/phpstan-rules: ^4.0.1`, `hihaho/rector-rules: ^1.7`, `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1`, `sandermuller/laravel-fluent-validation-rector: ^1.16` | `zae/strict-transport-security` (security canon), `sandermuller/laravel-fluent-validation: ^1.47`, plus the `laravel new` baseline |
+| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `driftingly/rector-laravel`, `sandermuller/project-boost-laravel`, `hihaho/phpstan-rules: ^4.0.1`, `hihaho/rector-rules: ^1.7`, `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1`, `sandermuller/laravel-fluent-validation-rector: ^1.21.1` | `zae/strict-transport-security` (security canon), `sandermuller/laravel-fluent-validation: ^1.48.3`, plus the `laravel new` baseline |
 | `laravel-package` | `larastan/larastan`, `laravel/boost`, `driftingly/rector-laravel`, `sandermuller/package-boost-laravel` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
 | `php-package` | `phpstan/phpstan`, `stolt/php-lean: ^0.9.3`, `sandermuller/package-boost-php` | (no `illuminate/*`) |
 | `phpstan-extension` | `sandermuller/package-boost-php` (minus `phpstan/phpstan` per shared exclusion) | `phpstan/phpstan: ^2` |
@@ -25,15 +25,15 @@ What each category adds on top of the shared list (`shared-dev-deps.md`). Split 
 | `laravel-project` | app carries `spatie/laravel-health` | — | `spatie/security-advisories-health-check` |
 | `laravel-package` | suggest (not mandatory) | `livewire/livewire` (suggested only — not auto-installed, not audited) | — |
 | `laravel-package` | sub-flag `hihaho-package-tools-flavoured` (or `--variant=spatie`) | — | `spatie/laravel-package-tools` |
-| `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` (replaces shared `phpstan/phpstan`) | `illuminate/support` |
-| `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `driftingly/rector-laravel` |
+| `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` or `calebdw/phpstan-laravel` (replaces shared `phpstan/phpstan`) | `illuminate/support` |
+| `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `rector/rector: ^2.9.5` (bundles rector-laravel), or `driftingly/rector-laravel` for an older Rector |
 
 ## Opt-in inference (audit + upgrade)
 
 Before walking deps, the audit phase confirms opt-ins. Where possible, infer the default from existing `composer.json` content:
 
 - Laravel-aware phpstan-extension → `y` if `illuminate/*` already in `require`.
-- Laravel-aware rector-extension → `y` if `driftingly/rector-laravel` already in `require` OR `require-dev`.
+- Laravel-aware rector-extension → `y` if `driftingly/rector-laravel` already in `require` OR `require-dev`, or if `src/` or `config/` uses the `RectorLaravel\` namespace.
 - Spatie-flavoured laravel-package → `y` if `spatie/laravel-package-tools` already in `require`.
 
 For bootstrap, opt-ins come from user input directly (see SKILL.md "Knobs to collect").
@@ -75,6 +75,11 @@ A distributable Composer package whose deliverable is the AI agent skills it shi
 - **Entry form** — stub-relative paths, **PRE-rename**: `_gitattributes` (not `.gitattributes`). A trailing `/` marks a directory prefix (`tests/`).
 - Populated for `laravel-project` (Laravel ships its own equivalents; it copies its own `stubs/laravel-project/.config/boost.php` instead of the shared one; `.mcp.json` comes from `laravel/boost`, and the phase copies ours only if absent; `LICENSE` is skipped because an application is proprietary), `skill-bundle` (no PHP toolchain), and the framework-agnostic categories `php-package`, `phpstan-extension`, `rector-extension`, `composer-plugin` (`.mcp.json` only: the shared stub runs `vendor/bin/testbench boost:mcp`). `laravel-package` has no entry — it copies all of `stubs/shared/`.
 
+### Alternatives for two Laravel deps
+
+- `calebdw/phpstan-laravel` can take the place of `larastan/larastan` in every category. See `phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
+- `driftingly/rector-laravel` is correct only with Rector 2.9.4 or older. Rector 2.9.5 and later bundle it and conflict with it. See `rector-config.md` "rector-laravel: standalone or bundled".
+
 ### `phpstan-extension` Laravel-aware
 
 When this opt-in fires:
@@ -87,7 +92,8 @@ When this opt-in fires:
 
 When this opt-in fires:
 
-- `driftingly/rector-laravel` is added to `require` (not `require-dev`) so the extension can use the Laravel rector sets in its own `config/config.php`.
+- The `rector/rector` constraint in `require` becomes `^2.9.5`. That Rector bundles rector-laravel, so the extension can use the Laravel sets in its own `config/config.php`.
+- An extension that must support Rector 2.9.4 or older adds `driftingly/rector-laravel` to `require` (not `require-dev`) instead. Consumers then cannot install Rector 2.9.5 or later. See `rector-config.md` "rector-laravel: standalone or bundled".
 
 ### `laravel-project` rule packs
 
@@ -97,7 +103,7 @@ When this opt-in fires:
 - `hihaho/rector-rules` — `Preset::app()` adds `HihahoSetList::ALL`. The stub `rector.php` configures six rules. See `rector-config.md` "hihaho/rector-rules wiring".
 - `sandermuller/laravel-fluent-validation` — a runtime dependency (`require`), because application code calls `FluentRule`.
 - `sandermuller/laravel-fluent-validation-phpstan` — `phpstan/extension-installer` loads it. No configuration.
-- `sandermuller/laravel-fluent-validation-rector` — `Preset::app()` adds `ALL`, `POLISH` and `SIMPLIFY`. The stub `rector.php` adds the opt-in `SCHEMA` and `VALIDATED_INPUT` sets.
+- `sandermuller/laravel-fluent-validation-rector` — `Preset::app()` adds `ALL`, `POLISH` and `SIMPLIFY`. The stub `rector.php` adds the opt-in `RULE_SET`, `SCHEMA` and `VALIDATED_INPUT` sets.
 
 Up to repo-init 1.23, the hihaho packs were the `--with-hihaho-rules` opt-in. The opt-in also listed `symplify/phpstan-rules`, which the shared list already carries.
 

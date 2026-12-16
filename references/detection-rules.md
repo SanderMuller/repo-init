@@ -26,7 +26,7 @@ After the category is decided, also record:
 - **`hihaho-package-tools-flavoured`** — `spatie/laravel-package-tools` in `require` → use the `laravel-package-spatie` stub variant (ServiceProvider extends `PackageServiceProvider`).
 - **`filament-plugin`** — `filament/filament` in `require` OR `extra.filament` set → route bootstrap to `phases/bootstrap-filament-plugin.md` instead of generic laravel-package bootstrap. Audit / upgrade fall through to laravel-package phases.
 - **`nova-tool`** — `laravel/nova` in `require` → route bootstrap to `phases/bootstrap-nova-tool.md`. Audit / upgrade fall through to laravel-package phases.
-- **`laravel-aware-extension`** (phpstan-extension / rector-extension only) — any `illuminate/*` in `require` → opt-in for Laravel-aware sub-recipe (adds `larastan/larastan` for phpstan extensions, `driftingly/rector-laravel` for rector extensions).
+- **`laravel-aware-extension`** (phpstan-extension / rector-extension only) — any `illuminate/*` in `require` → opt-in for Laravel-aware sub-recipe (adds `larastan/larastan` for phpstan extensions, `rector/rector: ^2.9.5`, which bundles rector-laravel, for rector extensions).
 - **`command-provider`** (composer-plugin only) — plugin class `implements Capable` AND `getCapabilities()` returns `[Composer\Plugin\Capability\CommandProvider::class => ...]` → plugin ships `composer <name>` commands.
 - **`event-subscriber`** (composer-plugin only) — plugin class `implements EventSubscriberInterface` AND defines `getSubscribedEvents()` → plugin hooks Composer script events (POST_AUTOLOAD_DUMP, POST_PACKAGE_INSTALL, etc.).
 - **`boost-skill-provider`** (composer-plugin only) — `resources/boost/skills/` dir present → plugin ships AI agent skills consumable via boost-core's discovery.
