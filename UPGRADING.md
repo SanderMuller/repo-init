@@ -20,6 +20,14 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.28.1 → 1.28.2 (changelog script)
+
+Additive — `composer global update sandermuller/repo-init`.
+
+- **`prepend-changelog.sh` leaves hidden comments out of the changelog.** It copied the `<!-- verified-sha: ... -->` line from the release notes into `CHANGELOG.md`. Re-run `upgrade` to get the fixed script. It does not remove lines that are already there.
+
+---
+
 ## 1.28.0 → 1.28.1 (rector-rules 1.7.3)
 
 Additive — `composer global update sandermuller/repo-init`.

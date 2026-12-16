@@ -9,8 +9,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.28.1](https://github.com/sandermuller/repo-init/compare/1.28.0...1.28.1) - 2026-12-16
 
-<!-- verified-sha: a8db9bbe506fec1a3dae1719e424acd7c2f0058f -->
-
 ### Changed
 
 - Raised the `hihaho/rector-rules` floor for `laravel-project` to `^1.7.3`. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#1280--1281-rector-rules-173).
@@ -23,8 +21,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 **Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.28.0...1.28.1>
 
 ## [1.28.0](https://github.com/sandermuller/repo-init/compare/1.27.0...1.28.0) - 2026-12-16
-
-<!-- verified-sha: 392bc35fe35fa26ce34578eb4d76c4f0884e9321 -->
 
 ### Added
 
@@ -44,8 +40,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 **Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.27.0...1.28.0>
 
 ## [1.27.0](https://github.com/sandermuller/repo-init/compare/1.26.1...1.27.0) - 2026-12-16
-
-<!-- verified-sha: c3dd4a4ef0a6c2f3d2d0a05ac9d7670b97761d87 -->
 
 ### Added
 
@@ -68,8 +62,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.26.1](https://github.com/sandermuller/repo-init/compare/1.26.0...1.26.1) - 2026-12-11
 
-<!-- verified-sha: cf44d13fa010b39c6e71a29d69a6b56c5e6b4524 -->
-
 ### Fixed
 
 - The local Sentry receiver stays off by default in a local checkout with a real DSN. With 1.26.0, such a checkout sent each event to sentry.io and to the receiver, with the checkout name as `server_name`. Audit flags a `config/sentry.php` default that ignores the DSN. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#1260--1261-local-sentry-receiver-fixes).
@@ -78,8 +70,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 **Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.26.0...1.26.1>
 
 ## [1.26.0](https://github.com/sandermuller/repo-init/compare/1.25.0...1.26.0) - 2026-12-11
-
-<!-- verified-sha: 7c1101160720cb153199624e4844eb0c86506568 -->
 
 ### Added
 
@@ -91,7 +81,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.25.0](https://github.com/sandermuller/repo-init/compare/1.24.0...1.25.0) - 2026-12-06
 
-<!-- verified-sha: ce7a5a8c936497f7694a117321a9c78c92e73691 -->
 ### Changed
 
 - Every stub and reference requires `sandermuller/rector-preset: ^2.9` instead of `~2.8.0`. Each preset release caps `rector/rector` at its own minor, so `composer update` moves the preset and Rector to a new minor together. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#124x--1250-rector-preset-caret-constraint).
@@ -101,7 +90,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.24.0](https://github.com/sandermuller/repo-init/compare/1.23.2...1.24.0) - 2026-11-23
 
-<!-- verified-sha: f43ef45d6f740e43ec4d03f0c2abaef310f2feeb -->
 ### Added
 
 - `laravel-project` requires `sandermuller/laravel-fluent-validation: ^1.47`, and `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1` and `sandermuller/laravel-fluent-validation-rector: ^1.16` in `require-dev`.
@@ -122,7 +110,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.23.2](https://github.com/sandermuller/repo-init/compare/1.23.1...1.23.2) - 2026-11-18
 
-<!-- verified-sha: 63a2432d8459fc4b64c925604111c20027f83134 -->
 ### Fixed
 
 - Fixed the post-bootstrap checklist and Pest reference quoting an outdated Tia error for a repo with no commit.
@@ -131,7 +118,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.23.1](https://github.com/sandermuller/repo-init/compare/1.23.0...1.23.1) - 2026-11-17
 
-<!-- verified-sha: fd2c095ddb1d0943d55265809bc0d1ced5bf79a9 -->
 ### Changed
 
 - Audit flags an explicit `hihaho/phpstan-rules` include in `laravel-project`; upgrade offers to delete it.
@@ -147,7 +133,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.23.0](https://github.com/sandermuller/repo-init/compare/1.22.0...1.23.0) - 2026-11-16
 
-<!-- verified-sha: 4e685f49dbe537c5b45b736e3ae2ce89c8504e19 -->
 ### Changed
 
 - The `php-package`, `composer-plugin` and `skill-bundle` stubs now use `stolt/php-lean` instead of the abandoned `stolt/lean-package-validator`.
@@ -162,7 +147,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.22.0](https://github.com/sandermuller/repo-init/compare/1.21.0...1.22.0) - 2026-11-16
 
-<!-- verified-sha: dac04955b57c719c090a392c3578f38aa8425501 -->
 ### Added
 
 - Every stub `rector.php` now calls `sandermuller/rector-preset`: `Preset::package()`, or `Preset::app()` for `laravel-project`.
@@ -179,7 +163,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.21.0](https://github.com/sandermuller/repo-init/compare/1.20.0...1.21.0) - 2026-10-28
 
-<!-- verified-sha: 0cba0b446ac45408d172343b49603f41540c0b4e -->
 ### Added
 
 - New shared workflow `cache-prune.yml`. It runs each night and keeps the newest 3 PHPStan, Pint and Rector cache entries on `main`.
@@ -204,7 +187,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.20.0](https://github.com/sandermuller/repo-init/compare/1.19.1...1.20.0) - 2026-10-23
 
-<!-- verified-sha: a679ef446ae11f5f67c8008b6b1fa9472163a05d -->
 ### Added
 
 - Every scaffolded repo declares Cloudflare's [`security-audit`](https://github.com/cloudflare/security-audit-skill) skill in `withRemoteSkills()`, pinned to a commit SHA. Audit flags a missing entry (MEDIUM) and upgrade adds it. Opt out with `withExcludedSkills()`. See `references/remote-skills.md`.
@@ -219,7 +201,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.19.1](https://github.com/sandermuller/repo-init/compare/1.19.0...1.19.1) - 2026-09-28
 
-<!-- verified-sha: edef79136a8907347715f7596cfff419ee49b940 -->
 ### Fixed
 
 - The user-scope docs describe the boost-core 1.13 layout: skills land in `~/.{agent}/skills/repo-init-user/`, the next user-scope sync removes the copy of a removed package, and a sync overwrites an edited copy.
@@ -229,7 +210,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.19.0](https://github.com/sandermuller/repo-init/compare/1.18.0...1.19.0) - 2026-09-28
 
-<!-- verified-sha: e495b29b00872edfb4a48918e87d86607f56785e -->
 ### Changed
 
 - `laravel-project` is proprietary by default. Bootstrap sets `composer.json` `"license": "proprietary"` and no longer copies the MIT `LICENSE` stub. Package categories keep MIT. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#118x--1190-proprietary-licence-for-applications).
@@ -242,7 +222,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.18.0](https://github.com/sandermuller/repo-init/compare/1.17.0...1.18.0) - 2026-09-27
 
-<!-- verified-sha: cb70e7571b3b9b07e93720739981e1550aa35176 -->
 ### Added
 
 - The skill uses the [`repo new`](https://github.com/SanderMuller/repo-new) CLI for a bootstrap when repo-new 1.2.0 or later is installed, the user gave a `name`, and the category is one the CLI supports (`filament-plugin` and `nova-tool` are not). It passes the collected knobs as flags, then runs the phase file as a verification pass. Without the CLI, or on an older version, the bootstrap stays manual.
@@ -257,7 +236,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.17.0](https://github.com/sandermuller/repo-init/compare/1.16.0...1.17.0) - 2026-09-27
 
-<!-- verified-sha: 7772912acfb50ad43817f02263308c27541f3157 -->
 ### Changed
 
 - The `symplify/phpstan-rules` floor is `^14.17`. From 14.17.0 the package turns on all its rule sets by default. Every stub `phpstan.neon.dist` now switches the eight sets off with `parameters.symplify`, so only the hand-picked rules run. Audit flags a config without the block, and upgrade adds it when it raises the floor. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#116x--1170-symplify-1417-scaffold-fixes).
@@ -276,7 +254,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.16.0](https://github.com/sandermuller/repo-init/compare/1.15.0...1.16.0) - 2026-09-22
 
-<!-- verified-sha: d611ce9ae3137049bfb83ee0d0d4b727998193c8 -->
 ### Added
 
 - `laravel-project` bans the inline `@php(...)` Blade directive. Blade PHP is a multi-line `@php ... @endphp` block. Pint does not format Blade, so a unit test enforces the rule.
@@ -287,7 +264,6 @@ Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR
 
 ## [1.15.0](https://github.com/sandermuller/repo-init/compare/1.14.0...1.15.0) - 2026-09-21
 
-<!-- verified-sha: 166541b747e733460a750bfba7effdf0a3ccc577 -->
 Three canon changes: Rector brought up to Rector 2.6, a stricter PHPStan baseline, and a PHP floor per repo kind.
 
 ### Breaking
@@ -331,7 +307,6 @@ composer require --dev tomasvotruba/type-coverage:^2.3 symplify/phpstan-rules:^1
 
 ## [1.14.0](https://github.com/sandermuller/repo-init/compare/1.13.0...1.14.0) - 2026-09-15
 
-<!-- verified-sha: 33e3fa5a5f773c9f439c7895281e42229adc7b6e -->
 Two corrections to the `laravel-project` canon that 1.13.0 shipped.
 
 ## Fixed
@@ -368,7 +343,6 @@ Windows quoting for the one-liner is marked NEEDS-CONFIRMATION in the canon; it 
 
 ## [1.13.0](https://github.com/sandermuller/repo-init/compare/1.12.0...1.13.0) - 2026-09-07
 
-<!-- verified-sha: 9f06d05776f00642b3e2b0ffaf13b7235d3e2f19 -->
 A `laravel-project` scaffolded by repo-init had no opinion about security configuration, so every bootstrapped app inherited the framework defaults. On Laravel 13 those are `encrypt` off, `partitioned` off, and `secure` with no default at all — an app that never sets `SESSION_SECURE_COOKIE` sends its session cookie over plain HTTP. This release makes the security configuration canon, drawn from the three production Laravel apps this playbook is derived from.
 
 ### Added
@@ -404,7 +378,6 @@ composer global exec -- boost sync --scope=user --all
 
 ## [1.12.0](https://github.com/sandermuller/repo-init/compare/1.11.0...1.12.0) - 2026-09-07
 
-<!-- verified-sha: 8e11ad67686f6e59f23be25ec0d4496a2dc66d1b -->
 `references/rector-config.md` described a Rector setup that did not match the stubs, and in three places described one that did not exist. An audit against the two production Laravel apps this playbook is drawn from found the documented `withSkip` list attributed to those apps contains no rule either of them skips, a `--with-hihaho-rules` class path that resolves to nothing, and a self-registration claim for `hihaho/rector-rules` that is not how the package works. Correcting the doc surfaced two gaps in the stubs behind it.
 
 ### Fixed
@@ -439,7 +412,6 @@ composer global exec -- boost sync --scope=user --all
 
 ## [1.11.0](https://github.com/sandermuller/repo-init/compare/1.10.0...1.11.0) - 2026-08-19
 
-<!-- verified-sha: d6586aab777809f9f0e66b4dfaf0545604c8e00b -->
 Pest 5 is the canonical test runner for scaffolded repos. It requires PHP `^8.4` and PHPUnit 13, so a Pest repo now has an `^8.4` floor — which also drops the two abandoned packages an `^8.3` floor carries. PHPUnit categories keep the `^8.3` floor unchanged. `stolt/lean-package-validator` 6.0.1 widened `sebastian/diff` to `^8||^9`, which is what allows PHPUnit 13 in the categories that carry the validator.
 
 ### Changed
@@ -470,7 +442,6 @@ composer global exec -- boost sync --scope=user --all
 
 ## [1.10.0](https://github.com/sandermuller/repo-init/compare/1.9.0...1.10.0) - 2026-08-15
 
-<!-- verified-sha: 9f4dd5a349061265bcfed0e148039be36868d58b -->
 ### Added
 
 #### The `voice` skill tag is always on
@@ -522,7 +493,6 @@ Four documentation faults are corrected:
 
 ## [1.9.0](https://github.com/sandermuller/repo-init/compare/1.8.0...1.9.0) - 2026-08-11
 
-<!-- verified-sha: 4812daf5a18016eee77305c1b479e60c99ccb049 -->
 ### Fixed
 
 #### Scaffolds no longer pair `rector/type-perfect` with `tomasvotruba/type-coverage` 2.3
@@ -573,7 +543,6 @@ Two details the phases now spell out:
 
 ## [1.8.0](https://github.com/sandermuller/repo-init/compare/1.7.1...1.8.0) - 2026-07-24
 
-<!-- verified-sha: 50e6e6a818ecd53c72f001a27f98a336c27ac8f9 -->
 ### Added
 
 - `zizmor` GitHub Actions security scanning, added as a shared workflow (`zizmor.yml`) alongside `phpstan.yml` / `pint-check.yml` / `rector-check.yml` / `update-changelog.yml`, ships to every scaffolded category including `skill-bundle`.
@@ -587,7 +556,6 @@ Two details the phases now spell out:
 
 ## [1.7.1](https://github.com/sandermuller/repo-init/compare/1.7.0...1.7.1) - 2026-06-13
 
-<!-- verified-sha: 3e01b73b487d519b9b4c5c3474303f886fa72e66 -->
 ### Fixed
 
 - **skill-bundle scaffolds now pass `lean-package-validator` and ship a skill-bundle README.** The
@@ -602,7 +570,6 @@ Two details the phases now spell out:
 
 ## [1.7.0](https://github.com/sandermuller/repo-init/compare/1.6.0...1.7.0) - 2026-06-10
 
-<!-- verified-sha: fd0f20a36f969a4492b373b430c3f73985249906 -->
 `symplify/phpstan-extensions` was abandoned upstream at 12.0.2; its `symplify` error formatter (used by the canonical `phpstan-simplified` script) and return-type extensions were merged into `symplify/phpstan-rules` 14.11.0. The successor requires PHP ^8.4 — above the canonical `^8.3` default floor — so the canonical dep is now conditional on the target's `require.php` floor instead of a flat swap.
 
 ### Added
@@ -621,7 +588,6 @@ Two details the phases now spell out:
 
 ## [1.6.0](https://github.com/sandermuller/repo-init/compare/1.5.1...1.6.0) - 2026-06-09
 
-<!-- verified-sha: 236a8f8f36298110b58aa2978d8ea2841f76801a -->
 The boost family reached its stable `1.x` line, and repo-init's scaffold, audit, and upgrade contract moves onto it. Additive — no breaking change to repo-init itself; a package on the previous `0.x` boost floors keeps working, and the new floors only constrain freshly scaffolded or upgraded repos.
 
 ### Changed
@@ -659,7 +625,6 @@ The boost family reached its stable `1.x` line, and repo-init's scaffold, audit,
 
 ## [1.5.1](https://github.com/sandermuller/repo-init/compare/1.5.0...1.5.1) - 2026-06-03
 
-<!-- verified-sha: d6fe3777e385c050bd7d4e854883713d24a6d2e8 -->
 A guidance + floor refinement on top of 1.5.0's `.config/boost.php` work. Additive — a package on the previous floors keeps working, and `minimum-stability: stable` repos are unaffected.
 
 ### Changed
@@ -679,7 +644,6 @@ See `UPGRADING.md` (`1.5.0 → 1.5.1`). Nothing breaking: the prior floors still
 
 ## [1.5.0](https://github.com/sandermuller/repo-init/compare/1.4.2...1.5.0) - 2026-06-02
 
-<!-- verified-sha: a45ac0f5a5a14315ae097e2c6af48b7a54896892 -->
 `.config/boost.php` is now the canonical boost-core config layout for everything repo-init scaffolds, audits, and upgrades.
 
 boost-core 0.17 introduced `.config/boost.php` as an alternative to a root `boost.php`, and 0.18 grouped the gitignored sync manifest under `.config/boost/`. From 1.5.0, repo-init treats the `.config/` layout as the default rather than the repo root — and dogfoods it in its own config.
@@ -704,7 +668,6 @@ Existing packages keep working — a root `boost.php` is still valid boost-core 
 
 ## [1.4.2](https://github.com/sandermuller/repo-init/compare/1.4.1...1.4.2) - 2026-05-31
 
-<!-- verified-sha: 9c82475f50da1f9c1e1a4a76e2a0488e9bc8d079 -->
 Documentation patch. No scaffold-output or behavior change.
 
 ### Changed
@@ -729,7 +692,6 @@ Documentation patch. No scaffold-output or behavior change.
 
 ## [1.4.1](https://github.com/sandermuller/repo-init/compare/1.4.0...1.4.1) - 2026-05-31
 
-<!-- verified-sha: e6ef21c2a07ad5bad4dba792e6b6a34c6903b0b7 -->
 Patch release. Fixes two composer-plugin scaffold gaps and a `.lpv`
 validator-config defect, reconciles the `.gitattributes` reference, and adopts
 the current boost-family dependency line.
@@ -774,7 +736,6 @@ the current boost-family dependency line.
 
 ## [1.4.0](https://github.com/sandermuller/repo-init/compare/1.3.1...1.4.0) - 2026-05-31
 
-<!-- verified-sha: 4c05f83ba2d49f0d3a7c85d0a77a63c621700eb5 -->
 One-package install. Scaffolds, audits, and upgrades now wire the boost
 auto-sync hook through each wrapper's own namespace façade instead of
 boost-core's transitive `BoostAutoSync` class — so a scaffolded package
@@ -827,7 +788,6 @@ releases that introduced the façades), both live on Packagist.
 
 ## [1.3.1](https://github.com/sandermuller/repo-init/compare/1.3.0...1.3.1) - 2026-05-29
 
-<!-- verified-sha: 99da238951ec04b36a623f812fb4de06143af18e -->
 ### 1.3.1
 
 Tracks the same-day boost-family re-tag. `sandermuller/package-boost-php` 0.12.0 floor-bumped its `boost-core` requirement to `^0.10`, so repo-init's scaffold defaults and own dependencies move in lockstep.
@@ -845,7 +805,6 @@ Resolves to boost-core 0.10.0 / package-boost-php 0.12.0 / boost-skills 1.9.2; n
 
 ## [1.3.0](https://github.com/sandermuller/repo-init/compare/1.2.0...1.3.0) - 2026-05-29
 
-<!-- verified-sha: 2abd83a268bda31beb9f6c166feb7717158ff3c1 -->
 ### Changed
 
 - **Scaffold dependency floors bumped to the current boost-family line.** Newly bootstrapped packages now pin:
