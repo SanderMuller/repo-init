@@ -111,9 +111,9 @@ Highlights:
 
 - Single entry point — [`resources/boost/skills/repo-init/SKILL.md`](resources/boost/skills/repo-init/SKILL.md).
 - 23 self-contained phase playbooks under [`phases/`](phases/).
-- 19 reference docs under [`references/`](references/) (incl. machine-readable [`per-category-deps.yml`](references/per-category-deps.yml) and the [Laravel security canon](references/laravel-security-canon.md)).
+- 21 reference docs under [`references/`](references/) (incl. machine-readable [`per-category-deps.yml`](references/per-category-deps.yml) and the [Laravel security canon](references/laravel-security-canon.md)).
 - 5 checklists under [`checklists/`](checklists/).
-- 13 stub trees under [`stubs/`](stubs/) — `shared/` + 2 test-framework variants + 10 categories (composer-plugin, filament-plugin, laravel-package, laravel-package-spatie, laravel-project, nova-tool, php-package, phpstan-extension, rector-extension, skill-bundle).
+- 14 stub trees under [`stubs/`](stubs/) — `shared/` + 2 test-framework variants + the opt-in `laravel-local-sentry` + 10 categories (composer-plugin, filament-plugin, laravel-package, laravel-package-spatie, laravel-project, nova-tool, php-package, phpstan-extension, rector-extension, skill-bundle).
 
 ## Dependencies
 
