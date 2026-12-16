@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.28.0](https://github.com/sandermuller/repo-init/compare/1.27.0...1.28.0) - 2026-12-16
+
+<!-- verified-sha: 392bc35fe35fa26ce34578eb4d76c4f0884e9321 -->
+
+### Added
+
+- Added an upgrade step that moves a Laravel repo from the standalone `driftingly/rector-laravel` to the copy that Rector bundles. It asks first. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#127x--1280-bundled-rector-laravel-as-the-default).
+- Added `webmozart/assert` to the `laravel-project` dev dependencies. `hihaho/rector-rules` 1.7.2 and older need it.
+
+### Changed
+
+- Changed bootstrap and the Laravel stubs to use the bundled rector-laravel, with `rector/rector: ^2.9.6`. The audit now flags the standalone package.
+- Raised the `sandermuller/rector-preset` floor to `^2.9.1` in every category.
+- Raised the `rector/rector` floor for Laravel-aware Rector extensions to `^2.9.6`.
+
+### Fixed
+
+- Fixed the documented move to the bundled rector-laravel dropping every Laravel rule when an older PHPStan is locked.
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.27.0...1.28.0>
+
 ## [1.27.0](https://github.com/sandermuller/repo-init/compare/1.26.1...1.27.0) - 2026-12-16
 
 <!-- verified-sha: c3dd4a4ef0a6c2f3d2d0a05ac9d7670b97761d87 -->
