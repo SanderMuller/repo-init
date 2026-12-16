@@ -84,6 +84,11 @@ for check in "${CANONICAL_CHECKS[@]}"; do
         -e "s/__PACKAGE_STUDLY__/$package_studly/g" \
         "$stub_path" > "$substituted"
 
+    # Dependabot moves the action pins in each repo on its own, so they are not drift.
+    for file in "$substituted" "$canonical_content"; do
+        sed -E 's/(uses: *[^@ ]+)@.*/\1@PIN/' "$file" > "$file.pins" && mv "$file.pins" "$file"
+    done
+
     # Diff with unified output; count changed lines.
     if diff_output=$(diff -u "$substituted" "$canonical_content" 2>/dev/null); then
         # No drift.

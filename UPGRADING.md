@@ -20,6 +20,16 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.28.x → 1.29.0 (actions pinned to a commit SHA)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` and `upgrade` on each repo.
+
+- **Every GitHub Action is pinned to a full commit SHA.** The stub workflows pass when the repository setting "Require actions to be pinned to a full-length commit SHA" is on. The audit flags a tag in any workflow, the repo's own ones included.
+- **`.github/zizmor.yml` no longer turns `unpinned-uses` off.** The zizmor job now fails on a tag, so pin every workflow in the same change as this file. See `references/version-defaults.md` "GitHub Actions pins".
+- **A pin that differs from the stub is correct.** Dependabot updates the SHA and the release comment in each repo, and the upgrade keeps a newer pin.
+
+---
+
 ## 1.28.1 → 1.28.2 (changelog script)
 
 Additive — `composer global update sandermuller/repo-init`.

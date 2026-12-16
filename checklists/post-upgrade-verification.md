@@ -70,6 +70,10 @@ Run after every upgrade phase. If anything is red, stop and report to the user b
 - [ ] `extra.rector.includes` references an existing `config/config.php` file.
 - [ ] `config.allow-plugins.rector/extension-installer` is `true`.
 
+## GitHub Actions
+
+- [ ] Every action is pinned to a full commit SHA: the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" prints nothing.
+
 ## Git state
 
 - [ ] `git status` reflects only the upgrade-driven changes — no unexpected modifications.

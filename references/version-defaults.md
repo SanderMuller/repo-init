@@ -115,6 +115,27 @@ See `pest-vs-phpunit.md` for full rationale.
 
 `composer.json` includes both — `stable` is the default and the expected value at every release. A looser `minimum-stability` (`dev` + `prefer-stable: true`) is a **justified exception, not a default**: legitimate only while a package is actively co-developed against UNRELEASED sibling packages, and only when the author deliberately opts in. Being on `0.x` does not by itself justify `dev`; a package with downstream / production dependents should lean `stable`, because `prefer-stable` narrows but does not remove the risk of resolving unreleased code into a tagged release. The audit's default recommendation is to tighten to `stable` unless the author confirms an active co-development reason to keep `dev`.
 
+## GitHub Actions pins
+
+Every `uses:` line that names an action or a reusable workflow has a full commit SHA, with the release in a comment:
+
+```yaml
+uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+```
+
+The repository setting "Require actions to be pinned to a full-length commit SHA" stops a workflow that uses a tag or a branch. The rule covers every workflow in the repo and every composite action in `.github/actions/`, not only the stubs. A local `./` path needs no pin. This command lists what is left, and must print nothing:
+
+```bash
+grep -rnE '^[[:space:]]*(- )?uses:' .github | grep -vE '@[0-9a-f]{40}([^0-9a-f]|$)|uses:[[:space:]]*\./'
+```
+
+To pin an action:
+
+1. Take the SHA from the stub when a stub uses the same action. Otherwise take a release of the major version that the workflow uses now, and run `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`. Use the tag of the release (`v7.0.1`), not a moving tag (`v7`), or Dependabot cannot read the version.
+2. Read `action.yml` at that SHA. With `using: composite`, each nested `uses:` needs a full SHA too, because the setting also stops a tag inside another action. When it has a tag, use a release that pins its own actions, or replace the action.
+
+`.github/dependabot.yml` updates the SHA and the comment together. The pins in a repo therefore differ from the stubs over time, and that is correct. To see if the setting is on, run `gh api repos/<owner>/<repo>/actions/permissions --jq .sha_pinning_required`.
+
 ## Composer plugin allowlist
 
 Stub `composer.json` declares the allowlist explicitly:

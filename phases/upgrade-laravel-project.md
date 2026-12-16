@@ -223,6 +223,7 @@ Don't touch `extra.laravel.providers` for laravel-project — Laravel uses `extr
 
 ## Apply NON-CANONICAL fixes (each prompted)
 
+- **GitHub Action not pinned to a full commit SHA**: pin every `uses:` line as `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" describes. Do all workflows in one pass: the stub `.github/zizmor.yml` no longer turns `unpinned-uses` off, so one tag that is left fails the zizmor job.
 - **`sandermuller/rector-preset` on a `~X.Y.Z` constraint, or a caret below `^2.9.1`**: change it to `^2.9.1`, or to `^X.Y` at the installed minor when that is higher (for example `~2.8.1`, `~2.9.0` and `^2.9` all become `^2.9.1`), then run `composer update -W sandermuller/rector-preset rector/rector`. Each preset release caps `rector/rector` at its own minor, so the caret is safe, and later Rector minors arrive with the preset.
 - **Licence is not proprietary**: prompt "set `composer.json` `license` to `proprietary`?" and, when a `LICENSE` file holds an open-source licence, "delete `LICENSE`?" Ask for each; the user can decline either. If `README.md` links to `LICENSE` or says this project is open source, prompt to update that text in the same pass, so the README does not contradict `composer.json`. The stock Laravel README line about the framework's own MIT licence is not a claim about the project.
 - **`php artisan boost:update` in a composer script** (with the wrapper only): prompt, then remove that entry. Leave the array's other handlers in place.

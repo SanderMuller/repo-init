@@ -106,7 +106,7 @@ sandermuller/repo-init/
     │   ├── tests/Pest.php
     │   └── .github/
     │       ├── dependabot.yml
-    │       ├── zizmor.yml                         # zizmor rule config — disables unpinned-uses (this project pins by tag, not SHA)
+    │       ├── zizmor.yml                         # zizmor rule config (every action is pinned to a full commit SHA)
     │       └── workflows/
     │           ├── phpstan.yml
     │           ├── pint-check.yml

@@ -9,10 +9,18 @@ updates:
     cooldown:
       default-days: 7
 
+  # The stubs pin their actions to a commit SHA too, so they need the same
+  # updates. One group keeps every copy of an action on one release.
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/stubs/*/.github/workflows"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
     cooldown:
       default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"

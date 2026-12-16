@@ -26,7 +26,7 @@ None for `php-package`. The category has no Laravel-aware sub-flag. Detect `test
 - [ ] `rector.php`
 - [ ] `phpunit.xml` (if test-framework=phpunit) OR `tests/Pest.php` (if pest)
 - [ ] 6 shared workflows (`phpstan.yml`, `pint-check.yml`, `rector-check.yml`, `cache-prune.yml`, `zizmor.yml`, `update-changelog.yml`) + `.github/scripts/prepend-changelog.sh` + `run-tests.yml` (PHP-only matrix)
-- [ ] `.github/zizmor.yml` (zizmor rule config — disables `unpinned-uses`, since every workflow here is tag-pinned by convention)
+- [ ] `.github/zizmor.yml` (zizmor rule config)
 - [ ] `.github/dependabot.yml`
 
 **Per-category exclusion**: `.mcp.json` from the shared stub set is SKIPPED for `php-package`. The canonical `.mcp.json` ships a Laravel/testbench MCP server config (`vendor/bin/testbench boost:mcp`) which has no equivalent for framework-agnostic php-package code. Don't flag MISSING.
@@ -108,6 +108,7 @@ Same logic as audit-laravel-package.md, with php-package stub paths. Apply each 
 
 ## NON-CANONICAL findings
 
+- [ ] **GitHub Action not pinned to a full commit SHA** (HIGH severity when the repository setting requires pins, else MEDIUM, DRIFT): a `uses:` line in `.github/` names a tag or a branch. Check every workflow, the repo's own ones included, with the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins".
 - [ ] **`orchestra/testbench: ^10.0||^11.0` on a Pest 5 repo** (HIGH severity, any category that carries testbench): Pest 5 needs `symfony/process: ^8.1` and testbench 10 pins `^7.2`, so `composer update` cannot resolve a testbench 10 cell. Fix = `orchestra/testbench: ^11.0` in `require-dev`; for a Laravel package category also keep Laravel 13 CI cells only. The runtime `illuminate/*` range stays as it is.
 - [ ] **Pest below `^5.0`** (HIGH severity, applies only when the repo uses Pest): canonical Pest is `pestphp/pest: ^5.0` with every `pestphp/*` plugin on `^5.0`. Pest 5 requires PHP `^8.4` and PHPUnit 13, so the fix is ATOMIC — raise `require.php` to `^8.4`, raise `pestphp/*` to `^5.0`, and apply the canonical dep set in the same pass — REMOVE `rector/type-perfect`, and SET `tomasvotruba/type-coverage: ^2.3` and `symplify/phpstan-rules: ^14.19` (those two are the mandatory replacements, never dropped). Also drop every matrix cell below the repo's floor from `run-tests.yml`. See `$REPO_INIT_HOME/references/version-defaults.md` "Pest" and the matching `upgrade-<category>.md`.
 - [ ] **`mrpunyapal/rector-pest` in `require-dev`** (MEDIUM severity): replaced by the first-party `pestphp/pest-plugin-rector: ^5.0`. Companion finding: `rector.php` importing `RectorPest\Set\PestSetList` or using `PestSetList::PEST_CODE_QUALITY` / `PEST_CHAIN` / `PEST_LARAVEL`. Canonical is `use Pest\Rector\Set\PestSetList;` with the single set `PestSetList::CODING_STYLE`.

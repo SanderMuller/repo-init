@@ -41,7 +41,7 @@ Check each expected path. If absent, mark MISSING and add to the report.
 - [ ] `.github/workflows/run-tests.yml`
 - [ ] `.github/workflows/update-changelog.yml`
 - [ ] `.github/scripts/prepend-changelog.sh` (run by `update-changelog.yml`)
-- [ ] `.github/zizmor.yml` (zizmor rule config — disables `unpinned-uses`, since every workflow here is tag-pinned by convention)
+- [ ] `.github/zizmor.yml` (zizmor rule config)
 - [ ] `.github/dependabot.yml`
 
 **Category-specific (laravel-package):**
@@ -151,6 +151,7 @@ For each file present, look up its merge mode in `$REPO_INIT_HOME/references/upg
 
 ## NON-CANONICAL findings
 
+- [ ] **GitHub Action not pinned to a full commit SHA** (HIGH severity when the repository setting requires pins, else MEDIUM, DRIFT): a `uses:` line in `.github/` names a tag or a branch. Check every workflow, the repo's own ones included, with the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins".
 - [ ] **`orchestra/testbench: ^10.0||^11.0` on a Pest 5 repo** (HIGH severity, any category that carries testbench): Pest 5 needs `symfony/process: ^8.1` and testbench 10 pins `^7.2`, so `composer update` cannot resolve a testbench 10 cell. Fix = `orchestra/testbench: ^11.0` in `require-dev` plus Laravel 13 CI cells only. The runtime `illuminate/*` range stays as it is.
 - [ ] **`run-tests.yml` tests a Laravel major the repo cannot install** (HIGH severity): the matrix has `laravel: '12.*'` cells while `illuminate/*` excludes Laravel 12 (for example `^13.0`) or the repo uses Pest 5. Those jobs cannot resolve, even when the file matches the stub. Flag NON-CANONICAL. See `$REPO_INIT_HOME/references/version-defaults.md` "Laravel majors in the CI matrix".
 - [ ] **Pest below `^5.0`** (HIGH severity, applies only when the repo uses Pest): canonical Pest is `pestphp/pest: ^5.0` with every `pestphp/*` plugin on `^5.0`. Pest 5 requires PHP `^8.4` and PHPUnit 13, so the fix is ATOMIC — raise `require.php` to `^8.4`, raise `pestphp/*` to `^5.0`, and apply the canonical dep set in the same pass — REMOVE `rector/type-perfect`, and SET `tomasvotruba/type-coverage: ^2.3` and `symplify/phpstan-rules: ^14.19` (those two are the mandatory replacements, never dropped). Also drop every matrix cell below the repo's floor from `run-tests.yml`. See `$REPO_INIT_HOME/references/version-defaults.md` "Pest" and the matching `upgrade-<category>.md`.

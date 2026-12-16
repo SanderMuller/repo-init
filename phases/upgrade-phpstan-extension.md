@@ -162,6 +162,7 @@ Same logic as upgrade-laravel-package.md — apply each file's mode from `$REPO_
 
 ## Apply NON-CANONICAL fixes (each prompted)
 
+- **GitHub Action not pinned to a full commit SHA**: pin every `uses:` line as `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" describes. Do all workflows in one pass: the stub `.github/zizmor.yml` no longer turns `unpinned-uses` off, so one tag that is left fails the zizmor job.
 - **`sandermuller/rector-preset` on a `~X.Y.Z` constraint, or a caret below `^2.9.1`**: change it to `^2.9.1`, or to `^X.Y` at the installed minor when that is higher (for example `~2.8.1`, `~2.9.0` and `^2.9` all become `^2.9.1`), then run `composer update sandermuller/rector-preset rector/rector`. Each preset release caps `rector/rector` at its own minor, so the caret is safe, and later Rector minors arrive with the preset.
 - **`phpstan/phpstan` in BOTH `require` and `require-dev`**: Composer rejects on install. Remove from `require-dev` (`composer remove --dev phpstan/phpstan`); keep `require: phpstan/phpstan: ^2`.
 - **`larastan/larastan` or `calebdw/phpstan-laravel` in `require-dev` but no `illuminate/*` in `require`**: ask the user — Laravel-aware? If yes, add `illuminate/support`. If no, remove the Laravel package.

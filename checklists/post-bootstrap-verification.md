@@ -32,6 +32,7 @@ Still applies to `skill-bundle`: Composer integrity (it is a library — lockfil
 - [ ] Baseline OSS meta files present: `README.md`, `LICENSE`, `CHANGELOG.md`, `SECURITY.md`. Missing any of these is a stop condition, except `LICENSE` on a `laravel-project`: an application needs no `LICENSE`, and its `composer.json` `license` must be `"proprietary"` instead. A proprietary licence file is allowed there; an open-source one (MIT, for example) is not. README content follows the `readme` skill from `sandermuller/package-boost`; `CHANGELOG.md` uses Keep a Changelog format with an `## [Unreleased]` section seeded but otherwise empty.
 - [ ] `.github/dependabot.yml`, `.github/zizmor.yml` (rule config), and all 5 shared workflows (`phpstan.yml`, `pint-check.yml`, `rector-check.yml`, `zizmor.yml`, `update-changelog.yml`) present, with `.github/scripts/prepend-changelog.sh`.
 - [ ] Category-specific `.github/workflows/run-tests.yml` present.
+- [ ] Every action is pinned to a full commit SHA: the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" prints nothing.
 - [ ] `composer.json` present with substituted placeholders (no `__VENDOR__` / `__PACKAGE__` strings left).
 - [ ] `phpstan.neon.dist` + `rector.php` present.
 

@@ -26,7 +26,7 @@ None for `skill-bundle`. The category has no sub-flags.
 - [ ] `.github/workflows/zizmor.yml`
 - [ ] `.github/workflows/update-changelog.yml`
 - [ ] `.github/scripts/prepend-changelog.sh` (run by `update-changelog.yml`)
-- [ ] `.github/zizmor.yml` (zizmor rule config — disables `unpinned-uses`, since every workflow here is tag-pinned by convention)
+- [ ] `.github/zizmor.yml` (zizmor rule config)
 - [ ] `.github/dependabot.yml`
 
 **Per-category exclusion**: `phpstan.neon.dist`, `phpstan-baseline.neon`, `rector.php`, `.mcp.json`, `run-tests.yml`, `phpstan.yml`, `rector-check.yml` are SKIPPED for `skill-bundle` — it ships no `src/` PHP, so there is nothing for PHPStan / Rector / the testbench MCP server to act on. Don't flag MISSING.
@@ -74,6 +74,7 @@ For each file present, apply its merge mode from `$REPO_INIT_HOME/references/upg
 
 ## NON-CANONICAL findings
 
+- [ ] **GitHub Action not pinned to a full commit SHA** (HIGH severity when the repository setting requires pins, else MEDIUM, DRIFT): a `uses:` line in `.github/` names a tag or a branch. Check every workflow, the repo's own ones included, with the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins".
 - [ ] **`minimum-stability` / `prefer-stable`** (LOW severity; MEDIUM if the package has downstream / production dependents): canonical `composer.json` declares `"minimum-stability": "stable"` and `"prefer-stable": true` (see `references/version-defaults.md`). Flag NON-CANONICAL if either key is absent, if `prefer-stable` is not `true`, or if `minimum-stability` is looser than `stable` (`dev` / `alpha` / `beta` / `RC`). **`stable` is the default expectation — recommend tightening to it.** A looser `minimum-stability` (typically `dev` + `prefer-stable: true`) is an allowed *but justified* exception, NOT a free pass: legitimate only when the package is actively co-developed against UNRELEASED sibling packages and the author deliberately opted in. Being on `0.x` is **not** by itself a justification — and a package with downstream / production dependents should lean `stable` (`prefer-stable` narrows but does not remove the risk of resolving unreleased code into a tagged release). Default recommendation: tighten to `stable` unless the author confirms an active co-development reason to keep `dev`. Fix via the matching `upgrade-<category>.md`; never loosen a passing `stable` baseline.
 - [ ] **`stolt/lean-package-validator` in `require-dev`** (MEDIUM severity, applies only when the repo carries it): the package is abandoned, and its successor is `stolt/php-lean`. Flag NON-CANONICAL. Fix = replace it with `stolt/php-lean: ^0.9.3` and set the `validate-gitattributes` script to `vendor/bin/php-lean lint`.
 - [ ] **`.lpv` line ends in `/`, or `.lpv` does not list itself** (MEDIUM severity): the validator joins the lines into one glob and appends `*`, so `tests/` becomes `tests/*`. The check then asks for an export-ignore line for every path inside `tests/` and fails, although the archive is lean. Without its own line, `.lpv` ships in the archive. Flag NON-CANONICAL. Fix = remove the trailing slashes, add a `.lpv` line, and add `.lpv export-ignore` to the managed block.

@@ -14,6 +14,8 @@ Per-file declaration of how the upgrade phase reconciles a stub against an exist
 
 ### `replace`
 
+Exception for every workflow file below: a full commit SHA and release comment on a `uses:` line that differ from the stub are correct, not OUTDATED, because Dependabot moves them. A write keeps the repo's pin when its release is newer (see `version-defaults.md` "GitHub Actions pins").
+
 - `.editorconfig`
 - `.mcp.json`
 - `.github/workflows/phpstan.yml`, `.github/workflows/pint-check.yml`, `.github/workflows/rector-check.yml` — exception: `php-version: '8.5'` on a `^8.5` floor is correct, not OUTDATED (see `version-defaults.md` "PHP version in CI workflows")
