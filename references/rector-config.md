@@ -10,7 +10,7 @@ question — either side can be the stale one.
 Every stub builds on `sandermuller/rector-preset`, a shared `require-dev`
 dependency (see `shared-dev-deps.md`). Its version follows Rector's minor, and
 each release caps Rector at that minor: preset 2.9.x requires
-`rector/rector: ~2.9.2`. Projects require the preset with `^2.9`, so
+`rector/rector: ~2.9.2`. Projects require the preset with `^2.9.1`, so
 `composer update` moves the preset and Rector to a new minor together. A
 `~X.Y.Z` constraint holds both on one minor. The preset's own README
 (`vendor/sandermuller/rector-preset/README.md`) is the full reference; this file
@@ -50,8 +50,8 @@ The preset sets up, in both presets:
   `LARAVEL_COLLECTION`, `LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME`,
   `LARAVEL_FACADE_ALIASES_TO_FULL_NAMES`), `PestSetList::CODING_STYLE` from
   `pestphp/pest-plugin-rector`, `HihahoSetList::ALL` and the
-  laravel-fluent-validation sets. Preset 2.9.0 adds the rector-laravel sets only for
-  the standalone package, see "rector-laravel: standalone or bundled" below.
+  laravel-fluent-validation sets. "rector-laravel: standalone or bundled" below says
+  when the preset adds the rector-laravel sets.
 - `withComposerBased()`: `app()` turns on the set of each installed framework
   (Laravel, Symfony, Doctrine, Twig). Both presets turn on the PHPUnit set only
   when `phpunit/phpunit` is installed and `pestphp/pest` is not, because a Pest
@@ -69,60 +69,80 @@ installed test framework.
 ## rector-laravel: standalone or bundled
 
 Rector 2.9.5 and later bundle `driftingly/rector-laravel` and conflict with the
-standalone package. The class names stay the same (`RectorLaravel\...`). A Laravel
-repo has one of two arrangements, and both are canonical:
+standalone package. The class names stay the same (`RectorLaravel\...`). The bundled
+copy is canonical, and bootstrap installs no standalone package. The Laravel stubs
+require `rector/rector: ^2.9.6`, because 2.9.5 crashes on a first-class callable with
+a name such as `on`, for example `Foo::on(...)`.
 
-| | Standalone | Bundled |
+| | Bundled (canonical) | Standalone |
 |---|---|---|
-| Installed `rector/rector` | 2.9.4 or older | 2.9.5 or later |
-| `driftingly/rector-laravel` | `^2.7.3` in `require-dev` | absent |
-| The five Laravel sets | the preset adds them | preset 2.9.0 and older do not add them, see below |
+| Installed `rector/rector` | 2.9.5 or later | 2.9.4 or older |
+| `driftingly/rector-laravel` | absent | `^2.7.3` in `require-dev` |
+| `sandermuller/rector-preset` | `^2.9.1`; 2.9.0 drops the Laravel sets | any 2.9 release |
 
-Bootstrap installs the standalone package, because preset 2.9.0 detects only that
-one. Composer then keeps Rector at 2.9.4. Keep the arrangement a repo has, and
-never add the standalone package next to Rector 2.9.5 or later: Composer refuses
-it, or downgrades Rector to 2.9.4 when the command has `-W`.
+The standalone package still works, but it holds Rector at 2.9.4. The upgrade offers
+the move, and a repo whose user declines it keeps the package. Never add the
+standalone package next to Rector 2.9.5 or later: Composer refuses it, or downgrades
+Rector to 2.9.4 when the command has `-W`.
 
-To move a repo to the bundled copy, run the commands below. Raise
-`sandermuller/rector-preset` to `^2.9` first when it is older: it caps Rector at its
-own minor, so Rector would stay below 2.9.5 and the repo would have neither copy.
+The preset adds the five Laravel sets from the bundled copy in these cases:
 
-```bash
-composer remove --dev driftingly/rector-laravel
-composer update rector/rector
+- `Preset::app()`: when `laravel/framework` is installed.
+- `Preset::package()`: when `extra.laravel` in `composer.json` lists `providers` or
+  `aliases`. An installed `laravel/framework` is not enough there, because Testbench
+  installs it, and the sets rewrite plain PHP such as `unlink()` to a facade.
+
+A package without package discovery whose code always runs inside Laravel lists the
+sets in its own `rector.php`:
+
+```php
+->withSets([
+    LaravelSetList::LARAVEL_CODE_QUALITY,
+    LaravelSetList::LARAVEL_ARRAYACCESS_TO_METHOD_CALL,
+    LaravelSetList::LARAVEL_COLLECTION,
+    LaravelSetList::LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME,
+    LaravelSetList::LARAVEL_FACADE_ALIASES_TO_FULL_NAMES,
+])
 ```
 
-Two things break without an extra step:
+### Move to the bundled copy
 
-- **Preset 2.9.0 and older drop the Laravel sets, with no error.** They look for
-  the standalone package only. Add the sets to `rector.php` by hand:
+Run `vendor/bin/rector list-rules | grep -c RectorLaravel` first and note the count.
+Then:
 
-  ```php
-  ->withSets([
-      LaravelSetList::LARAVEL_CODE_QUALITY,
-      LaravelSetList::LARAVEL_ARRAYACCESS_TO_METHOD_CALL,
-      LaravelSetList::LARAVEL_COLLECTION,
-      LaravelSetList::LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME,
-      LaravelSetList::LARAVEL_FACADE_ALIASES_TO_FULL_NAMES,
-  ])
-  ```
+```bash
+composer remove --dev --no-update driftingly/rector-laravel
+composer require --dev --no-update "rector/rector:^2.9.6" "sandermuller/rector-preset:^2.9.1"
+composer update -W driftingly/rector-laravel rector/rector sandermuller/rector-preset
+```
 
-  With `Preset::app()`, also pass `ApplyDefaultInsteadOfNullCoalesceRector` and
-  `ReplaceServiceContainerCallArgRector` to `withSkip()`. The preset skips these
-  two only when it adds the sets itself. Pass
-  `unskip: [ClosureToArrowFunctionRector::class]` to `Preset::app()` too. Rector
-  2.9.5 took that rule out of its PHP sets, so the preset's skip prints a
-  "never registered" warning, and the `rector-check.yml` stub fails on a warning.
-  `Preset::package()` needs only the sets. To check the result, run
-  `vendor/bin/rector list-rules | grep -c RectorLaravel` before and after the
-  move: the count must not drop.
-- **`hihaho/rector-rules` 1.7.2 and older use `webmozart/assert` but do not
-  require it.** The standalone package brought it in. Without it, Rector stops
-  with `Class "Webmozart\Assert\Assert" not found`. Run
-  `composer require --dev webmozart/assert`, unless `calebdw/phpstan-laravel` is
-  installed, which requires it too.
+In a repo without the standalone package, skip the first command and leave the
+package out of the last one. Keep the `^2.9.6` floor and the `-W`: Rector 2.9.4 and
+later need PHPStan 2.4, so an older locked PHPStan otherwise holds Rector at a
+version that bundles nothing, and the repo has no Laravel sets.
 
-A Laravel-aware `rector-extension` requires `rector/rector: ^2.9.5` and no
+Then do these steps:
+
+1. **`webmozart/assert`.** `hihaho/rector-rules` 1.7.2 and older use it but do not
+   require it. The standalone package brought it in, so the move can remove it, and
+   Rector then stops with `Class "Webmozart\Assert\Assert" not found`. When
+   `hihaho/rector-rules` is installed and `composer show webmozart/assert` finds
+   nothing, run `composer require --dev webmozart/assert`.
+2. **A package without package discovery** loses the sets, because the preset added
+   them for the standalone package. List them as above when its code always runs
+   inside Laravel. Otherwise leave them out, and remove each Laravel set from
+   `withoutSets`: the preset throws for a set that it did not detect.
+3. **Manual steps from repo-init 1.27.0.** A `rector.php` can list the five sets, the
+   skips of `ApplyDefaultInsteadOfNullCoalesceRector` and
+   `ReplaceServiceContainerCallArgRector`, and an `unskip` of
+   `ClosureToArrowFunctionRector`. Preset 2.9.1 makes them unnecessary. They do no
+   harm, so offer to remove them, except the sets in a package without package
+   discovery.
+4. **Check.** Count the rules again. The count must not drop, unless step 2 left the
+   sets out. Then run `vendor/bin/rector process --dry-run`. It can report new
+   changes, because the bundled copy has more rules than 2.7.3.
+
+A Laravel-aware `rector-extension` requires `rector/rector: ^2.9.6` and no
 standalone package. The standalone package in `require` keeps every consumer on
 Rector 2.9.4, so use it only when the extension must support those versions. Do not
 add the five sets to the extension's own `rector.php`: its source is Rector rules,
@@ -151,7 +171,8 @@ Both presets skip:
 `RemoveUselessParamTagRector` and `RemoveUselessReturnTagRector`: rules that are
 noisy or that fight the house style.
 
-`app()` also skips `ArgumentAdderRector`, `ClosureToArrowFunctionRector`,
+`app()` also skips `ArgumentAdderRector`, `ClosureToArrowFunctionRector` (only below
+Rector 2.9.5, which took the rule out of its PHP sets),
 `PreferPHPUnitThisCallRector`, `RestoreDefaultNullToNullableTypePropertyRector`,
 and rector-laravel's `ApplyDefaultInsteadOfNullCoalesceRector` and
 `ReplaceServiceContainerCallArgRector`. It adds `PreferPHPUnitSelfCallRector`,
@@ -165,7 +186,7 @@ A project leaves out one detected extension set with `withoutSets: [...]`, for
 example `withoutSets: [HihahoSetList::ALL]` in a project that runs single
 hihaho rules. The other detected sets stay on. The preset throws for a set it
 did not detect. `withoutSets` needs rector-preset 2.8.1 or later: 2.8.0
-fails on the unknown parameter. The canonical `^2.9` constraint covers it.
+fails on the unknown parameter. The canonical `^2.9.1` constraint covers it.
 
 ## `withSkip` — laravel-project reference list
 
@@ -186,7 +207,7 @@ ArgumentAdderRector::class, // in Preset::app()
 ArrayExplicitBoolCompareRector::class,
 AssertSeeToAssertSeeHtmlRector::class,
 CarbonToDateFacadeRector::class,
-ClosureToArrowFunctionRector::class, // in Preset::app()
+ClosureToArrowFunctionRector::class, // in Preset::app(); remove it on Rector 2.9.5 or later
 CollectedByPropertyToCollectedByAttributeRector::class,
 ContainerBindConcreteWithClosureOnlyRector::class,
 DispatchNonShouldQueueToDispatchSyncRector::class,
@@ -219,8 +240,8 @@ statement, so it removed an `authorize()` that throws on a denied Gate check.
 2.7.3 (rector-laravel #598) only removes a method whose single statement is
 `return true`, which matches the `FormRequest` default. A fixture with
 `Gate::inspect()` and a `throw` stays unchanged on 2.7.3. The rule is in
-`LARAVEL_CODE_QUALITY`, so every Laravel stub floors `driftingly/rector-laravel`
-at `^2.7.3`. The copy in Rector 2.9.5 is newer than that.
+`LARAVEL_CODE_QUALITY`, so a repo on the standalone package needs `^2.7.3`. The copy
+in Rector 2.9.5 and later is newer than that.
 
 Five more rules are skipped in both apps but scoped to project-specific paths, so
 they carry over as a prompt rather than a default:

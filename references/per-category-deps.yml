@@ -14,7 +14,7 @@ shared:
       - phpstan/phpstan-deprecation-rules
       - phpstan/phpstan-phpunit
       - rector/rector
-      - "sandermuller/rector-preset: ^2.9"  # the shared Rector config that every stub rector.php calls; each release caps rector/rector at its own minor (see rector-config.md)
+      - "sandermuller/rector-preset: ^2.9.1"  # the shared Rector config that every stub rector.php calls; each release caps rector/rector at its own minor (see rector-config.md)
       - spaze/phpstan-disallowed-calls
       - "symplify/phpstan-rules: ^14.19"  # requires PHP ^8.4; supersedes the abandoned symplify/phpstan-extensions (see shared-dev-deps.md "Symplify formatter dep")
       - tomasvotruba/cognitive-complexity
@@ -59,10 +59,10 @@ shared:
       require-dev:
         - phpunit/phpunit
 
-# Two Laravel deps below have an accepted alternative:
-# - larastan/larastan: calebdw/phpstan-laravel can take its place (phpstan-config.md).
-# - driftingly/rector-laravel: absent is correct with Rector 2.9.5+, which bundles
-#   it and conflicts with it (rector-config.md).
+# - larastan/larastan below has an accepted alternative: calebdw/phpstan-laravel
+#   can take its place (phpstan-config.md).
+# - driftingly/rector-laravel is not listed: Rector 2.9.5+ bundles it and conflicts
+#   with it (rector-config.md "rector-laravel: standalone or bundled").
 categories:
 
   laravel-project:
@@ -81,7 +81,7 @@ categories:
         - laravel/boost
         - laravel/pail
         - laravel/tinker
-        - driftingly/rector-laravel
+        - webmozart/assert  # hihaho/rector-rules 1.7.2 and older use it but do not require it; drop this line when the floor below is a release that requires it
         - "sandermuller/project-boost-laravel: ^1.5"  # Laravel-application boost-family member; pulls boost-core transitively. Takes over the agent-file fan-out from laravel/boost and reads .config/boost.php (remote skills — see references/remote-skills.md)
         - "hihaho/phpstan-rules: ^4.0.1"  # phpstan/extension-installer loads extension.neon; the stub includes named-argument-manifest.neon by hand and sets the rule parameters (see phpstan-config.md "hihaho/phpstan-rules")
         - "hihaho/rector-rules: ^1.7"  # Preset::app() adds HihahoSetList::ALL; the stub configures six rules by hand (see rector-config.md "hihaho/rector-rules wiring")
@@ -116,7 +116,6 @@ categories:
       require-dev:
         - larastan/larastan
         - laravel/boost  # testbench.yaml loads Laravel\Boost\BoostServiceProvider during package-boost:sync; missing it fatals the sync
-        - driftingly/rector-laravel
         - sandermuller/package-boost-laravel  # Laravel-flavoured boost umbrella; pulls boost-core + package-boost-php transitively
     optional:
       hihaho-package-tools-flavoured:
@@ -171,7 +170,7 @@ categories:
     optional:
       laravel-aware:
         # Rector 2.9.5+ bundles driftingly/rector-laravel and conflicts with it, so
-        # this adds no package. Raise rector/rector in `require` to ^2.9.5. See
+        # this adds no package. Raise rector/rector in `require` to ^2.9.6. See
         # rector-config.md "rector-laravel: standalone or bundled".
         default-inference: driftingly/rector-laravel in require OR require-dev, or RectorLaravel\ used in src/ or config/
         require: []
@@ -260,7 +259,6 @@ categories:
       require-dev:
         - larastan/larastan
         - laravel/boost  # testbench.yaml loads Laravel\Boost\BoostServiceProvider during package-boost:sync; missing it fatals the sync
-        - driftingly/rector-laravel
         - sandermuller/package-boost-laravel  # Laravel-flavoured boost umbrella; pulls boost-core + package-boost-php transitively
     optional: {}
     suggests:
@@ -282,7 +280,6 @@ categories:
       require-dev:
         - larastan/larastan
         - laravel/boost  # testbench.yaml loads Laravel\Boost\BoostServiceProvider during package-boost:sync; missing it fatals the sync
-        - driftingly/rector-laravel
         - sandermuller/package-boost-laravel  # Laravel-flavoured boost umbrella; pulls boost-core + package-boost-php transitively
     optional: {}
     suggests: []

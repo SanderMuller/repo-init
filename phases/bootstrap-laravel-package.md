@@ -124,7 +124,7 @@ On failure, consult `$REPO_INIT_HOME/references/composer-failure-modes.md`.
 **Otherwise:** build the list:
 
 - Shared `require-dev` from `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal list), minus any per-category exclusions (`laravel-package` has none).
-- Category-mandatory `require-dev` from `$REPO_INIT_HOME/references/per-category-deps.md#laravel-package`: `larastan/larastan`, `laravel/boost`, `driftingly/rector-laravel`. (`laravel/boost` is mandatory: `testbench.yaml` lists `Laravel\Boost\BoostServiceProvider`, so a missing dep fatals every testbench-based command.)
+- Category-mandatory `require-dev` from `$REPO_INIT_HOME/references/per-category-deps.md#laravel-package`: `larastan/larastan`, `laravel/boost`. Do NOT add `driftingly/rector-laravel`: Rector 2.9.5 and later bundle it and conflict with it. (`laravel/boost` is mandatory: `testbench.yaml` lists `Laravel\Boost\BoostServiceProvider`, so a missing dep fatals every testbench-based command.)
 - Conditional opt-ins:
   - `variant=spatie`: `spatie/laravel-package-tools` is in `require` (already in the spatie stub composer.json), not `require-dev`.
 

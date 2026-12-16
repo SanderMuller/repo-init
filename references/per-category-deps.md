@@ -8,8 +8,8 @@ What each category adds on top of the shared list (`shared-dev-deps.md`). Split 
 
 | Category | Adds to `require-dev` | Adds to `require` |
 |---|---|---|
-| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `driftingly/rector-laravel`, `sandermuller/project-boost-laravel`, `hihaho/phpstan-rules: ^4.0.1`, `hihaho/rector-rules: ^1.7`, `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1`, `sandermuller/laravel-fluent-validation-rector: ^1.21.1` | `zae/strict-transport-security` (security canon), `sandermuller/laravel-fluent-validation: ^1.48.3`, plus the `laravel new` baseline |
-| `laravel-package` | `larastan/larastan`, `laravel/boost`, `driftingly/rector-laravel`, `sandermuller/package-boost-laravel` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
+| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `webmozart/assert`, `sandermuller/project-boost-laravel`, `hihaho/phpstan-rules: ^4.0.1`, `hihaho/rector-rules: ^1.7`, `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1`, `sandermuller/laravel-fluent-validation-rector: ^1.21.1` | `zae/strict-transport-security` (security canon), `sandermuller/laravel-fluent-validation: ^1.48.3`, plus the `laravel new` baseline |
+| `laravel-package` | `larastan/larastan`, `laravel/boost`, `sandermuller/package-boost-laravel` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
 | `php-package` | `phpstan/phpstan`, `stolt/php-lean: ^0.9.3`, `sandermuller/package-boost-php` | (no `illuminate/*`) |
 | `phpstan-extension` | `sandermuller/package-boost-php` (minus `phpstan/phpstan` per shared exclusion) | `phpstan/phpstan: ^2` |
 | `rector-extension` | `sandermuller/package-boost-php` (minus `rector/rector` per §5.1.1) | `rector/rector: ^2`, `symplify/rule-doc-generator-contracts: ^11.2` |
@@ -26,7 +26,7 @@ What each category adds on top of the shared list (`shared-dev-deps.md`). Split 
 | `laravel-package` | suggest (not mandatory) | `livewire/livewire` (suggested only — not auto-installed, not audited) | — |
 | `laravel-package` | sub-flag `hihaho-package-tools-flavoured` (or `--variant=spatie`) | — | `spatie/laravel-package-tools` |
 | `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` or `calebdw/phpstan-laravel` (replaces shared `phpstan/phpstan`) | `illuminate/support` |
-| `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `rector/rector: ^2.9.5` (bundles rector-laravel), or `driftingly/rector-laravel` for an older Rector |
+| `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `rector/rector: ^2.9.6` (bundles rector-laravel), or `driftingly/rector-laravel` for an older Rector |
 
 ## Opt-in inference (audit + upgrade)
 
@@ -75,10 +75,11 @@ A distributable Composer package whose deliverable is the AI agent skills it shi
 - **Entry form** — stub-relative paths, **PRE-rename**: `_gitattributes` (not `.gitattributes`). A trailing `/` marks a directory prefix (`tests/`).
 - Populated for `laravel-project` (Laravel ships its own equivalents; it copies its own `stubs/laravel-project/.config/boost.php` instead of the shared one; `.mcp.json` comes from `laravel/boost`, and the phase copies ours only if absent; `LICENSE` is skipped because an application is proprietary), `skill-bundle` (no PHP toolchain), and the framework-agnostic categories `php-package`, `phpstan-extension`, `rector-extension`, `composer-plugin` (`.mcp.json` only: the shared stub runs `vendor/bin/testbench boost:mcp`). `laravel-package` has no entry — it copies all of `stubs/shared/`.
 
-### Alternatives for two Laravel deps
+### Notes on three Laravel deps
 
 - `calebdw/phpstan-laravel` can take the place of `larastan/larastan` in every category. See `phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
-- `driftingly/rector-laravel` is correct only with Rector 2.9.4 or older. Rector 2.9.5 and later bundle it and conflict with it. See `rector-config.md` "rector-laravel: standalone or bundled".
+- `driftingly/rector-laravel` is not in the list. Rector 2.9.5 and later bundle it and conflict with it. A repo that has the standalone package works, but stays on Rector 2.9.4, so the upgrade offers the move. See `rector-config.md` "rector-laravel: standalone or bundled".
+- `webmozart/assert` is in the `laravel-project` list because `hihaho/rector-rules` 1.7.2 and older use it but do not require it. Without it, Rector stops with a missing class.
 
 ### `phpstan-extension` Laravel-aware
 
@@ -92,7 +93,7 @@ When this opt-in fires:
 
 When this opt-in fires:
 
-- The `rector/rector` constraint in `require` becomes `^2.9.5`. That Rector bundles rector-laravel, so the extension can use the Laravel sets in its own `config/config.php`.
+- The `rector/rector` constraint in `require` becomes `^2.9.6`. That Rector bundles rector-laravel, so the extension can use the Laravel sets in its own `config/config.php`.
 - An extension that must support Rector 2.9.4 or older adds `driftingly/rector-laravel` to `require` (not `require-dev`) instead. Consumers then cannot install Rector 2.9.5 or later. See `rector-config.md` "rector-laravel: standalone or bundled".
 
 ### `laravel-project` rule packs

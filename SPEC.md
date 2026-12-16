@@ -389,8 +389,8 @@ Split into **MANDATORY** (audit flags MISSING if absent) and **OPTIONAL/CONDITIO
 
 | Category | Adds to `require-dev` | Adds to `require` |
 |---|---|---|
-| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `driftingly/rector-laravel`, `hihaho/phpstan-rules`, `hihaho/rector-rules`, `sandermuller/laravel-fluent-validation-phpstan`, `sandermuller/laravel-fluent-validation-rector` | `sandermuller/laravel-fluent-validation` (plus the `laravel new` baseline) |
-| `laravel-package` | `larastan/larastan`, `driftingly/rector-laravel` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
+| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `webmozart/assert`, `hihaho/phpstan-rules`, `hihaho/rector-rules`, `sandermuller/laravel-fluent-validation-phpstan`, `sandermuller/laravel-fluent-validation-rector` | `sandermuller/laravel-fluent-validation` (plus the `laravel new` baseline) |
+| `laravel-package` | `larastan/larastan` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
 | `php-package` | `phpstan/phpstan`, `stolt/php-lean` | (no `illuminate/*`) |
 | `phpstan-extension` | (none beyond shared, minus `phpstan/phpstan` per §5.1.1) | `phpstan/phpstan: ^2` |
 | `rector-extension` | (none beyond shared, minus `rector/rector` per §5.1.1) | `rector/rector: ^2` |
@@ -402,7 +402,7 @@ Split into **MANDATORY** (audit flags MISSING if absent) and **OPTIONAL/CONDITIO
 | `laravel-package` | suggest (not mandatory) | `livewire/livewire` (suggested only — not auto-installed, not audited) | — |
 | `laravel-package` | sub-flag `hihaho-package-tools-flavoured` (or `--variant=spatie`) | — | `spatie/laravel-package-tools` |
 | `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` or `calebdw/phpstan-laravel` (replaces shared `phpstan/phpstan` — see §5.3) | `illuminate/support` |
-| `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `rector/rector: ^2.9.5` (bundles rector-laravel), or `driftingly/rector-laravel` for an older Rector |
+| `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `rector/rector: ^2.9.6` (bundles rector-laravel), or `driftingly/rector-laravel` for an older Rector |
 
 The "Laravel-aware" sub-detection for phpstan/rector extensions: if the existing repo already has `illuminate/*` in `require`, opt-in is auto-set to `y`; otherwise the audit asks the user. For bootstrap, asked at the bootstrap prompt.
 

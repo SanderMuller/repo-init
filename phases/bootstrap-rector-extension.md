@@ -20,7 +20,7 @@ Per `$REPO_INIT_HOME/references/placeholder-rules.md` — exact transforms for `
 - `php` — default `8.4`. Accepted: `8.4`, `8.5`. Reject `8.3` and below. See `$REPO_INIT_HOME/references/version-defaults.md` "PHP" — packages floor one minor below the newest stable PHP.
 - `test-framework` — default `pest` for sander, `phpunit` for hihaho.
 - `author-name` / `author-email` — defaults from git config.
-- `laravel-aware` (`--with-laravel-sets`) — `y` if the extension uses Laravel rector sets internally; raises `rector/rector` in `require` to `^2.9.5`, which bundles rector-laravel. Default `N` for sander-vendor, `y` for hihaho-vendor.
+- `laravel-aware` (`--with-laravel-sets`) — `y` if the extension uses Laravel rector sets internally; raises `rector/rector` in `require` to `^2.9.6`, which bundles rector-laravel. Default `N` for sander-vendor, `y` for hihaho-vendor.
 
 Confirm derived `__NAMESPACE__` with the user once.
 
@@ -59,7 +59,7 @@ composer install
 
 ### 5. Run `composer require --dev` for the per-category dep list
 
-**Skip if:** every dep in the list below is in `composer.json` `require-dev` AND `require` (for runtime deps `rector/rector` + `symplify/rule-doc-generator-contracts`; Laravel-aware: `rector/rector` at `^2.9.5`).
+**Skip if:** every dep in the list below is in `composer.json` `require-dev` AND `require` (for runtime deps `rector/rector` + `symplify/rule-doc-generator-contracts`; Laravel-aware: `rector/rector` at `^2.9.6`).
 
 From `$REPO_INIT_HOME/references/per-category-deps.md#rector-extension`:
 
@@ -77,11 +77,11 @@ From `$REPO_INIT_HOME/references/per-category-deps.md#rector-extension`:
 
 **OPTIONAL (Laravel-aware opt-in via `--with-laravel-sets`):**
 
-- Raises `rector/rector` in `require` to `^2.9.5`. That Rector bundles rector-laravel, so the extension can wire the Laravel sets in its own `config/config.php`. When the extension must support Rector 2.9.4 or older, add `driftingly/rector-laravel` to `require` (not `require-dev`) instead; consumers then cannot install Rector 2.9.5 or later. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
+- Raises `rector/rector` in `require` to `^2.9.6`. That Rector bundles rector-laravel, so the extension can wire the Laravel sets in its own `config/config.php`. When the extension must support Rector 2.9.4 or older, add `driftingly/rector-laravel` to `require` (not `require-dev`) instead; consumers then cannot install Rector 2.9.5 or later. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
 
 For dev deps: single batched `composer require --dev` call. **Do NOT include `symplify/rule-doc-generator-contracts` or `rector/rector` in the `--dev` batch** — both are in `require`. On failure, consult `$REPO_INIT_HOME/references/composer-failure-modes.md`.
 
-If Laravel-aware: one separate command for the `require` side. Use `composer require "rector/rector:^2.9.5" -W`, or `composer require driftingly/rector-laravel -W` when the extension must support Rector 2.9.4 or older. Never run both: the packages conflict.
+If Laravel-aware: one separate command for the `require` side. Use `composer require "rector/rector:^2.9.6" -W`, or `composer require driftingly/rector-laravel -W` when the extension must support Rector 2.9.4 or older. Never run both: the packages conflict.
 
 ### 6. Verify extension auto-discovers
 

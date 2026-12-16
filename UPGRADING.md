@@ -20,6 +20,17 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.27.x → 1.28.0 (bundled rector-laravel as the default)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on a Laravel repo; the upgrade phase asks before the move.
+
+- **Rector's bundled copy of rector-laravel is canonical.** Bootstrap no longer installs `driftingly/rector-laravel`, and the Laravel stubs require `rector/rector: ^2.9.6`. The audit flags the standalone package, because it holds Rector at 2.9.4, and the upgrade offers the move. A repo that must stay on an older Rector keeps it. See `references/rector-config.md` "rector-laravel: standalone or bundled".
+- **`sandermuller/rector-preset` floor is `^2.9.1`.** That release adds the Laravel sets from the bundled copy, so the manual sets, skips and `unskip` from 1.27.0 are no longer needed. A Laravel package without `extra.laravel` providers or aliases must list the sets itself.
+- **`webmozart/assert` is a `laravel-project` dev dependency.** `hihaho/rector-rules` 1.7.2 and older use it but do not require it, and the standalone rector-laravel no longer brings it in.
+- **A new Laravel-aware `rector-extension` requires `rector/rector: ^2.9.6`.** Rector 2.9.5 crashes on some first-class callables.
+
+---
+
 ## 1.26.x → 1.27.0 (fluent-validation `RULE_SET`, Rector 2.9.5, phpstan-laravel)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on a Laravel repo; the upgrade phase asks before it edits `rector.php`.

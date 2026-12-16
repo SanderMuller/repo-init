@@ -140,17 +140,17 @@ Per-category mandatory `require-dev` for `laravel-package`:
 
 - `larastan/larastan` (NEVER also `phpstan/phpstan` per §5.3 exclusivity) — skip it when `calebdw/phpstan-laravel` is installed. Swap one for the other only when the user asks. See `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
 - `laravel/boost` — required for `testbench.yaml` to boot (lists `Laravel\Boost\BoostServiceProvider`). Missing → `boost sync` / `testbench` fatals with `Class "Laravel\Boost\BoostServiceProvider" not found`. Added in repo-init 0.2.5.
-- `driftingly/rector-laravel` — skip it when the installed `rector/rector` is 2.9.5 or later: that Rector bundles the package, and Composer refuses both. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled", also for a move to the bundled copy when the user asks for it.
+- Never add `driftingly/rector-laravel`: Rector 2.9.5 and later bundle it and conflict with it. "Move to the bundled rector-laravel" below handles a repo that has it.
 - `sandermuller/package-boost-laravel` — the Laravel-flavoured boost umbrella (pulls `sandermuller/boost-core` + `sandermuller/package-boost-php` transitively). Replaced the bare `package-boost-php` for Laravel-category packages in repo-init 0.5.0.
 
-Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal — `laravel/pao`, `laravel/pint`, `phpstan/extension-installer`, `phpstan/phpstan-strict-rules`, `phpstan/phpstan-deprecation-rules`, `phpstan/phpstan-phpunit`, `rector/rector`, `sandermuller/rector-preset` (`^2.9`), `spaze/phpstan-disallowed-calls`, `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `tomasvotruba/cognitive-complexity`, `tomasvotruba/type-coverage` (`^2.3` — it bundles the abandoned `rector/type-perfect`, which must NOT be installed alongside it; see shared-dev-deps.md "Type-perfect dep"), `nunomaduro/collision`, `orchestra/testbench`, `sandermuller/boost-skills`).
+Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal — `laravel/pao`, `laravel/pint`, `phpstan/extension-installer`, `phpstan/phpstan-strict-rules`, `phpstan/phpstan-deprecation-rules`, `phpstan/phpstan-phpunit`, `rector/rector` (`^2.9.6`; in a repo with the standalone `driftingly/rector-laravel`, leave it to the move below), `sandermuller/rector-preset` (`^2.9.1`), `spaze/phpstan-disallowed-calls`, `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `tomasvotruba/cognitive-complexity`, `tomasvotruba/type-coverage` (`^2.3` — it bundles the abandoned `rector/type-perfect`, which must NOT be installed alongside it; see shared-dev-deps.md "Type-perfect dep"), `nunomaduro/collision`, `orchestra/testbench`, `sandermuller/boost-skills`).
 
 Test-framework split (Pest by default for sander vendor):
 
 - `pest`: `pestphp/pest: ^5.0`, `pestphp/pest-plugin-arch: ^5.0`, `pestphp/pest-plugin-laravel: ^5.0`, `pestphp/pest-plugin-rector: ^5.0`, `pestphp/pest-plugin-phpstan: ^5.0`, `pestphp/pest-plugin-agent: ^5.0` — see the Pest 4 → 5 migration step above
 - `phpunit`: `phpunit/phpunit`
 
-Single batched `composer require --dev <list>` call.
+Single batched `composer require --dev -W <list>` call. Keep the `-W`: Rector 2.9.4 and later need PHPStan 2.4, and Composer refuses the batch when an older PHPStan is locked.
 
 Respect `larastan` vs `phpstan/phpstan` exclusivity (§5.3): never `composer require` both in the same call. If one is already installed, install only the other:
 
@@ -159,15 +159,20 @@ Respect `larastan` vs `phpstan/phpstan` exclusivity (§5.3): never `composer req
 
 On failure, consult `references/composer-failure-modes.md`.
 
+## Move to the bundled rector-laravel (prompted)
+
+Runs before the `rector.php` steps, so their dry run uses the final Rector version and all the sets. Follow "Move to the bundled copy" in `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled" when one of these is true:
+
+- `driftingly/rector-laravel` is installed. Ask first. When the user declines, keep the package and Rector 2.9.4, and skip this section.
+- The installed `rector/rector` is below 2.9.6, or the installed `sandermuller/rector-preset` is below 2.9.1.
+- `extra.laravel` in `composer.json` lists no `providers` and no `aliases`: step 2 of the move applies, also when the versions are current.
+- `rector.php` still has the manual steps from repo-init 1.27.0: step 3 of the move applies.
+
 ## Migrate `rector.php` to the preset (prompted)
 
 Skip if `rector.php` already returns `Preset::package(...)`. Runs after "Apply MISSING dev deps", so `sandermuller/rector-preset` is installed, and on every test framework.
 
-Offer to migrate a hand-written config to `Preset::package()` (ask first; `rector.php` is notify-only). Keep the project's `withPhpSets()`, configured rules, path skips and rule skips the preset does not already cover. Drop what the preset owns: `withCache()`, `withParallel()`, `withMemoryLimit()`, `withImportNames()`, `withAttributesSets()`, `withFluentCallNewLine()`, `withPreparedSets()` (pass a set the project turns off as a preset parameter), `withPaths()` when the detected paths match, `withComposerBased()`, and the extension sets the preset registers (see `$REPO_INIT_HOME/references/rector-config.md` "The preset"). Keep every other set in `withSets()`, for example `FluentValidationSetList::SCHEMA`, which the preset leaves opt-in. When an extension is installed but the project does not run one of the sets the preset registers for it, pass that set to `withoutSets`, so the switch does not turn it on. For example, a project that runs single hihaho rules passes `withoutSets: [HihahoSetList::ALL]`. When you write it, also make sure the constraint is at least `^2.9`, so a lowest-version install cannot pick 2.8.0, which lacks the parameter. Then update the package and confirm with `composer show sandermuller/rector-preset` that 2.9.0 or later is installed. Run `vendor/bin/rector process --dry-run` before and after; the diff after the switch shows only the changes the preset defaults bring.
-
-## Add the Laravel sets for a bundled rector-laravel (prompted)
-
-Only with an installed `rector/rector` of 2.9.5 or later and `sandermuller/rector-preset` 2.9.0 or older. This also applies to a config that was on the preset already. Ask first, then add the five `LaravelSetList` sets from `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled" to `withSets()`, and keep them when they are there. That preset does not add them.
+Offer to migrate a hand-written config to `Preset::package()` (ask first; `rector.php` is notify-only). Keep the project's `withPhpSets()`, configured rules, path skips and rule skips the preset does not already cover. Drop what the preset owns: `withCache()`, `withParallel()`, `withMemoryLimit()`, `withImportNames()`, `withAttributesSets()`, `withFluentCallNewLine()`, `withPreparedSets()` (pass a set the project turns off as a preset parameter), `withPaths()` when the detected paths match, `withComposerBased()`, and the extension sets the preset registers (see `$REPO_INIT_HOME/references/rector-config.md` "The preset"). Keep the five `LaravelSetList` sets in a package whose `extra.laravel` lists no `providers` and no `aliases`: the preset does not add them there. Keep every other set in `withSets()`, for example `FluentValidationSetList::SCHEMA`, which the preset leaves opt-in. When an extension is installed but the project does not run one of the sets the preset registers for it, pass that set to `withoutSets`, so the switch does not turn it on. For example, a project that runs single hihaho rules passes `withoutSets: [HihahoSetList::ALL]`. When you write it, also make sure the constraint is at least `^2.9.1`, so a lowest-version install cannot pick 2.8.0, which lacks the parameter. Then update the package and confirm with `composer show sandermuller/rector-preset` that 2.9.1 or later is installed. Run `vendor/bin/rector process --dry-run` before and after; the diff after the switch shows only the changes the preset defaults bring.
 
 ## Apply OUTDATED files per merge mode
 
@@ -204,7 +209,7 @@ For each composer.json key documented in `$REPO_INIT_HOME/references/composer-sc
 
 For each NON-CANONICAL finding:
 
-- **`sandermuller/rector-preset` on a `~X.Y.Z` constraint, or a caret below `^2.9`**: change it to `^X.Y`, with `X.Y` the installed minor or `2.9`, whichever is higher (for example `~2.9.0` and `~2.8.1` both become `^2.9`), then run `composer update sandermuller/rector-preset rector/rector`. Each preset release caps `rector/rector` at its own minor, so the caret is safe, and later Rector minors arrive with the preset.
+- **`sandermuller/rector-preset` on a `~X.Y.Z` constraint, or a caret below `^2.9.1`**: change it to `^2.9.1`, or to `^X.Y` at the installed minor when that is higher (for example `~2.8.1`, `~2.9.0` and `^2.9` all become `^2.9.1`), then run `composer update -W sandermuller/rector-preset rector/rector`. Each preset release caps `rector/rector` at its own minor, so the caret is safe, and later Rector minors arrive with the preset.
 - **`composer.lock` committed**: prompt "remove composer.lock from git tracking? `git rm --cached composer.lock` + ensure `composer.lock` line is in `.gitignore`." User can decline.
 - **`phpunit.xml` (without `.dist`)**: prompt "rename `phpunit.xml` → `phpunit.xml`?" Only do this if `phpunit.xml` doesn't already exist (don't clobber).
 - **PHPUnit cache findings** (if `test-framework=phpunit`): apply `$REPO_INIT_HOME/references/phpunit-config.md` Upgrade-actions section — set `cacheDirectory=".cache/phpunit"`, `rm -rf .phpunit.cache`, `git rm -r --cached .phpunit.cache` if previously committed.

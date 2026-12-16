@@ -33,7 +33,7 @@ From `$REPO_INIT_HOME/references/per-category-deps.md#rector-extension` MANDATOR
 
 OPTIONAL (Laravel-aware):
 
-- [ ] If opt-in: `rector/rector` in `require` with a floor of 2.9.5 or later and no `driftingly/rector-laravel`, or `driftingly/rector-laravel` in `require` (not `require-dev`). Both are PRESENT. For the second, add a note: consumers cannot install Rector 2.9.5 or later, which bundles the package and conflicts with it. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
+- [ ] If opt-in: `rector/rector` in `require` with a floor of 2.9.6 or later and no `driftingly/rector-laravel`, or `driftingly/rector-laravel` in `require` (not `require-dev`). Both are PRESENT. A floor of 2.9.5 is NON-CANONICAL (LOW severity), because that version crashes on some first-class callables. For the second arrangement, add a note: consumers cannot install Rector 2.9.5 or later, which bundles the package and conflicts with it. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
 
 ## MISSING dev deps (must be in `require-dev`)
 
@@ -50,7 +50,7 @@ From shared:
 - [ ] `phpstan/phpstan-strict-rules`
 - [ ] `phpstan/phpstan-deprecation-rules`
 - [ ] `phpstan/phpstan-phpunit`
-- [ ] `sandermuller/rector-preset: ^2.9` — the shared Rector config. Each preset release caps `rector/rector` at its own minor, so `^` moves both together. A `~X.Y.Z` constraint is NON-CANONICAL: it holds Rector on one minor. A caret below `^2.9` is NON-CANONICAL too: it lets a lowest-version install pick 2.8.0, which lacks `withoutSets`. Fix = `^X.Y` at the installed minor or `^2.9`, whichever is higher. See `$REPO_INIT_HOME/references/rector-config.md`.
+- [ ] `sandermuller/rector-preset: ^2.9.1` — the shared Rector config. Each preset release caps `rector/rector` at its own minor, so `^` moves both together. A `~X.Y.Z` constraint is NON-CANONICAL: it holds Rector on one minor. A caret below `^2.9.1` is NON-CANONICAL too: it lets a lowest-version install pick 2.9.0, which drops the Laravel sets on Rector 2.9.5 and later. Fix = `^2.9.1`, or `^X.Y` at the installed minor when that is higher. See `$REPO_INIT_HOME/references/rector-config.md`.
 - [ ] `spaze/phpstan-disallowed-calls`
 - [ ] `symplify/phpstan-rules: ^14.19` — a constraint that can resolve below 14.19 does NOT count (no error formatter before 14.11; the `modern` and `collections` switches below need 14.19). `phpstan.neon.dist` sets `parameters.symplify.<set>: false` for all ten default-on sets — any missing = NON-CANONICAL (HIGH: the constraint resolves 14.19+, so a missing set runs; a block that has the 14.17 eight but lacks `modern` and `collections` is the common case). See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules". `symplify/phpstan-extensions` anywhere = NON-CANONICAL, it is abandoned upstream and superseded. See `$REPO_INIT_HOME/references/shared-dev-deps.md` "Symplify formatter dep".
 - [ ] `tomasvotruba/cognitive-complexity`
