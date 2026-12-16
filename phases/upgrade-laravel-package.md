@@ -165,8 +165,8 @@ Runs before the `rector.php` steps, so their dry run uses the final Rector versi
 
 - `driftingly/rector-laravel` is installed. Ask first. When the user declines, keep the package and Rector 2.9.4, and skip this section.
 - The installed `rector/rector` is below 2.9.6, or the installed `sandermuller/rector-preset` is below 2.9.1.
-- `extra.laravel` in `composer.json` lists no `providers` and no `aliases`: step 2 of the move applies, also when the versions are current.
-- `rector.php` still has the manual steps from repo-init 1.27.0: step 3 of the move applies.
+- `extra.laravel` in `composer.json` lists no `providers` and no `aliases`: step 1 of the move applies, also when the versions are current.
+- `rector.php` still has the manual steps from repo-init 1.27.0: step 2 of the move applies.
 
 ## Migrate `rector.php` to the preset (prompted)
 

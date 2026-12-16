@@ -81,10 +81,9 @@ categories:
         - laravel/boost
         - laravel/pail
         - laravel/tinker
-        - webmozart/assert  # hihaho/rector-rules 1.7.2 and older use it but do not require it; drop this line when the floor below is a release that requires it
         - "sandermuller/project-boost-laravel: ^1.5"  # Laravel-application boost-family member; pulls boost-core transitively. Takes over the agent-file fan-out from laravel/boost and reads .config/boost.php (remote skills — see references/remote-skills.md)
         - "hihaho/phpstan-rules: ^4.0.1"  # phpstan/extension-installer loads extension.neon; the stub includes named-argument-manifest.neon by hand and sets the rule parameters (see phpstan-config.md "hihaho/phpstan-rules")
-        - "hihaho/rector-rules: ^1.7"  # Preset::app() adds HihahoSetList::ALL; the stub configures six rules by hand (see rector-config.md "hihaho/rector-rules wiring")
+        - "hihaho/rector-rules: ^1.7.3"  # 1.7.2 and older use webmozart/assert but do not require it. Preset::app() adds HihahoSetList::ALL; the stub configures six rules by hand (see rector-config.md "hihaho/rector-rules wiring")
         - "sandermuller/laravel-fluent-validation-phpstan: ^0.5.1"  # phpstan/extension-installer loads it
         - "sandermuller/laravel-fluent-validation-rector: ^1.21.1"  # Preset::app() adds ALL, POLISH and SIMPLIFY; the stub adds RULE_SET, SCHEMA and VALIDATED_INPUT
     optional:

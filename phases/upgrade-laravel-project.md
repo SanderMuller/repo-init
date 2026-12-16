@@ -161,7 +161,7 @@ Per-category mandatory `require-dev` for `laravel-project`:
 
 Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` minus what Laravel installer typically already ships (read freshly-generated composer.json to confirm): `laravel/pao`, `laravel/pint` (already), `phpstan/extension-installer`, `phpstan/phpstan-strict-rules`, `phpstan/phpstan-deprecation-rules`, `phpstan/phpstan-phpunit`, `rector/rector` (`^2.9.6`; in a repo with the standalone `driftingly/rector-laravel`, leave it to the move below), `sandermuller/rector-preset` (`^2.9.1`), `spaze/phpstan-disallowed-calls`, `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `tomasvotruba/cognitive-complexity`, `tomasvotruba/type-coverage` (`^2.3` — it bundles the abandoned `rector/type-perfect`, which must NOT be installed alongside it; see shared-dev-deps.md "Type-perfect dep"), `nunomaduro/collision` (Laravel ships), `orchestra/testbench` (typically NOT in laravel-project — skip). `laravel-project` does NOT take `sandermuller/package-boost-php` — `sandermuller/project-boost-laravel` (above) is its boost-family member.
 
-Plus the rule packs (see `$REPO_INIT_HOME/references/per-category-deps.md` "`laravel-project` rule packs"): `hihaho/phpstan-rules` (`^4.0.1`), `hihaho/rector-rules` (`^1.7`), `sandermuller/laravel-fluent-validation-phpstan` (`^0.5.1`), `sandermuller/laravel-fluent-validation-rector` (`^1.21.1`). Add `webmozart/assert` too when `composer show webmozart/assert` finds nothing: `hihaho/rector-rules` 1.7.2 and older use it but do not require it, and Rector does not start without it. Raise a constraint that can resolve below its floor. On an app that did not carry the hihaho packs, tell the user first: they turn on new PHPStan rules and Rector sets, and "Wire the rule packs" below handles the findings.
+Plus the rule packs (see `$REPO_INIT_HOME/references/per-category-deps.md` "`laravel-project` rule packs"): `hihaho/phpstan-rules` (`^4.0.1`), `hihaho/rector-rules` (`^1.7.3`), `sandermuller/laravel-fluent-validation-phpstan` (`^0.5.1`), `sandermuller/laravel-fluent-validation-rector` (`^1.21.1`). Raise a constraint that can resolve below its floor. On an app that did not carry the hihaho packs, tell the user first: they turn on new PHPStan rules and Rector sets, and "Wire the rule packs" below handles the findings.
 
 Then the single batched `composer require --dev -W <list>` call. Keep the `-W`: Rector 2.9.4 and later need PHPStan 2.4, and Composer refuses the batch when an older PHPStan is locked.
 
@@ -177,7 +177,7 @@ Runs before the `rector.php` steps, so their dry run uses the final Rector versi
 
 - `driftingly/rector-laravel` is installed. Ask first. When the user declines, keep the package and Rector 2.9.4, and skip this section.
 - The installed `rector/rector` is below 2.9.6, or the installed `sandermuller/rector-preset` is below 2.9.1.
-- `rector.php` still has the manual steps from repo-init 1.27.0: step 3 of the move applies.
+- `rector.php` still has the manual steps from repo-init 1.27.0: step 2 of the move applies.
 
 ## Migrate `rector.php` to the preset (prompted)
 

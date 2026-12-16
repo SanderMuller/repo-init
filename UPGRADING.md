@@ -20,6 +20,14 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.28.0 → 1.28.1 (rector-rules 1.7.3)
+
+Additive — `composer global update sandermuller/repo-init`.
+
+- **`hihaho/rector-rules` floor is `^1.7.3`.** That release requires `webmozart/assert` itself, so `laravel-project` no longer lists it as a dev dependency. An app that got it from 1.28.0 can remove it with `composer remove --dev webmozart/assert`, unless its own code uses it.
+
+---
+
 ## 1.27.x → 1.28.0 (bundled rector-laravel as the default)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on a Laravel repo; the upgrade phase asks before the move.

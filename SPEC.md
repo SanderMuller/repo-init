@@ -389,7 +389,7 @@ Split into **MANDATORY** (audit flags MISSING if absent) and **OPTIONAL/CONDITIO
 
 | Category | Adds to `require-dev` | Adds to `require` |
 |---|---|---|
-| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `webmozart/assert`, `hihaho/phpstan-rules`, `hihaho/rector-rules`, `sandermuller/laravel-fluent-validation-phpstan`, `sandermuller/laravel-fluent-validation-rector` | `sandermuller/laravel-fluent-validation` (plus the `laravel new` baseline) |
+| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `hihaho/phpstan-rules`, `hihaho/rector-rules`, `sandermuller/laravel-fluent-validation-phpstan`, `sandermuller/laravel-fluent-validation-rector` | `sandermuller/laravel-fluent-validation` (plus the `laravel new` baseline) |
 | `laravel-package` | `larastan/larastan` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
 | `php-package` | `phpstan/phpstan`, `stolt/php-lean` | (no `illuminate/*`) |
 | `phpstan-extension` | (none beyond shared, minus `phpstan/phpstan` per §5.1.1) | `phpstan/phpstan: ^2` |

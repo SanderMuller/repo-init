@@ -121,24 +121,25 @@ package out of the last one. Keep the `^2.9.6` floor and the `-W`: Rector 2.9.4 
 later need PHPStan 2.4, so an older locked PHPStan otherwise holds Rector at a
 version that bundles nothing, and the repo has no Laravel sets.
 
+In a repo with `hihaho/rector-rules`, also add `"hihaho/rector-rules:^1.7.3"` to the
+second command and `hihaho/rector-rules` to the last one. Release 1.7.2 and older use
+`webmozart/assert` but do not require it. The standalone package brought it in, so the
+move can remove it, and Rector then stops with
+`Class "Webmozart\Assert\Assert" not found`.
+
 Then do these steps:
 
-1. **`webmozart/assert`.** `hihaho/rector-rules` 1.7.2 and older use it but do not
-   require it. The standalone package brought it in, so the move can remove it, and
-   Rector then stops with `Class "Webmozart\Assert\Assert" not found`. When
-   `hihaho/rector-rules` is installed and `composer show webmozart/assert` finds
-   nothing, run `composer require --dev webmozart/assert`.
-2. **A package without package discovery** loses the sets, because the preset added
+1. **A package without package discovery** loses the sets, because the preset added
    them for the standalone package. List them as above when its code always runs
    inside Laravel. Otherwise leave them out, and remove each Laravel set from
    `withoutSets`: the preset throws for a set that it did not detect.
-3. **Manual steps from repo-init 1.27.0.** A `rector.php` can list the five sets, the
+2. **Manual steps from repo-init 1.27.0.** A `rector.php` can list the five sets, the
    skips of `ApplyDefaultInsteadOfNullCoalesceRector` and
    `ReplaceServiceContainerCallArgRector`, and an `unskip` of
    `ClosureToArrowFunctionRector`. Preset 2.9.1 makes them unnecessary. They do no
    harm, so offer to remove them, except the sets in a package without package
    discovery.
-4. **Check.** Count the rules again. The count must not drop, unless step 2 left the
+3. **Check.** Count the rules again. The count must not drop, unless step 1 left the
    sets out. Then run `vendor/bin/rector process --dry-run`. It can report new
    changes, because the bundled copy has more rules than 2.7.3.
 
