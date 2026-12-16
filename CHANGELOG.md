@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.28.1](https://github.com/sandermuller/repo-init/compare/1.28.0...1.28.1) - 2026-12-16
+
+<!-- verified-sha: a8db9bbe506fec1a3dae1719e424acd7c2f0058f -->
+
+### Changed
+
+- Raised the `hihaho/rector-rules` floor for `laravel-project` to `^1.7.3`. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#1280--1281-rector-rules-173).
+- Changed the move to the bundled rector-laravel to raise `hihaho/rector-rules` in the same step.
+
+### Removed
+
+- Removed `webmozart/assert` from the `laravel-project` dev dependencies. `hihaho/rector-rules` 1.7.3 requires it.
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.28.0...1.28.1>
+
 ## [1.28.0](https://github.com/sandermuller/repo-init/compare/1.27.0...1.28.0) - 2026-12-16
 
 <!-- verified-sha: 392bc35fe35fa26ce34578eb4d76c4f0884e9321 -->
