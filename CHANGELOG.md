@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.28.2](https://github.com/sandermuller/repo-init/compare/1.28.1...1.28.2) - 2026-12-16
+
+### Fixed
+
+- Fixed `prepend-changelog.sh` copying hidden HTML comments from the release notes into `CHANGELOG.md`. Re-run `upgrade` in a repo to get the fixed script. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#1281--1282-changelog-script).
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.28.1...1.28.2>
+
 ## [1.28.1](https://github.com/sandermuller/repo-init/compare/1.28.0...1.28.1) - 2026-12-16
 
 ### Changed
