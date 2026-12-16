@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.27.0](https://github.com/sandermuller/repo-init/compare/1.26.1...1.27.0) - 2026-12-16
+
+<!-- verified-sha: c3dd4a4ef0a6c2f3d2d0a05ac9d7670b97761d87 -->
+
+### Added
+
+- Added support for Rector 2.9.5 and later, which bundles `driftingly/rector-laravel` and conflicts with the standalone package. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#126x--1270-fluent-validation-rule_set-rector-295-phpstan-laravel).
+- Added support for `calebdw/phpstan-laravel` in place of `larastan/larastan`.
+- Added an audit finding and an upgrade step for Laravel Rector sets that `sandermuller/rector-preset` 2.9.0 drops.
+
+### Changed
+
+- Added `FluentValidationSetList::RULE_SET` to the `laravel-project` `rector.php`. It rewrites inline `Validator::make()` calls to `RuleSet::from()`.
+- Raised the floors of `sandermuller/laravel-fluent-validation` to `^1.48.3` and `sandermuller/laravel-fluent-validation-rector` to `^1.21.1`.
+- Changed new Laravel-aware Rector extensions to require `rector/rector: ^2.9.5` instead of `driftingly/rector-laravel`.
+
+### Fixed
+
+- Fixed the verification checklists rejecting every Laravel repo because of its transitive `phpstan/phpstan`.
+- Fixed `prepend-changelog.sh` inserting release sections at the same heading level as the versions.
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.26.1...1.27.0>
+
 ## [1.26.1](https://github.com/sandermuller/repo-init/compare/1.26.0...1.26.1) - 2026-12-11
 
 <!-- verified-sha: cf44d13fa010b39c6e71a29d69a6b56c5e6b4524 -->
