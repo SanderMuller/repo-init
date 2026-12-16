@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.29.0](https://github.com/sandermuller/repo-init/compare/1.28.2...1.29.0) - 2026-12-16
+
+### Added
+
+- Added an audit finding and an upgrade step for GitHub Actions that are not pinned to a full commit SHA. They cover every workflow in a repo, not only the stubs.
+
+### Changed
+
+- Pinned every action in the workflow stubs to a full commit SHA. They now pass with the repository setting "Require actions to be pinned to a full-length commit SHA". See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#128x--1290-actions-pinned-to-a-commit-sha).
+- Changed the `.github/zizmor.yml` stub to stop turning the `unpinned-uses` rule off. The zizmor job fails on a tag, so pin every workflow in the same change.
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.28.2...1.29.0>
+
 ## [1.28.2](https://github.com/sandermuller/repo-init/compare/1.28.1...1.28.2) - 2026-12-16
 
 ### Fixed
