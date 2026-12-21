@@ -3,7 +3,7 @@
 
 This project uses the hihaho rule packs and laravel-fluent-validation:
 
-- `hihaho/phpstan-rules` — Hihaho-flavoured PHPStan rules. Auto-loaded via `phpstan/extension-installer`; `phpstan.neon.dist` sets the namespaces, providers and route files they check.
+- `hihaho/phpstan-rules` — Hihaho-flavoured PHPStan rules. Auto-loaded via `phpstan/extension-installer`; `Preset::app()` in `phpstan.php` derives the providers and route files they check, and the stub turns on the `App` namespace rules.
 - `hihaho/rector-rules` — Hihaho-flavoured Rector rules. `rector.php` gets their set from `sandermuller/rector-preset` and configures six rules by hand.
 - `sandermuller/laravel-fluent-validation` — fluent validation rules. Its PHPStan extension loads automatically, and its Rector sets convert array rules to `FluentRule` and FormRequests to `schema()`.
 
@@ -14,8 +14,7 @@ Plus the universal sander baseline:
 - `larastan/larastan` — Laravel-aware PHPStan.
 - `laravel/pint` — Laravel-conventioned code formatter.
 - `rector/rector` + ecosystem extensions — automated refactoring.
-- `spaze/phpstan-disallowed-calls` — bans debug helpers, exec-family, weak hashes.
-- `tomasvotruba/cognitive-complexity` + `type-coverage` — quality gates.
+- `sandermuller/phpstan-preset` — the shared PHPStan config in `phpstan.php`. It brings strict-rules, `spaze/phpstan-disallowed-calls` (bans exec-family calls and weak hashes), cognitive-complexity and type-coverage.
 - `laravel/pao` — agent-optimized output for phpunit/pest/pint/phpstan/rector.
 
 Run `composer qa` to format + run Rector + PHPStan in sequence.

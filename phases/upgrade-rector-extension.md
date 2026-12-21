@@ -140,6 +140,12 @@ Skip if `rector.php` already returns `Preset::package(...)`. Runs after "Apply M
 
 Offer to migrate a hand-written config to `Preset::package()` (ask first; `rector.php` is notify-only). Keep the project's `withPhpSets()`, configured rules, path skips and rule skips the preset does not already cover. Drop what the preset owns: `withCache()`, `withParallel()`, `withMemoryLimit()`, `withImportNames()`, `withAttributesSets()`, `withFluentCallNewLine()`, `withPreparedSets()` (pass a set the project turns off as a preset parameter), `withPaths()` when the detected paths match, `withComposerBased()`, and the extension sets the preset registers (see `$REPO_INIT_HOME/references/rector-config.md` "The preset"). Keep every other set in `withSets()`, for example `FluentValidationSetList::SCHEMA`, which the preset leaves opt-in. When an extension is installed but the project does not run one of the sets the preset registers for it, pass that set to `withoutSets`, so the switch does not turn it on. For example, a project that runs single hihaho rules passes `withoutSets: [HihahoSetList::ALL]`. When you write it, also make sure the constraint is at least `^2.9.1`, so a lowest-version install cannot pick 2.8.0, which lacks the parameter. Then update the package and confirm with `composer show sandermuller/rector-preset` that 2.9.1 or later is installed. Run `vendor/bin/rector process --dry-run` before and after; the diff after the switch shows only the changes the preset defaults bring.
 
+## Migrate the PHPStan config to the preset (prompted)
+
+Skip if `phpstan.neon.dist` already includes `phpstan.php` and `phpstan.php` returns `Preset::package()` ending in `->build()`. Runs after "Apply MISSING dev deps", so `sandermuller/phpstan-preset` is installed.
+
+Offer to move a hand-written `phpstan.neon.dist` to `Preset::package()` (ask first; both files are notify-only). Follow `$REPO_INIT_HOME/references/phpstan-config.md` "Moving a repo to the preset": save the `dump-parameters` and `analyse` output first, write `phpstan.php` with the project's own paths, ignores and overrides, reduce `phpstan.neon.dist` to the two-line stub, and compare both outputs again. Then remove from `require-dev` the packages the preset requires, but keep a constraint that holds a package below a version the preset allows, such as `~1.2.0`.
+
 ## Apply OUTDATED files per merge mode
 
 Same logic as upgrade-laravel-package.md — apply each file's mode from `$REPO_INIT_HOME/references/upgrade-merge-modes.md`. Scripts patch per `$REPO_INIT_HOME/references/composer-scripts.md`.

@@ -20,6 +20,18 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.29.x → 1.30.0 (shared PHPStan preset)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. `phpstan.neon.dist` and `phpstan.php` are notify-only, so nothing rewrites an existing config.
+
+- **Every stub configures PHPStan in `phpstan.php` with `sandermuller/phpstan-preset`.** A stub is now `Preset::package()`, or `Preset::app()` for `laravel-project`, ending in `->build()`. `phpstan.neon.dist` is a two-line stub that includes `phpstan.php`, because PHPStan does not look for `phpstan.php` by itself. Re-run `audit`: a hand-written `phpstan.neon.dist` is a MEDIUM finding, and the upgrade phase offers the migration. See `references/phpstan-config.md` "Moving a repo to the preset".
+- **New shared dev dependency `sandermuller/phpstan-preset: ^2.4`.** It requires `phpstan/phpstan: ~2.4.0`, `phpstan/extension-installer`, strict-rules, deprecation-rules, `tomasvotruba/type-coverage: ^2.3.6`, cognitive-complexity and spaze/phpstan-disallowed-calls, so the shared list drops those packages, and `php-package` drops bare `phpstan/phpstan`. A repo keeps a constraint that holds one of them below a version the preset allows, such as `~1.2.0`.
+- **`hihaho/phpstan-rules` floor is `^4.2`.** 4.2.0 ships the `facade-spy` and `carbon-strict-mode` presets, which `Preset::app()` and `Preset::package()` include when the package is installed.
+- **`laravel-project` derives the hihaho route parameters.** `Preset::app()` builds `routeFiles` and `routeBindingProviders` from `routes/` and `app/Providers/`, and wires the named-argument manifest. The stub `phpstan.php` keeps `unescapedHtml` and `swallowedException` on for `App`.
+- **`phpstan.php` stays out of the archive.** The stub `.gitattributes` and `.lpv` export-ignore it. The `phpstan.yml` path filter `'**.php'` already matches it.
+
+---
+
 ## 1.28.x → 1.29.0 (actions pinned to a commit SHA)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` and `upgrade` on each repo.

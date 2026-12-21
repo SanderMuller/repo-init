@@ -64,8 +64,8 @@ return Preset::app(
         MiddlewareStringToClassRector::INCLUDE_THROTTLE => true,
         MiddlewareStringToClassRector::THROTTLE_CLASS => ThrottleRequests::class,
     ])
-    // Reads the manifest that PHPStan writes (namedArgumentManifest in
-    // phpstan.neon.dist). Run PHPStan before Rector to refresh it.
+    // Reads the manifest that PHPStan writes (Preset::app() in phpstan.php sets
+    // it up). Run PHPStan before Rector to refresh it.
     ->withConfiguredRule(NamedArgumentFromManifestRector::class, [
         NamedArgumentFromManifestRector::MANIFEST => __DIR__ . '/.config/named-arguments-manifest.json',
     ])

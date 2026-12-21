@@ -1,95 +1,99 @@
 # PHPStan config
 
-The `phpstan.neon.dist` shape per category. Bootstrap writes this file; audit checks for it; upgrade treats it as `notify-only` (user owns it after bootstrap).
+Every repo configures PHPStan in `phpstan.php` with `sandermuller/phpstan-preset`, and keeps a two-line `phpstan.neon.dist` that includes it. Bootstrap writes both files; audit checks that the repo uses the preset; upgrade treats both as `notify-only` (the user owns them after bootstrap).
 
-## Always (every category)
+## The stub
 
 ```neon
 includes:
-    - phpstan-baseline.neon
-    - phar://phpstan.phar/conf/bleedingEdge.neon
-    - vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
-    - vendor/spaze/phpstan-disallowed-calls/disallowed-execution-calls.neon
-    - vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon
-
-rules:
-    - Symplify\PHPStanRules\Rules\StringFileAbsolutePathExistsRule
-    - Symplify\PHPStanRules\Rules\Complexity\NoArrayMapWithArrayCallableRule
-    - Symplify\PHPStanRules\Rules\Complexity\ForbiddenArrayMethodCallRule
-    - Symplify\PHPStanRules\Rules\ForbiddenMultipleClassLikeInOneFileRule
-    - Symplify\PHPStanRules\Rules\NoDynamicNameRule
-    - Symplify\PHPStanRules\Rules\NoGlobalConstRule
-    - Symplify\PHPStanRules\Rules\PreventParentMethodVisibilityOverrideRule
-    - Symplify\PHPStanRules\Rules\Enum\RequireUniqueEnumConstantRule
-    - Symplify\PHPStanRules\Rules\UppercaseConstantRule
-    - Symplify\PHPStanRules\Rules\PHPUnit\PublicStaticDataProviderRule
-    - Symplify\PHPStanRules\Rules\Explicit\NoMissingVariableDimFetchRule
-
-parameters:
-    tmpDir: .cache/phpstan
-
-    # symplify/phpstan-rules turns these rule sets on by default.
-    symplify:
-        naming: false
-        complexity: false
-        configurable: false
-        static: false
-        modern: false
-        symfony: false
-        symfonyConfig: false
-        doctrine: false
-        collections: false
-        phpunit: false
-
-    level: max
-    strictRules:
-        allRules: true
-    editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
-
-    type_coverage:
-        return: 100
-        param: 100
-        property: 100
-        constant: 100
-
-    type_perfect:
-        null_over_false: true
-        narrow_return: true
-        narrow_param: true
-
-    cognitive_complexity:
-        class: 80
-        function: 20
-
-    # Off at every level, and phpstan-strict-rules does not set them.
-    checkTooWideReturnTypesInProtectedAndPublicMethods: true
-    checkTooWideParameterOutInProtectedAndPublicMethods: true
-    checkTooWideThrowTypesInProtectedAndPublicMethods: true
-    reportAlwaysTrueInLastCondition: true
-    reportAnyTypeWideningInVarTag: true
-
-    treatPhpDocTypesAsCertain: false
-
-    ignoreErrors:
-        -
-            identifier: trait.unused
-            reportUnmatched: false
-        # Pest's expectation API is @internal but is the intended public surface.
-        -
-            identifier: method.internalClass
-            paths:
-                - tests/*
-            reportUnmatched: false
-        # NoDynamicNameRule fires on the dynamic dispatch test helpers use.
-        # hihaho/phpstan.neon scopes the same identifier out of tests/.
-        -
-            identifier: symplify.noDynamicName
-            paths:
-                - tests/*
-            reportUnmatched: false
+    - phpstan.php
 ```
 
-## Symplify rules — opt-in, registered by hand
+PHPStan looks only for NEON files (`phpstan.neon`, `phpstan.neon.dist` and their dotted forms), never for `phpstan.php`, so the NEON file is required.
+
+```php
+<?php declare(strict_types=1);
+
+use SanderMuller\PhpstanPreset\Preset;
+
+return Preset::package()
+    ->build();
+```
+
+`laravel-project` calls `Preset::app()` and turns on two hihaho rule families (see "`hihaho/phpstan-rules`" below). Every other category calls `Preset::package()`.
+
+Always end with `->build()`. It writes the resolved config to a content-addressed file under the `tmpDir` and returns an include of that file. PHPStan keys its container cache on the hashes of its config files, so a change in what `phpstan.php` computes (a detected extension, a new route file) reaches PHPStan. A config that returns the builder without `->build()` fails with "Cannot use object of type … PHPStanConfig as array".
+
+The preset is built on `sandermuller/phpstan-php-config`, a generic fluent builder. Its methods (`withPaths()`, `withIgnoredError()`, `withParameters()`, `withoutRules()` and so on) are in `vendor/sandermuller/phpstan-php-config/README.md`.
+
+## What the preset sets
+
+Both profiles:
+
+| Setting | Value |
+|---|---|
+| `level` | `max` |
+| `includes` | `bleedingEdge.neon`, and `phpstan-baseline.neon` when the file exists |
+| `tmpDir` | `.cache/phpstan` |
+| `editorUrl` | PhpStorm |
+| `treatPhpDocTypesAsCertain` | `false` |
+| the five `checkTooWide…` / `report…` flags | `true` (see "Why the preset sets these") |
+| `ignoreErrors` | `trait.unused`; `method.internalClass` in `tests/*` |
+
+| | `Preset::app()` | `Preset::package()` |
+|---|---|---|
+| `paths` (each that exists) | `app`, `config`, `database`, `routes`, `tests` | `src`, `tests`, `workbench` |
+| `excludePaths` (each that exists) | `bootstrap/cache`, `.cache` | none |
+| extra ignores | `staticMethod.alreadyNarrowedType`, `method.alreadyNarrowedType` in `tests/*` | none |
+
+Each extension is configured only when `phpstan/extension-installer` loads it. The preset reads the installer's generated list, and throws when that list is empty (the plugin is not allowed in `config.allow-plugins`).
+
+| Extension | What the preset sets | Profile |
+|---|---|---|
+| `phpstan/phpstan-strict-rules` | `strictRules.allRules: true` | both |
+| `tomasvotruba/type-coverage` | `type_coverage` 100 for return, param, property and constant; `type_perfect` `null_over_false`, `narrow_return`, `narrow_param` | both |
+| `tomasvotruba/cognitive-complexity` | `class: 80`, `function: 20` | both |
+| `spaze/phpstan-disallowed-calls` | includes `disallowed-dangerous-calls.neon`, `disallowed-execution-calls.neon`, `disallowed-insecure-calls.neon` | both |
+| `symplify/phpstan-rules` | all ten sets `false`, the 11 rules of "Symplify rules", `symplify.noDynamicName` ignored in `tests/*` | both |
+| `larastan/larastan` | `noEnvCallsOutsideOfConfig`, `checkModelProperties`, `checkModelAppends`, `checkConfigTypes` `true`; `checkOctaneCompatibility` `false` | app |
+| `larastan/larastan` | a bootstrap file that defines `LARAVEL_VERSION` when larastan does not (larastan#2480); with strict-rules, an ignore for `staticMethod.dynamicCall` on the Eloquent builder and `Request` | both |
+| `phpstan/phpstan-strict-rules` with `laravel/framework` | `arrayFilter.strict` ignored in `config/app.php` and `config/database.php` (the skeleton calls `array_filter()` without a callback) | app |
+| `hihaho/phpstan-rules` | `presets/facade-spy.neon` (with Mockery) and `presets/carbon-strict-mode.neon` (with `nesbot/carbon`), each when the installed version ships it | both |
+| `hihaho/phpstan-rules` | `named-argument-manifest.neon` with `outputPath` `.config/named-arguments-manifest.json` (with `hihaho/rector-rules`); `routeFiles` and `routeBindingProviders` derived from `routes/` and `app/Providers/` | app |
+
+The preset's `composer.json` refuses versions that do not work with it: larastan below 3.4, `hihaho/phpstan-rules` below 4.0, `symplify/phpstan-rules` below 14.19, Mockery below 1.6.13, and every `rector/type-perfect`.
+
+## What a repo still owns
+
+- **The optional extensions.** `require-dev` lists larastan (or phpstan-laravel), `symplify/phpstan-rules`, `phpstan/phpstan-phpunit`, and for `laravel-project` the hihaho and fluent-validation packages. The preset carries PHPStan itself and the rule packs of the first table.
+- **Paths.** `withPaths([...])` replaces the detected paths; `withExcludePaths([...])` adds to the excludes.
+- **Its own ignores**, with `withIgnoredError(identifier: ..., paths: [...])`. A NEON entry with the singular `path:` becomes `paths: [...]`, or moves to `withParameters()` as it is.
+- **Overrides.** `withParameters([...])` merges: maps merge, lists append, scalars replace. `withParameters([...], replace: true)` replaces each key given, for example a derived `routeFiles` list.
+- **Removing a default.** `withoutRules([...])`, `withoutIncludes([...])` and `withoutIgnoredErrors([...])`. Each throws when nothing matches, so a line goes stale loudly when the preset drops that default.
+- **The opt-in hihaho rules.** See "`hihaho/phpstan-rules`" below.
+- **The baseline**, see "Baseline".
+
+Example, for a package that keeps a lower constant coverage and one scoped ignore:
+
+```php
+return Preset::package()
+    ->withParameters(['type_coverage' => ['constant' => 0]])
+    ->withIgnoredError(identifier: 'argument.type', paths: ['tests/Fixtures/*'])
+    ->build();
+```
+
+## Moving a repo to the preset
+
+The upgrade phases offer this step; `phpstan.neon.dist` and `phpstan.php` are notify-only, so ask first.
+
+1. **Bump first, with the old config in place:** `phpstan/phpstan` 2.4, `tomasvotruba/type-coverage` 2.3.6 or later, `spaze/phpstan-disallowed-calls` 4.9 or later, and, where the repo has them, `hihaho/phpstan-rules` 4.0, larastan 3.4, `symplify/phpstan-rules` 14.19 and Mockery 1.6.13. Fix or baseline what the bump alone reports. Then the comparison below shows config differences only.
+2. **Save the before state:** `vendor/bin/phpstan dump-parameters --json` and `vendor/bin/phpstan analyse --error-format=json`.
+3. **Require the preset**, and remove from `require-dev` the packages it requires (`phpstan/phpstan`, `phpstan/extension-installer`, strict-rules, deprecation-rules, type-coverage, cognitive-complexity, spaze). Keep a constraint that holds a package below a version the preset allows: a pilot that dropped its `tomasvotruba/cognitive-complexity: ~1.2.0` pin got 1.3.0 and 23 new errors. A caret floor at the installed version can go.
+4. **Write `phpstan.php`** with the category's factory. Carry over the paths when they differ from the detected ones, every ignore (a NEON entry with the singular `path:` becomes `paths: [...]`), the parameter overrides, the hihaho opt-ins and any extra include. Drop everything in "What the preset sets", and reduce `phpstan.neon.dist` to the two-line stub. On a Carbon app, run the `carbon-strict-mode` check first (see "`hihaho/phpstan-rules`").
+5. **Compare:** `vendor/bin/phpstan clear-result-cache`, then both commands again. Expected differences: the five flags, the hihaho presets, absolute derived paths, the preset's ignores, and the generated include in `allConfigFiles`. Any other difference is a carry-over mistake; fix it before you continue.
+6. **Keep it out of the archive:** add `phpstan.php export-ignore` to the `.gitattributes` managed block, and a `phpstan.php` line to `.lpv` where the repo has one. The `phpstan.yml` path filter `'**.php'` already matches the file.
+
+## Symplify rules — sets off, rules picked by hand
 
 From 14.17.0, `symplify/phpstan-rules` loads all its rule sets through
 `phpstan/extension-installer`: naming, complexity, configurable, static,
@@ -104,12 +108,19 @@ Base` already fails (`symplify.explicitAbstractPrefixName`).
 `ForbiddenTraitRule` reports every trait declaration. Traced in 14.19.0 and
 14.19.3 (`config/modern-rules.neon`, `config/collection-rules.neon`).
 
-So every canonical `phpstan.neon.dist` sets all ten to `false`, and the
-`rules:` block is the whole of what repo-init enables. Older versions do not
+So the preset sets all ten to `false` when `symplify/phpstan-rules` is
+installed, and registers 11 rules by hand: `StringFileAbsolutePathExistsRule`,
+`NoArrayMapWithArrayCallableRule`, `ForbiddenArrayMethodCallRule`,
+`ForbiddenMultipleClassLikeInOneFileRule`, `NoDynamicNameRule` (ignored in
+`tests/*`), `NoGlobalConstRule`, `PreventParentMethodVisibilityOverrideRule`,
+`RequireUniqueEnumConstantRule`, `UppercaseConstantRule`,
+`PublicStaticDataProviderRule` and `NoMissingVariableDimFetchRule`. A repo drops
+one with `withoutRules([...])`. Older versions do not
 know these keys: the 14.15.3 schema has only `mocks`, `ctor` and the three
 return-type switches, and 14.17/14.18 do not know `modern` or `collections`,
 so PHPStan rejects the config. The floor is therefore `^14.19` (see
-`shared-dev-deps.md` "Symplify formatter dep"). 14.19 requires
+`shared-dev-deps.md` "Symplify formatter dep"), and the preset declares a Composer
+`conflict` below it. 14.19 requires
 `phpstan/phpstan: ^2.3`, so it also sets the effective PHPStan floor.
 
 Provenance: the list is `hihaho/phpstan.neon`'s, which a large application
@@ -123,7 +134,7 @@ list.
 
 ## PHP version — derived, never declared
 
-No stub sets `phpVersion:`. PHPStan 2's `ComposerPhpVersionFactory` reads the
+Neither the preset nor a stub sets `phpVersion`. PHPStan 2's `ComposerPhpVersionFactory` reads the
 project `composer.json` `require.php` constraint and derives the min/max version
 range from it whenever `phpVersion` is null (the default). `require.php` is
 therefore the single source of truth, and a declared `phpVersion` can only drift
@@ -137,62 +148,47 @@ Version-specific analysis is therefore a property of the floor, and the floors
 are in `version-defaults.md`: `^8.5` for `laravel-project`, `^8.4` for every
 package category.
 
-## Per-category overrides
-
-| Category | `paths:` | Extra `includes:` |
-|---|---|---|
-| `laravel-project` | `[app, routes, config, database, tests]` | `vendor/hihaho/phpstan-rules/named-argument-manifest.neon` only. Never `extension.neon`: `phpstan/extension-installer` loads it through the package's `extra.phpstan.includes`, so an explicit include loads it twice and PHPStan stops |
-| `laravel-package` | `[src, tests, workbench]` | (Larastan auto-included via `phpstan/extension-installer`) |
-| `php-package` | `[src, tests]` | (no Laravel-specific includes) |
-| `composer-plugin` | `[src, tests]` | (none) |
-| `phpstan-extension` | `[src, tests]` | the package's own `extension.neon` (already in `extra.phpstan.includes` of composer.json) |
-| `rector-extension` | `[src, tests]` | (none) |
-
-`laravel-project` additionally carries four larastan parameters that exist only
-when larastan is installed — `noEnvCallsOutsideOfConfig: true`,
-`checkModelProperties: true`, `checkModelAppends: true`,
-`checkOctaneCompatibility: false` — plus `excludePaths: [bootstrap/cache, .cache]`.
-All six are set the same way in `hihaho/phpstan.neon` and `mijntp/phpstan.neon`.
-
-`laravel-project` also sets `checkConfigTypes: true`. Larastan then reads
-`config()` types from `config/*.php` instead of `mixed`. `configDirectories:
-[config]` is not needed: with no directories set, larastan falls back to
-`config_path()` (`ConfigParser::getConfigPaths()`, traced in 3.10.0 and
-3.13.1). `configDirectories` without `checkConfigTypes` does nothing. In
-`hihaho/phpstan.neon` the check found `env()` integers and booleans that arrive
-as strings in typed parameters; the fix is a cast in the config file, for
-example `(int) (env('X') ?: 60)`. The type is the literal value in the file, so a
-`config()->set()` in a test does not change it: keep a guard on a value that
-tests override, even when PHPStan calls it unnecessary. Package categories do not set it: how
-larastan reads a Testbench package's config is not traced.
-
 ## `hihaho/phpstan-rules` (laravel-project)
 
 `laravel-project` always carries `hihaho/phpstan-rules` and
 `sandermuller/laravel-fluent-validation-phpstan`. `phpstan/extension-installer`
-loads both. The fluent-validation extension needs no configuration. The hihaho
-rules below do nothing until a project names its namespaces or files, so the stub
-sets them the way `mijntp/phpstan.neon` does:
+loads both. The fluent-validation extension needs no configuration.
+
+`Preset::app()` derives the two hihaho parameters that feed type inference:
+
+| Parameter | Value | What it does |
+|---|---|---|
+| `routeFiles` | every `.php` file under `routes/`, subfolders included, minus `routes/console.php` and `routes/channels.php`, as absolute paths | Types `$this->route('x')` from controller type-hints in these route files. hihaho resolves a relative path against the working directory, so the preset writes absolute ones |
+| `routeBindingProviders` | every class in `app/Providers/` | Types `$this->route('x')` from `Route::model()` / `Route::bind()` in these providers. A provider without a binding adds nothing |
+| `namedArgumentManifest.outputPath` | `.config/named-arguments-manifest.json`, with the `named-argument-manifest.neon` include, when `hihaho/rector-rules` is installed | Writes the manifest that `NamedArgumentFromManifestRector` reads. The include's default namespaces are `App`, `Database\Factories` and `Tests`. See `rector-config.md` "The named-argument manifest" |
+
+Never include `extension.neon` by hand: `phpstan/extension-installer` loads it, and
+PHPStan stops on a file included twice.
+
+Two rule families stay off in the package and in the preset, because they add
+errors. The `laravel-project` stub turns both on for `App`:
 
 | Parameter | Stub value | What it turns on |
 |---|---|---|
 | `unescapedHtml.namespaces` | `[App]` | A value that reaches a raw-HTML sink (a `spatie/laravel-html` content argument, a Nova `->asHtml()` closure) must be escaped or `Htmlable` |
 | `swallowedException.namespaces` | `[App]` | A catch of `Throwable` or `Exception` must rethrow, report or read what it caught |
-| `routeBindingProviders` | `[App\Providers\AppServiceProvider]` | Types `$this->route('x')` from `Route::model()` / `Route::bind()` in these providers |
-| `routeFiles` | `[routes/web.php]` | Types `$this->route('x')` from controller type-hints in these route files. Add each route file the app loads |
-| `namedArgumentManifest` | namespaces `App`, `Database\Factories`, `Tests`; `outputPath: .config/named-arguments-manifest.json` | Writes the manifest that `NamedArgumentFromManifestRector` reads. Needs the `named-argument-manifest.neon` include. See `rector-config.md` "The named-argument manifest" |
 
-`mijntp` lists its own provider (`RouteServiceProvider`) and 21 route files. A
-new app keeps its bindings in `AppServiceProvider` and has one web route file.
-The paths in `routeFiles` are relative to the directory PHPStan runs in; a path
-that is not a file is skipped.
+The opt-in presets `artisan-pending-command`, `final-class-mocks`,
+`disallowed-str-limit` and `disallowed-file-responses` go in with
+`withIncludes(['vendor/hihaho/phpstan-rules/presets/<name>.neon'])`.
+
+`carbon-strict-mode` types Carbon's `create()` and `createFromFormat()` families as
+never null. That holds only while Carbon's strict mode stays on (its default) and no
+Carbon subclass sets `$createFromFormatFunction`. Before a repo moves to the
+preset, search it for `useStrictMode(false)` and `'strictMode' => false`. On a hit,
+remove the include with `withoutIncludes([...])`.
 
 Rules that are on with the package defaults: `noUnsafeRequestData` (namespace
 `App`, minus `App\Providers` and `App\Http\Responses`),
 `unvalidatedFormRequestField`, `positionalFlagArgument` and the Eloquent `$with`
 rule. `stubbedMethods`, `traitRequiresInterface`, `outlierTables`,
 `unlockedLivewireIdProperty` and `inheritableSettings` are project-specific and
-stay empty in the stub. `mijntp` sets `stubbedMethods` for its Faker provider.
+stay empty. `mijntp` sets `stubbedMethods` for its Faker provider.
 
 When the rules are turned on in an existing app, put the findings in a separate
 baseline file (`mijntp` uses `phpstan-baseline-hihaho-rules.neon`), per "Baseline"
@@ -211,18 +207,15 @@ start: larastan 3.16.0 next to phpstan-laravel 1.14.1 stops with
 and Laravel 12.67 or 13.38 and later (1.14.1), so a package that tests its lowest
 supported versions cannot test an older Laravel with it installed.
 
-Its parameters sit under `laravel:`. The larastan names do not exist there, and
-PHPStan stops with `Unexpected item`. The larastan block of the `laravel-project`
-stub becomes:
+The preset configures larastan only: its Larastan parameters, the bootstrap file
+and the `staticMethod.dynamicCall` ignore apply when `larastan/larastan` is loaded. An app on
+phpstan-laravel sets the parameters itself. They sit under `laravel:`; the
+larastan names do not exist there, and PHPStan stops with `Unexpected item`:
 
-```neon
-parameters:
-    laravel:
-        modelPropertyType: true
-        rules:
-            envCallOutsideConfig: true
-            modelAppends: true
-            octaneCompatibility: false
+```php
+return Preset::app()
+    ->withParameters(['laravel' => ['modelPropertyType' => true]])
+    ->build();
 ```
 
 | larastan | phpstan-laravel |
@@ -233,9 +226,9 @@ parameters:
 | `checkOctaneCompatibility: false` | `laravel.rules.octaneCompatibility: false` (the default) |
 | `checkConfigTypes: true` | no key: always on |
 
-A missing key is drift only when its default differs from the value above, so only
-`modelPropertyType` is. The package stubs set no larastan parameter and need no
-change.
+Only `modelPropertyType` differs from its default, so it is the one key an app on
+phpstan-laravel sets. `Preset::package()` sets no larastan parameter, so a package
+needs no change.
 
 For a swap, follow the package's own guide,
 <https://phpstan-laravel.dev/latest/migrating-from-larastan/>. It also renames the error
@@ -244,30 +237,23 @@ ignores.
 
 ## `larastan` vs `phpstan/phpstan` exclusivity
 
-`larastan/larastan` and `calebdw/phpstan-laravel` both require `phpstan/phpstan` transitively. Categories use exactly one of the three:
+`larastan/larastan`, `calebdw/phpstan-laravel` and `sandermuller/phpstan-preset` all require `phpstan/phpstan`. A Laravel-aware repo has exactly one of larastan and phpstan-laravel, never both. No category lists bare `phpstan/phpstan` in `require-dev` any more: the preset brings it. `phpstan-extension` keeps `phpstan/phpstan: ^2` in `require`, because the extension needs PHPStan at runtime.
 
-- Laravel-aware (laravel-project, laravel-package, Laravel-aware phpstan-extension) → `larastan/larastan` or `calebdw/phpstan-laravel` only.
-- Framework-agnostic (php-package, framework-agnostic phpstan-extension, rector-extension) → `phpstan/phpstan` only.
+Phase files spell this out — never `composer require` larastan and phpstan-laravel in the same call.
 
-Phase files spell this out — never `composer require` two of them in the same call.
-
-## Why these parameters
+## Why the preset sets these
 
 - `level: max` — strictest type-checking.
 - `bleedingEdge` — opt into upcoming-default behaviour.
+- `treatPhpDocTypesAsCertain: false` — a PHPDoc type is a claim, not a guarantee; PHPStan then does not report a check that only the PHPDoc makes redundant.
+- `trait.unused` ignored, and `method.internalClass` ignored in `tests/*` — Pest's expectation API is marked `@internal` but is the API tests use.
 - `strictRules.allRules: true` — enables all strict-rules extension checks.
 - `type_coverage` at 100% everywhere, constants included. Both reference apps run `constant: 100`; the earlier `constant: 0` in this canon was looser than either of them. No `declare` key: type-coverage 2.5.1 deprecates it with no effect, and Pint's `declare_strict_types` rule enforces `declare(strict_types=1)` instead.
 - `type_perfect` — `null_over_false`, `narrow_return` and `narrow_param`. `no_mixed` stays OFF: it rejects every `mixed`, including the ones a framework or PSR interface forces on an implementer, which is the workability line. Both reference apps run all three narrowing flags off, but they are large legacy codebases; a repo starting clean holds the stricter line.
 - `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkTooWideParameterOutInProtectedAndPublicMethods`, `checkTooWideThrowTypesInProtectedAndPublicMethods`, `reportAlwaysTrueInLastCondition`, `reportAnyTypeWideningInVarTag` — PHPStan sets all five `false` in `conf/config.neon`, no level turns them on, and `phpstan-strict-rules` does not set them (traced in PHPStan 2.3.3 and strict-rules `rules.neon`). All five are in the schema from PHPStan 2.2.0. `hihaho/phpstan.neon` turned them on in Oct 2026; the too-wide-return check found 0 hits there, so it is cheap to start with. `reportMaybesInPropertyPhpDocTypes` is not listed: `phpstan-strict-rules` already sets it `true`.
 - `type_perfect.narrow_return` — PHPStan 2.3.2 crashes in this rule on `return once(fn ...)`. The fix (phpstan/phpstan-src#6852) shipped in 2.3.3. If a repo resolves a version below 2.3.3, run `composer update phpstan/phpstan`; do not turn the flag off.
 - `cognitive_complexity` — defaults are loose (`class: 80, function: 20`); tighten per repo as the codebase tolerates.
-- `spaze/phpstan-disallowed-calls` includes — bans debug helpers, exec-family functions, weak hash functions etc. by default. Phase file calls out per-file exceptions.
-
-## What `phpstan.neon.dist` doesn't include
-
-- `paths:` — varies per category, see table above. Bootstrap fills the right one.
-- `services:` — only for `phpstan-extension` category; the package's own `extension.neon` (linked via `extra.phpstan.includes`) holds those.
-- `parametersSchema:` — same.
+- `spaze/phpstan-disallowed-calls` — the preset includes its dangerous, execution and insecure call sets: exec-family functions, weak hash functions and other unsafe calls. A repo that needs one of those calls ignores the error with `withIgnoredError()`, scoped to the file.
 
 ## Container cache — no prune script
 
@@ -281,6 +267,10 @@ file is 7 days old (phpstan-src #6797). Rector does not journal, so PHPStan
 deletes a Rector container when its file is 7 days old, and Rector compiles a
 new one. Traced in `src/DependencyInjection/Configurator.php` (2.0.0 and 2.3.3)
 and `src/Command/AnalyseCommand.php`.
+
+`build()` adds one small file to `.cache/phpstan/phpstan-php-config/` for each
+distinct resolved config. Nothing prunes these files; deleting the directory is
+safe at any time, and the next run writes the file it needs again.
 
 2.3.3 also drops the restart ini path, which has a random name for each run,
 from the container key (phpstan-src `a51e744132`). Each config change still
@@ -309,7 +299,7 @@ the decision is the user's, not drift.
 When a repo needs a baseline (for example after a level raise), these practices
 held up in `hihaho/phpstan.neon`:
 
-- Split baselines by cause, one file per cause, each `includes:`d with a one-line comment. hihaho keeps `phpstan-baseline-level8.neon` for the findings that existed when the level was raised. New code is held to the level, and later rounds burn the file down folder by folder.
-- Prefer an `ignoreErrors` entry with an `identifier:` and `path:`/`paths:` plus a one-line why comment over a broad message regex. When a message regex is the only option, scope it to the exact names, so a typo still fails.
+- Split baselines by cause, one file per cause, each added with `withIncludes()` and a one-line comment. hihaho keeps `phpstan-baseline-level8.neon` for the findings that existed when the level was raised. New code is held to the level, and later rounds burn the file down folder by folder.
+- Prefer `withIgnoredError()` with an `identifier` and `paths` plus a one-line why comment over a broad message regex. When a message regex is the only option, scope it to the exact names, so a typo still fails.
 - Keep `reportUnmatchedIgnoredErrors` on (the PHPStan default). Ignores then clear themselves when the code is fixed.
 - Run `vendor/bin/phpstan clear-result-cache` before the final run. A stale result cache hid an unmatched ignore in hihaho.

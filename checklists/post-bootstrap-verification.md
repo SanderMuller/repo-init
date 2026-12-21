@@ -34,7 +34,7 @@ Still applies to `skill-bundle`: Composer integrity (it is a library — lockfil
 - [ ] Category-specific `.github/workflows/run-tests.yml` present.
 - [ ] Every action is pinned to a full commit SHA: the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" prints nothing.
 - [ ] `composer.json` present with substituted placeholders (no `__VENDOR__` / `__PACKAGE__` strings left).
-- [ ] `phpstan.neon.dist` + `rector.php` present.
+- [ ] `phpstan.neon.dist` (the two-line stub), `phpstan.php` + `rector.php` present.
 
 ## Placeholder substitution
 
