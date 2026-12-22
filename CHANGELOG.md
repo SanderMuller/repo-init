@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.31.1](https://github.com/sandermuller/repo-init/compare/1.31.0...1.31.1) - 2026-12-22
+
+### Changed
+
+- Raised the `rector/rector` floor of new Rector extensions from `^2` to `^2.6`. The audit flags a lower floor that CI does not test, and the upgrade offers the fix (#31).
+
+### Fixed
+
+- Fixed the `prefer-lowest` job of new Rector extensions, which installed Rector 2.9.2 instead of the lowest supported version (#31).
+- Fixed the PHPStan preset and richter install steps, which failed when `-W` updated packages that conflict with locked ones. They now start without `-W` (#30).
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.31.0...1.31.1>
+
 ## [1.31.0](https://github.com/sandermuller/repo-init/compare/1.30.1...1.31.0) - 2026-12-22
 
 ### Added
