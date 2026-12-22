@@ -147,7 +147,7 @@ Per-category mandatory `require-dev` for `laravel-package`:
 - Never add `driftingly/rector-laravel`: Rector 2.9.5 and later bundle it and conflict with it. "Move to the bundled rector-laravel" below handles a repo that has it.
 - `sandermuller/package-boost-laravel` — the Laravel-flavoured boost umbrella (pulls `sandermuller/boost-core` + `sandermuller/package-boost-php` transitively). Replaced the bare `package-boost-php` for Laravel-category packages in repo-init 0.5.0.
 
-Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal — `laravel/pao`, `laravel/pint`, `phpstan/phpstan-phpunit`, `rector/rector` (`^2.9.6`; in a repo with the standalone `driftingly/rector-laravel`, leave it to the move below), `sandermuller/rector-preset` (`^2.9.1`), `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `nunomaduro/collision`, `orchestra/testbench`, `sandermuller/boost-skills`).
+Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal — `laravel/pao`, `laravel/pint`, `rector/rector` (`^2.9.6`; in a repo with the standalone `driftingly/rector-laravel`, leave it to the move below), `sandermuller/rector-preset` (`^2.9.1`), `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `nunomaduro/collision`, `orchestra/testbench`, `sandermuller/boost-skills`).
 
 Test-framework split (Pest by default for sander vendor):
 

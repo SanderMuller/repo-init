@@ -24,7 +24,7 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` and `upgrade` on each repo.
 
-- **The PHPStan config comes from `sandermuller/phpstan-preset`.** `phpstan.neon.dist` loads a `phpstan.php` that calls `Preset::app()` or `Preset::package()`. The preset brings PHPStan and six other packages, so the stubs no longer list them. For an existing repo the upgrade asks first, compares the config before and after, and puts new findings in a separate baseline. A repo that declines keeps its own config. See `references/phpstan-config.md` "Move to the preset".
+- **The PHPStan config comes from `sandermuller/phpstan-preset`.** `phpstan.neon.dist` loads a `phpstan.php` that calls `Preset::app()` or `Preset::package()`. The preset brings PHPStan and eight other packages, the PHPUnit and Mockery extensions included, so the stubs no longer list them. For an existing repo the upgrade asks first, compares the config before and after, and puts new findings in a separate baseline. A repo that declines keeps its own config. See `references/phpstan-config.md` "Move to the preset".
 - **`hihaho/phpstan-rules` floor is `^4.4`** for `laravel-project`.
 - **`laravel-project` gets `sandermuller/richter`** (`^0.92`) with a config file and an MCP server. The CI workflow is optional. See `references/laravel-richter.md`.
 - **The PHPStan CI cache key includes `phpstan.php`.** Without it, CI can start from the cache of an older config.

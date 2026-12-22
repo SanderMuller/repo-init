@@ -29,11 +29,11 @@ return Preset::package()
 
 The preset has no special profile for `phpstan-extension`, `rector-extension` or `composer-plugin`. A package that keeps broken code as test fixtures adds `withExcludePaths()`.
 
-**Constraint: `^2.4.2`.** The major and minor follow PHPStan: 2.4.x requires `phpstan/phpstan: ~2.4.0`. `composer update` therefore moves both together. A patch release can add a default, so it can report new errors.
+**Constraint: `^2.4.3`.** The major and minor follow PHPStan: 2.4.x requires `phpstan/phpstan: ~2.4.0`. `composer update` therefore moves both together. A patch release can add a default, so it can report new errors.
 
-**What it requires.** The preset brings PHPStan and six other packages. A repo on the preset does not list these seven itself, unless it pins a narrower version on purpose. The one exception is `phpstan/phpstan` in the `require` of a `phpstan-extension`. The list is in `shared-dev-deps.md` "PHPStan preset dep".
+**What it requires.** The preset brings PHPStan and eight other packages. A repo on the preset does not list these nine itself, unless it pins a narrower version on purpose. The one exception is `phpstan/phpstan` in the `require` of a `phpstan-extension`. The list is in `shared-dev-deps.md` "PHPStan preset dep".
 
-**What it only detects.** `larastan/larastan` or `calebdw/phpstan-laravel`, `symplify/phpstan-rules`, `hihaho/phpstan-rules` and `phpstan/phpstan-phpunit` stay in the repo's own `require-dev`.
+**What it only detects.** `larastan/larastan` or `calebdw/phpstan-laravel`, `symplify/phpstan-rules` and `hihaho/phpstan-rules` stay in the repo's own `require-dev`.
 
 **`phpstan/extension-installer` must be `true` in `config.allow-plugins`.** The preset throws without it.
 
@@ -62,13 +62,13 @@ Write a call that takes a list with one item per line. Add a one-line comment to
 
 For a repo that does not use the preset. Ask first and show the diff.
 
-**When the user declines**, do not install the preset. Add each MISSING one of the seven packages (`tomasvotruba/type-coverage` at `^2.3`), but leave out `phpstan/phpstan` when another package already brings it. The repo keeps its own config. A repo without any config gets a `phpstan.neon.dist` with the content of "Hand-written config" below, plus what "Per-category overrides in a hand-written config" lists for the category.
+**When the user declines**, do not install the preset. Add each MISSING one of the nine packages (`tomasvotruba/type-coverage` at `^2.3`), but leave out `phpstan/phpstan` when another package already brings it, and `phpstan/phpstan-mockery` when the repo does not have `mockery/mockery`. The repo keeps its own config. A repo without any config gets a `phpstan.neon.dist` with the content of "Hand-written config" below, plus what "Per-category overrides in a hand-written config" lists for the category.
 
 A repo without any PHPStan config takes both stubs. Skip steps 2, 5, 6 and 7 then.
 
 1. **Check the start position.** `require.php` is `^8.4` or higher, `rector/type-perfect` is gone, and `phpstan/extension-installer` is `true` in `config.allow-plugins`. A `false` is an explicit denial: ask before you change it.
 2. **Measure before** you change a dependency. In an upgrade, do it before the batch of MISSING dev deps. Write these to a temporary folder outside the repo: `vendor/bin/phpstan dump-parameters --json` and `vendor/bin/phpstan analyse --error-format=json`. Also list the `includes:`, `rules:` and `services:` of the old config by hand, because `dump-parameters` does not show them in full.
-3. **Change the dependencies in one resolution.** Run `composer remove --dev --no-update` for each of the seven packages that `require-dev` lists. Then run `composer require --dev -W "sandermuller/phpstan-preset:^2.4.2"`. Raise `symplify/phpstan-rules` below 14.19, `hihaho/phpstan-rules` below 4.2, `larastan/larastan` below 3.4 and `mockery/mockery` below 1.6.13 in the same resolution: the preset conflicts with them.
+3. **Change the dependencies in one resolution.** Run `composer remove --dev --no-update` for each of the nine packages that `require-dev` lists. Then run `composer require --dev -W "sandermuller/phpstan-preset:^2.4.3"`. Raise `symplify/phpstan-rules` below 14.19, `hihaho/phpstan-rules` below 4.2, `larastan/larastan` below 3.4 and `mockery/mockery` below 1.6.13 in the same resolution: the preset conflicts with them.
 4. **Write the two files** from the stub. When the repo tracks a `phpstan.neon`, first run `git mv phpstan.neon phpstan.neon.dist`. PHPStan reads `phpstan.neon` first and ignores the `.dist` file next to it. When both are tracked, `phpstan.neon` is the live config: show the user what only the `.dist` file has, then add `-f`.
 
    In a repo with both `nesbot/carbon` and `hihaho/phpstan-rules`, check Carbon's strict mode. The preset includes `carbon-strict-mode.neon`, which types `create()`, `createFromFormat()` and their variants as never null. That is wrong when strict mode is off. Search for `useStrictMode(false)`, `strictMode` set to `false`, and a Carbon subclass that sets `$createFromFormatFunction` or overrides one of those methods. On a hit, add `->withoutIncludes(['vendor/hihaho/phpstan-rules/presets/carbon-strict-mode.neon'])`.
@@ -85,7 +85,7 @@ For the audit findings on a repo that already uses the preset. Show the diff fir
 
 - **A tracked `phpstan.neon` next to `phpstan.neon.dist`**: PHPStan reads only the first. Move the project settings that it holds to `phpstan.php`, then `git rm phpstan.neon`. Handle new findings as in step 8.
 - **No `->build()` at the end, or a repeated preset default**: fix `phpstan.php`.
-- **A direct `require-dev` entry for one of the seven packages**: `composer remove --dev` it, unless the repo pins it on purpose. Never remove `phpstan/phpstan` from the `require` of a `phpstan-extension`.
+- **A direct `require-dev` entry for one of the nine packages**: `composer remove --dev` it, unless the repo pins it on purpose. Never remove `phpstan/phpstan` from the `require` of a `phpstan-extension`.
 - **The cache key in `phpstan.yml` does not name `phpstan.php`**: add it, as in the shared stub.
 
 ## Hand-written config

@@ -7,9 +7,8 @@ Universal `require-dev` list applied to every category (with per-category exclus
 ```
 laravel/pao
 laravel/pint
-phpstan/phpstan-phpunit
 rector/rector
-sandermuller/phpstan-preset   # ^2.4.2 — brings PHPStan and six other packages; see "PHPStan preset dep" below
+sandermuller/phpstan-preset   # ^2.4.3 — brings PHPStan and eight other packages; see "PHPStan preset dep" below
 sandermuller/rector-preset    # ^2.9.1 — each release caps rector/rector at its own minor; see rector-config.md
 symplify/phpstan-rules        # ^14.19 — see "Symplify formatter dep" below
 nunomaduro/collision
@@ -28,7 +27,6 @@ Test-framework split (`test-framework=pest|phpunit`):
 
 - `laravel/pao` — agent-optimized output for phpunit/pest/pint/phpstan/rector/paratest. Framework-agnostic. Its own floor is `^8.3`, below every floor repo-init now scaffolds (see `version-defaults.md`).
 - `laravel/pint` — code formatter.
-- `phpstan/phpstan-phpunit` — PHPUnit types and rules. The preset detects it but does not require it.
 - `sandermuller/phpstan-preset` — the shared PHPStan config. See "PHPStan preset dep" below.
 - `rector/rector` — automated refactoring.
 - `sandermuller/rector-preset` — the shared Rector config. Every stub `rector.php` calls `Preset::app()` or `Preset::package()`; the preset owns the cache, the parallel workers, the prepared sets, the shared skips and the extension sets. Its major and minor follow `rector/rector`, and each release caps Rector at its own minor (preset 2.9.x requires `rector/rector: ~2.9.2`). The constraint is `^2.9.1`, so `composer update` moves the preset and Rector to a new minor together, once the preset releases it. See `rector-config.md`.
@@ -41,21 +39,23 @@ The boost-family umbrella is assigned **per category** — see the line above th
 
 ## PHPStan preset dep (single source of truth)
 
-Canonical: **`sandermuller/phpstan-preset: ^2.4.2`**. It requires these seven packages, so a repo on the preset does not list them:
+Canonical: **`sandermuller/phpstan-preset: ^2.4.3`**. It requires these nine packages, so a repo on the preset does not list them:
 
 - `phpstan/phpstan` (a `phpstan-extension` keeps it in `require`)
 - `phpstan/extension-installer` (it stays `true` in `config.allow-plugins`)
 - `phpstan/phpstan-strict-rules`
 - `phpstan/phpstan-deprecation-rules`
+- `phpstan/phpstan-phpunit`
+- `phpstan/phpstan-mockery`
 - `spaze/phpstan-disallowed-calls`
 - `tomasvotruba/cognitive-complexity`
 - `tomasvotruba/type-coverage`
 
 Rules derived from this:
 
-- **Audit, preset in `require-dev`**: none of the seven is MISSING. A direct entry in `require-dev` is NON-CANONICAL (LOW), unless the repo pins a narrower version on purpose.
-- **Audit, preset absent**: the preset is MISSING (MEDIUM, DRIFT). Also check the seven one by one, because the repo then needs each of them itself. The floor for `tomasvotruba/type-coverage` is `^2.3`.
-- **Upgrade**: never add the preset in the batched `composer require`. The migration in `phpstan-config.md` "Move to the preset" adds it, after it measures the old config. When the user declines that migration, add the MISSING ones of the seven instead.
+- **Audit, preset in `require-dev`**: none of the nine is MISSING. A direct entry in `require-dev` is NON-CANONICAL (LOW), unless the repo pins a narrower version on purpose.
+- **Audit, preset absent**: the preset is MISSING (MEDIUM, DRIFT). Also check the nine one by one, because the repo then needs each of them itself, except `phpstan/phpstan-mockery` in a repo without `mockery/mockery`. The floor for `tomasvotruba/type-coverage` is `^2.3`.
+- **Upgrade**: never add the preset in the batched `composer require`. The migration in `phpstan-config.md` "Move to the preset" adds it, after it measures the old config. When the user declines that migration, add the MISSING ones of the nine instead.
 
 `skill-bundle` has no PHP toolchain and takes none of these.
 
