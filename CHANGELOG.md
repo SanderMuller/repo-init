@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.31.0](https://github.com/sandermuller/repo-init/compare/1.30.1...1.31.0) - 2026-12-22
+
+### Added
+
+- Added `sandermuller/richter` to `laravel-project`, with a config file, an MCP server and an optional CI workflow (#26).
+- Added an upgrade step that moves an existing repo to the shared PHPStan preset. It asks first (#26).
+
+### Changed
+
+- Changed the PHPStan stubs to load `sandermuller/phpstan-preset` through a new `phpstan.php` (#26, #28). See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#130x--1310-phpstan-preset-richter).
+- Removed the PHPStan packages that the preset brings from the stub dependency lists (#26, #28).
+- Raised the `hihaho/phpstan-rules` floor to `^4.4` for `laravel-project` (#26).
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.30.1...1.31.0>
+
 ## [1.30.1](https://github.com/sandermuller/repo-init/compare/1.30.0...1.30.1) - 2026-12-22
 
 ### Changed
