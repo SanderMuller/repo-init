@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.30.0](https://github.com/sandermuller/repo-init/compare/1.29.0...1.30.0) - 2026-12-22
+
+### Added
+
+- Added PHP 8.6 to the test matrix of the package stubs. A new package now tests its PHP floor and the newest PHP.
+- Added `8.6` to the accepted `--php=` versions.
+
+### Changed
+
+- Raised the PHP floors by one minor, because PHP 8.6 is stable. `laravel-project` is now `^8.6` and every package and plugin category is `^8.5`. The audit flags an existing `^8.4` package. Keep `^8.4` where consumers still need it. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#129x--1300-php-86).
+- Raised the PHP version in the PHPStan, Pint and Rector workflow stubs to 8.5. A `laravel-project` uses 8.6.
+
+### Removed
+
+- Removed `8.4` from the accepted `--php=` versions.
+
+### Fixed
+
+- Fixed `references/phpstan-config.md` saying that PHPStan cannot analyse for PHP 8.6. PHPStan 2.4 can.
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.29.0...1.30.0>
+
 ## [1.29.0](https://github.com/sandermuller/repo-init/compare/1.28.2...1.29.0) - 2026-12-16
 
 ### Added
