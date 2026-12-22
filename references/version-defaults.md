@@ -9,39 +9,40 @@ Two floors, by what the repo is:
 | Kind | Categories | Floor |
 |---|---|---|
 | Application | `laravel-project` | the newest stable PHP — **`^8.6`** today |
-| Package / plugin | every other category | **`^8.5`** |
+| Package / plugin | every other category | **`^8.4`** |
 
-- **Accepted `--php=`**: `8.6` only for `laravel-project` — an application takes the newest stable PHP, so there is nothing to choose. A package category defaults to `8.5` and may opt up to `8.6` when its consumers allow it. `8.4` and below are rejected everywhere.
-- **Hard floor**: `^8.5`.
+- **Accepted `--php=`**: `8.6` only for `laravel-project` — an application takes the newest stable PHP, so there is nothing to choose. A package category defaults to `8.4` and may opt up to `8.5` or `8.6` when its consumers allow it. `8.3` and below are rejected everywhere.
+- **Hard floor**: `^8.4`.
 
 An application runs on one interpreter the team controls, so it takes the newest
 stable PHP and gets its language features immediately. A package runs on whatever
-its consumers have, so it floors one minor lower and keeps a wider install base.
+its consumers have, so it floors lower and keeps a wider install base.
 
-Both floors shift together, one minor apart. When PHP 8.7 goes stable,
-`laravel-project` moves to `^8.7`, the package floor moves to `^8.6`, and
-`--php=` accepts `8.6` and `8.7`.
+The two floors do not move together. When a new PHP goes stable,
+`laravel-project` moves to it, `--php=` accepts it, and the package stubs get a
+matrix cell for it. The package floor stays where it is: dropping a PHP version
+that consumers still run is a decision of its own.
 
-A floor of `^8.4` or higher is what lets the canon carry NO abandoned packages. Both
+The `^8.4` floor is what lets the canon carry NO abandoned packages. Both
 `symplify/phpstan-extensions` and `rector/type-perfect` existed in earlier canon
 only to serve a `^8.3` floor; their successors (`symplify/phpstan-rules`,
 `tomasvotruba/type-coverage`) required PHP `^8.4` when the canon adopted them
 (symplify 14.11 to 14.17, type-coverage 2.3.0). Their current releases declare
-`>=7.4` (symplify from 14.18, type-coverage 2.5.1), so today that
-minimum rests on Pest 5 and PHPUnit 13 (see "Pest" below). See
+`>=7.4` (symplify from 14.18, type-coverage 2.5.1), so today the `^8.4` floor
+rests on Pest 5 and PHPUnit 13 (see "Pest" below). See
 `shared-dev-deps.md` → "Symplify formatter dep" and "Type-perfect dep".
 
 ### PHP version in CI workflows
 
-The package stubs pin PHP `8.5` in `.github/workflows/`: the floor cells of the
+The package stubs pin PHP `8.4` in `.github/workflows/`: the floor cells of the
 `run-tests.yml` matrix and the `php-version:` of `phpstan.yml`, `pint-check.yml`
-and `rector-check.yml`. The matrix also has one `8.6` cell, so a package is
-tested on every stable PHP its constraint allows.
+and `rector-check.yml`. The matrix also has one cell each for `8.5` and `8.6`, so
+a package is tested on every stable PHP its constraint allows.
 
-When the repo's floor is `^8.6`, **replace** every `8.5` there with `8.6`, then
-remove the cell that is now a duplicate. Do not keep an `8.5` cell: a `^8.6`
-floor cannot install on PHP 8.5, so that job fails. `laravel-project` is always
-`^8.6`, so its shared workflows always take the replacement; its own
+When the repo's floor is higher, **raise** every lower version there to the
+floor, then remove each cell that is now a duplicate. Do not keep a lower cell: a
+`^8.5` floor cannot install on PHP 8.4, so that job fails. `laravel-project` is
+always `^8.6`, so its shared workflows always move to `8.6`; its own
 `run-tests.yml` stub already ships `8.6`.
 
 A repo below the floor is flagged NON-CANONICAL on its `require.php` constraint;
@@ -74,7 +75,7 @@ The `laravel-package-spatie` stub ships `12.*` and `13.*` cells; the Pest stubs 
 - **Requires**: PHP `^8.4` and PHPUnit 13 (Pest 5 builds on `phpunit/phpunit: ^13.3`)
 - **Plugins** (all `^5.0`): `pestphp/pest-plugin-arch`, `pestphp/pest-plugin-rector`, `pestphp/pest-plugin-phpstan`, `pestphp/pest-plugin-agent`, plus `pestphp/pest-plugin-laravel` for Laravel categories
 - **Bundled stub `tests/Pest.php`** uses Pest 5 idioms and turns on the Tia engine with `pest()->tia()->locally()`.
-- **Runtime note**: PHPUnit 13 requires PHP `>= 8.4.1`. A `require.php: ^8.4` constraint still accepts 8.4.0, where the install fails. This only affects a repo still below the current floor: use PHP 8.4.1 or later there.
+- **Runtime note**: PHPUnit 13 requires PHP `>= 8.4.1`. A `require.php: ^8.4` constraint still accepts 8.4.0, where the install fails. Use PHP 8.4.1 or later on developer machines and CI runners; `shivammathur/setup-php` with `php-version: '8.4'` gives the newest 8.4.x, so the stub matrix is fine.
 
 `pestphp/pest-plugin-rector` is first-party and replaces `mrpunyapal/rector-pest`. Its one set is `Pest\Rector\Set\PestSetList::CODING_STYLE` — see `rector-config.md`.
 
@@ -93,7 +94,7 @@ Tia re-runs only the tests that your last change touched. Canonical setup:
 
 ### Migrating an existing Pest codebase
 
-- **Pest 4 → 5**: audit flags `pestphp/pest: ^4.0` as `NON-CANONICAL`. The upgrade phase raises `pestphp/pest` and every `pestphp/*` plugin to `^5.0`, bumps `require.php` to the category floor, drops `mrpunyapal/rector-pest` for `pestphp/pest-plugin-rector`, and applies the PHP ≥ 8.4 dep set (see `shared-dev-deps.md`). Pest 5 carries PHPUnit 13's breaking changes; a suite that uses deprecated PHPUnit APIs needs a manual pass.
+- **Pest 4 → 5**: audit flags `pestphp/pest: ^4.0` as `NON-CANONICAL`. The upgrade phase raises `pestphp/pest` and every `pestphp/*` plugin to `^5.0`, bumps `require.php` to `^8.4`, drops `mrpunyapal/rector-pest` for `pestphp/pest-plugin-rector`, and applies the PHP ≥ 8.4 dep set (see `shared-dev-deps.md`). Pest 5 carries PHPUnit 13's breaking changes; a suite that uses deprecated PHPUnit APIs needs a manual pass.
 - **Pest 3 → 5**: bump to `^4.0` and run `vendor/bin/pest --init` first, then take the 4 → 5 step above.
 
 ## PHPUnit

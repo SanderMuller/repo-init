@@ -176,9 +176,9 @@ Stubs use literal placeholder strings the agent finds-and-replaces. Derivation r
 | `__DESCRIPTION__` | user input | (free text) |
 | `__AUTHOR_NAME__` | git config user.name fallback to user input | `Sander Muller` |
 | `__AUTHOR_EMAIL__` | git config user.email fallback to user input | `sander@hihaho.com` |
-| `__PHP_VERSION__` | `^{8.5\|8.6}` per `--php=` | `^8.5` (`^8.6` for `laravel-project`) |
+| `__PHP_VERSION__` | `^{8.4\|8.5\|8.6}` per `--php=` | `^8.4` (`^8.6` for `laravel-project`) |
 | `__LARAVEL_VERSIONS__` | per `--laravel=` (laravel-package only) | `^11.0\|\|^12.0\|\|^13.0` |
-| `__PHP_VERSION_NEON__` | bare `{85\|86}` for rector PHP set name | `php85` |
+| `__PHP_VERSION_NEON__` | bare `{84\|85\|86}` for rector PHP set name | `php84` |
 
 StudlyCase rule: split on `-` or `_`, uppercase first letter of each part, concatenate. `queue-insights` → `QueueInsights`. Edge cases (digits, mixed case) listed in `references/placeholder-rules.md`. Stub file paths use the same placeholders — e.g. `src/__PACKAGE_STUDLY__ServiceProvider.php` is renamed to `src/QueueInsightsServiceProvider.php` after substitution.
 
@@ -192,7 +192,7 @@ The package itself ships only:
     "type": "library",
     "description": "AI playbook + stub library for bootstrapping the canonical Sander/hihaho repo setup. Install globally: `composer global require sandermuller/repo-init`.",
     "require": {
-        "php": "^8.5",
+        "php": "^8.4",
         "sandermuller/boost-core": "^1.6"
     },
     "require-dev": {
@@ -241,7 +241,7 @@ The skill also lists the seven user-facing knobs the agent must collect or infer
 
 - `vendor` (sandermuller / hihaho / custom)
 - `name` (kebab-case, OPTIONAL — see §7.target-dir-rule: if provided, scaffolds into `./<name>/`; if absent, scaffolds into cwd which must be empty modulo `.git/`)
-- `php` (package category: default 8.5, may opt up to 8.6; `laravel-project`: 8.6 only; 8.4 and below rejected, see §5.7)
+- `php` (package category: default 8.4, may opt up to 8.5 or 8.6; `laravel-project`: 8.6 only; 8.3 and below rejected, see §5.7)
 - `laravel` (only for laravel-package — `^11||^12||^13`, `^12||^13`, `^13`)
 - `test-framework` (pest / phpunit — vendor-driven default per `references/pest-vs-phpunit.md`)
 
@@ -527,18 +527,18 @@ Per-category `withPaths` and `withSets`:
 | `phpstan-extension` | `src, tests` | (none) |
 | `rector-extension` | `src, tests, config` | (none) |
 
-### 5.7 PHP floor — two floors, one minor apart
+### 5.7 PHP floor — two floors
 
 | Kind | Categories | Floor |
 |---|---|---|
 | Application | `laravel-project` | newest stable PHP — `^8.6` today |
-| Package / plugin | every other category | `^8.5` |
+| Package / plugin | every other category | `^8.4` |
 
-`laravel-project` takes `8.6` only — an application has nothing to choose. A package category defaults to `8.5` and may opt up to `8.6`. `8.4` and below are rejected at the prompt and in the flag parser. Both floors move together when a new PHP goes stable.
+`laravel-project` takes `8.6` only — an application has nothing to choose. A package category defaults to `8.4` and may opt up to `8.5` or `8.6`. `8.3` and below are rejected at the prompt and in the flag parser. Only the `laravel-project` floor moves when a new PHP goes stable.
 
-Rationale: an application runs on one interpreter the team controls, so it takes the newest language features immediately; a package runs on whatever its consumers have, so it floors one minor lower. A hard floor also avoids the matrix-of-matrices problem (each PHP × Laravel × test-framework cell that has to be tested).
+Rationale: an application runs on one interpreter the team controls, so it takes the newest language features immediately; a package runs on whatever its consumers have, so it floors lower. A hard floor also avoids the matrix-of-matrices problem (each PHP × Laravel × test-framework cell that has to be tested).
 
-A floor of `^8.4` or higher is what lets the canon carry NO abandoned package. `symplify/phpstan-extensions` and `rector/type-perfect` were both kept only to serve a `^8.3` floor; their successors (`symplify/phpstan-rules`, `tomasvotruba/type-coverage`) required PHP `^8.4` when the canon adopted them. Their current releases declare `>=7.4`, so that minimum now rests on Pest 5 and PHPUnit 13, which both require PHP `^8.4`. Repos below the floor are flagged `NON-CANONICAL` on `require.php`; the upgrade phase offers the bump as a single composer.json edit, which drops the abandoned pair in the same pass.
+The `^8.4` floor is what lets the canon carry NO abandoned package. `symplify/phpstan-extensions` and `rector/type-perfect` were both kept only to serve a `^8.3` floor; their successors (`symplify/phpstan-rules`, `tomasvotruba/type-coverage`) required PHP `^8.4` when the canon adopted them. Their current releases declare `>=7.4`, so the floor now rests on Pest 5 and PHPUnit 13, which both require PHP `^8.4`. Repos below the floor are flagged `NON-CANONICAL` on `require.php`; the upgrade phase offers the bump as a single composer.json edit, which drops the abandoned pair in the same pass.
 
 ---
 
@@ -623,7 +623,7 @@ Run checklists/preflight.md first. Stop if anything is red.
 ## Inputs to collect
 - vendor (required)
 - name (optional, kebab-case — see target-dir rule below)
-- php (default 8.5 for packages, 8.6 for laravel-project)
+- php (default 8.4 for packages, 8.6 for laravel-project)
 - laravel (default ^11||^12||^13)
 - test-framework (default pest)
 - description (one line)
@@ -790,7 +790,7 @@ Per-key writes use the `merge-keys` mode from `references/upgrade-merge-modes.md
 For each NON-CANONICAL finding:
 - composer.lock → ask user whether to `git rm --cached composer.lock` and add to .gitignore.
 - phpunit.xml → ask whether to rename to phpunit.xml (only if phpunit.xml doesn't exist).
-- PHP floor below the category floor → ask whether to bump to `^8.5` (`^8.6` for `laravel-project`) — a one-line composer.json edit.
+- PHP floor below the category floor → ask whether to bump to `^8.4` (`^8.6` for `laravel-project`) — a one-line composer.json edit.
 
 ## Verification
 Open `checklists/post-upgrade-verification.md`.
@@ -844,7 +844,7 @@ Brief summary of each reference file's purpose. Each is a flat markdown doc the 
 - `references/phpstan-config.md` — §5.5
 - `references/rector-config.md` — §5.6
 - `references/canonical-repos.md` — links to the reference repos per category: `SanderMuller/laravel-queue-insights`, `SanderMuller/solana-pubkey`, `SanderMuller/laravel-fluent-validation-phpstan`, `SanderMuller/laravel-fluent-validation-rector`, `hihaho/pipedrive-migration-tool`. Includes "what to look at" notes per file.
-- `references/version-defaults.md` — PHP floors (`^8.5` packages, `^8.6` laravel-project), Laravel range (`^11||^12||^13`), Pest (`^5.0`), test-framework defaults per vendor.
+- `references/version-defaults.md` — PHP floors (`^8.4` packages, `^8.6` laravel-project), Laravel range (`^11||^12||^13`), Pest (`^5.0`), test-framework defaults per vendor.
 - `references/pest-vs-phpunit.md` — when to use which; vendor-driven default (sander=pest, hihaho=phpunit, phpstan-extension=always phpunit).
 - `references/gitattributes-managed-block.md` — explains the package-boost managed block, why repo-init's stub appends to it rather than creating a second block, and the fallback if package-boost's block is absent.
 - `references/upgrade-merge-modes.md` — per-file merge mode declaration: `replace` / `managed-block` / `append-only` / `merge-keys` / `notify-only`. Audit + upgrade phases consult this so OUTDATED detection isn't a blunt whole-file diff (codex v3 #7).
@@ -994,7 +994,7 @@ The "dogfood" property therefore reduces to: every stub in `stubs/` was generate
 
 13. **Workbench scripts.** **Decision:** Always added for `laravel-package`. **Rationale:** All canonical sander L-packages have them.
 
-14. **PHP floor.** **Decision (updated when PHP 8.6 went stable):** Two floors — `^8.6` for `laravel-project`, `^8.5` for every package category. `--php=` gives `laravel-project` no choice (`8.6`); a package defaults to `8.5` and may opt up to `8.6`. **Rationale:** An application controls its interpreter and takes the newest stable PHP; a package floors one minor lower for its consumers. Pest 5 and PHPUnit 13 need `^8.4`, which both floors meet, so the canon carries no abandoned package. **Supersedes:** the v15 floors (`^8.5` and `^8.4`); existing repos below the floor that are audited by repo-init get a `NON-CANONICAL` finding with a one-line composer.json bump as the upgrade path.
+14. **PHP floor.** **Decision (v15, updated for PHP 8.6):** Two floors — `^8.6` for `laravel-project`, `^8.4` for every package category. `--php=` gives `laravel-project` no choice (`8.6`); a package defaults to `8.4` and may opt up to `8.5` or `8.6`. **Rationale:** An application controls its interpreter and takes the newest stable PHP; a package floors lower for its consumers. `^8.4` is also the floor both surviving PHPStan deps require, so the canon carries no abandoned package. **Supersedes:** the flat `^8.3` minimum, which existed to match `laravel/pao`; existing `^8.2` repos audited by repo-init get a `NON-CANONICAL` finding with a one-line composer.json bump as the upgrade path.
 
 15. **Socialite-provider detection.** **Decision:** `socialiteproviders/manager` in require → `laravel-package` even without `extra.laravel.providers`. **Rationale:** Otherwise `sandermuller/socialite-solana` classifies as `unknown`.
 

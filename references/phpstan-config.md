@@ -134,7 +134,7 @@ Two limits worth knowing, traced in `phpstan.phar/conf/parametersSchema.neon`
 its accepted range tops out at `80699`, so PHP 8.6 can be expressed.
 
 Version-specific analysis is therefore a property of the floor, and the floors
-are in `version-defaults.md`: `^8.6` for `laravel-project`, `^8.5` for every
+are in `version-defaults.md`: `^8.6` for `laravel-project`, `^8.4` for every
 package category.
 
 ## Per-category overrides

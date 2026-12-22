@@ -22,7 +22,7 @@ shared:
       - nunomaduro/collision
       - orchestra/testbench
       - sandermuller/boost-skills  # the boost-skills skill library; synced via boost-core. Canonical floor ^2.27.0 (ships the voice guideline the always-on `voice` tag needs). skill-bundle hand-lists it (consumes-shared-dev-deps: false).
-  # There is no PHP-floor conditional any more. Every category floors at `^8.5`
+  # There is no PHP-floor conditional any more. Every category floors at `^8.4`
   # or higher (laravel-project: `^8.6`), which is what both successor packages
   # require, so `symplify/phpstan-extensions` and `rector/type-perfect` — the two
   # abandoned packages earlier canon carried for a `^8.3` floor — are gone.

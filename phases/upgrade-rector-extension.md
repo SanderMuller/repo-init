@@ -58,7 +58,7 @@ Trigger: the target uses Pest and `pestphp/pest` can resolve below `5.0`. Skip t
 
 Why it matters: Pest 5 requires PHP `^8.4` and PHPUnit 13. So the PHP floor bump, the plugin bumps, and the PHP >= 8.4 dep set are one change — a partial move leaves `composer update` unresolvable.
 
-1. Raise `require.php` to `^8.5` (or `^8.6`) in `composer.json`.
+1. Raise `require.php` to `^8.4` (or higher) in `composer.json`.
 2. Raise `pestphp/pest` and every `pestphp/*` plugin to `^5.0`.
 3. Replace `mrpunyapal/rector-pest` with `pestphp/pest-plugin-rector: ^5.0`, and add `pestphp/pest-plugin-phpstan: ^5.0` + `pestphp/pest-plugin-agent: ^5.0`.
 4. If the target carries `stolt/lean-package-validator`, replace it with `stolt/php-lean: ^0.9.3` in this `composer.json` pass, so step 7 does not resolve the old validator next to PHPUnit 13. "Migrate to `stolt/php-lean`" below finishes the change.
@@ -165,7 +165,7 @@ Same logic as upgrade-laravel-package.md — apply each file's mode from `$REPO_
 - **Missing `rector/extension-installer` in `config.allow-plugins`**: insert (via merge-keys above). Without it, the extension is silently broken for consumers.
 - **`extra.rector.includes` points to a nonexistent file**: surface to user — either create the file or fix the path.
 - **`composer.lock` committed**: prompt to remove from git tracking.
-- **PHP floor below the category floor**: prompt "bump `require.php` to `^8.5` (`^8.6` for `laravel-project`)?" The bump is ATOMIC with the type-perfect / symplify migration above — both successors need PHP `^8.4`.
+- **PHP floor below the category floor**: prompt "bump `require.php` to `^8.4` (`^8.6` for `laravel-project`)?" The bump is ATOMIC with the type-perfect / symplify migration above — both successors need PHP `^8.4`.
 - **PHPUnit cache findings** (if `test-framework=phpunit`): apply `$REPO_INIT_HOME/references/phpunit-config.md` Upgrade-actions section — set `cacheDirectory=".cache/phpunit"`, `rm -rf .phpunit.cache`, `git rm -r --cached .phpunit.cache` if previously committed.
 - **CI path filter drift — `phpstan.yml` missing `composer.json` / `composer.lock`**: insert both lines under the `push.paths` and `pull_request.paths` blocks in `.github/workflows/phpstan.yml`.
 - **`.gitattributes` missing `.ai/ export-ignore`**: insert `.ai/ export-ignore` line after `.agents/ export-ignore` inside the `# >>> package-boost (managed) >>>` block.

@@ -66,7 +66,7 @@ Trigger: the target uses Pest and `pestphp/pest` can resolve below `5.0`. Skip t
 
 Why it matters: Pest 5 requires PHP `^8.4` and PHPUnit 13. So the PHP floor bump, the plugin bumps, and the PHP >= 8.4 dep set are one change — a partial move leaves `composer update` unresolvable.
 
-1. Raise `require.php` to `^8.5` (or `^8.6`) in `composer.json`.
+1. Raise `require.php` to `^8.4` (or higher) in `composer.json`.
 2. Raise `pestphp/pest` and every `pestphp/*` plugin to `^5.0`.
 3. Replace `mrpunyapal/rector-pest` with `pestphp/pest-plugin-rector: ^5.0`, and add `pestphp/pest-plugin-phpstan: ^5.0` + `pestphp/pest-plugin-agent: ^5.0`.
 4. If the target carries `stolt/lean-package-validator`, replace it with `stolt/php-lean: ^0.9.3` in this `composer.json` pass, so step 7 does not resolve the old validator next to PHPUnit 13. "Migrate to `stolt/php-lean`" below finishes the change.
@@ -218,7 +218,7 @@ For each NON-CANONICAL finding:
 - **CI path filter drift — `run-tests.yml` missing `testbench.yaml` / `workbench/**`**: insert both lines under the `push.paths` and `pull_request.paths` blocks in `.github/workflows/run-tests.yml`. Same indentation as surrounding entries.
 - **`run-tests.yml` tests a Laravel major the repo cannot install**: remove the `laravel: '12.*'` / `testbench: '10.*'` cells from the matrix. See `$REPO_INIT_HOME/references/version-defaults.md` "Laravel majors in the CI matrix".
 - **`.gitattributes` missing `.ai/ export-ignore`**: insert `.ai/ export-ignore` line after `.agents/ export-ignore` inside the `# >>> package-boost (managed) >>>` block.
-- **PHP floor below the category floor**: prompt "bump `require.php` to `^8.5` (`^8.6` for `laravel-project`)?" The bump is ATOMIC with the type-perfect / symplify migration above — both successors need PHP `^8.4` Single-line composer.json edit. Warn that this may require Composer to re-resolve deps; suggest `composer update --lock` after.
+- **PHP floor below the category floor**: prompt "bump `require.php` to `^8.4` (`^8.6` for `laravel-project`)?" The bump is ATOMIC with the type-perfect / symplify migration above — both successors need PHP `^8.4` Single-line composer.json edit. Warn that this may require Composer to re-resolve deps; suggest `composer update --lock` after.
 - **Two managed blocks in `.gitattributes`**: prompt "merge the `# >>> repo-init (managed) >>>` block into the `# >>> package-boost (managed) >>>` block per the contract in `references/gitattributes-managed-block.md`?" Move repo-init's entries into package-boost's block (dedupe), then remove the standalone repo-init block.
 - **Both `phpstan/phpstan` and `larastan/larastan` (or `calebdw/phpstan-laravel`) in `require-dev`**: prompt "remove `phpstan/phpstan` (the Laravel extension provides it transitively)?" `composer remove --dev phpstan/phpstan`.
 - **Both `larastan/larastan` and `calebdw/phpstan-laravel`**: ask which one to keep, and remove the other with `composer remove --dev`.
