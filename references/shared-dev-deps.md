@@ -88,7 +88,7 @@ When a category puts a package in its `require` (per `per-category-deps.md`), it
 
 | Category | Drop from shared list | Because added to `require` |
 |---|---|---|
-| `rector-extension` | `rector/rector` | `rector/rector: ^2` |
+| `rector-extension` | `rector/rector` | `rector/rector: ^2.6` |
 | `phpstan-extension` | (none — the shared list has no bare `phpstan/phpstan`) | `phpstan/phpstan: ^2` |
 | `laravel-package` (sub-flag `hihaho-package-tools-flavoured`) | (none — `spatie/laravel-package-tools` isn't in shared) | `spatie/laravel-package-tools` |
 | Others | (none) | — |

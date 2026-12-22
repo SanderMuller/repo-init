@@ -157,7 +157,7 @@ categories:
   rector-extension:
     mandatory:
       require:
-        - "rector/rector: ^2"
+        - "rector/rector: ^2.6"
         - "symplify/rule-doc-generator-contracts: ^11.2"
       require-dev:
         - sandermuller/package-boost-php  # framework-agnostic boost umbrella; pulls boost-core transitively

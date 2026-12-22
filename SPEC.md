@@ -359,7 +359,7 @@ When a category puts a package in its **`require`** (§5.2), we drop it from the
 
 | Category | Drop from §5.1 shared dev deps | Because §5.2 puts it in `require` |
 |---|---|---|
-| `rector-extension` | `rector/rector` | `rector/rector: ^2` |
+| `rector-extension` | `rector/rector` | `rector/rector: ^2.6` |
 | `phpstan-extension` | (none — §5.1 has no bare `phpstan/phpstan`) | `phpstan/phpstan: ^2` |
 | `laravel-package` (sub-flag `hihaho-package-tools-flavoured`) | (none — `spatie/laravel-package-tools` isn't in shared) | `spatie/laravel-package-tools` |
 | Others | (none) | — |
@@ -386,7 +386,7 @@ Split into **MANDATORY** (audit flags MISSING if absent) and **OPTIONAL/CONDITIO
 | `laravel-package` | `larastan/larastan` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
 | `php-package` | `stolt/php-lean` | (no `illuminate/*`) |
 | `phpstan-extension` | (none beyond shared) | `phpstan/phpstan: ^2` |
-| `rector-extension` | (none beyond shared, minus `rector/rector` per §5.1.1) | `rector/rector: ^2` |
+| `rector-extension` | (none beyond shared, minus `rector/rector` per §5.1.1) | `rector/rector: ^2.6` |
 
 **OPTIONAL / CONDITIONAL (only flagged when opt-in is confirmed):**
 

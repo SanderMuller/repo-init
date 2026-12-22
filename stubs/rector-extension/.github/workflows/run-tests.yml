@@ -50,6 +50,12 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      # These packages are only for rector.php and phpstan.php. They need a newer Rector or
+      # PHPStan than the Rector floor in composer.json, so the lowest install skips them.
+      - name: Remove packages that raise the Rector floor
+        if: matrix.stability == 'prefer-lowest'
+        run: composer remove --dev --no-update sandermuller/rector-preset sandermuller/phpstan-preset
+
       - name: Install dependencies
         run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction
 

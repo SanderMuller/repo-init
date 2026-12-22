@@ -46,7 +46,7 @@ Stubs from `$REPO_INIT_HOME/stubs/<shared|rector-extension>/<path>`.
 
 Single `composer require <list>` (NOT `--dev`):
 
-- `rector/rector: ^2` (mandatory)
+- `rector/rector: ^2.6` (mandatory)
 - `symplify/rule-doc-generator-contracts` (mandatory)
 - Only if Laravel-aware opt-in confirmed, and the repo has neither arrangement or a floor of 2.9.5: raise `rector/rector` to `^2.9.6`, which bundles rector-laravel. When `driftingly/rector-laravel` is in `require-dev`, remove it in the same step (`composer remove --dev --no-update driftingly/rector-laravel`), because the packages conflict. With `sandermuller/rector-preset` below 2.9 in `require-dev`, first run `composer require --dev "sandermuller/rector-preset:^2.9.1" -W`: an older preset caps Rector at its own minor, so Composer refuses `^2.9.6`. Use `driftingly/rector-laravel` instead only when the extension must support Rector 2.9.4 or older. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
 
@@ -172,7 +172,8 @@ Same logic as upgrade-laravel-package.md — apply each file's mode from `$REPO_
 
 - **GitHub Action not pinned to a full commit SHA**: pin every `uses:` line as `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" describes. Do all workflows in one pass: the stub `.github/zizmor.yml` no longer turns `unpinned-uses` off, so one tag that is left fails the zizmor job.
 - **`sandermuller/rector-preset` on a `~X.Y.Z` constraint, or a caret below `^2.9.1`**: change it to `^2.9.1`, or to `^X.Y` at the installed minor when that is higher (for example `~2.8.1`, `~2.9.0` and `^2.9` all become `^2.9.1`), then run `composer update sandermuller/rector-preset rector/rector`. Each preset release caps `rector/rector` at its own minor, so the caret is safe, and later Rector minors arrive with the preset.
-- **`rector/rector` in `require-dev` instead of `require`**: move it. `composer remove --dev rector/rector` then `composer require rector/rector:^2`.
+- **`rector/rector` in `require-dev` instead of `require`**: move it. `composer remove --dev rector/rector` then `composer require "rector/rector:^2.6"`, or the floor the repo already declares when that is higher.
+- **`rector/rector` floor below `^2.6`, or a `prefer-lowest` cell that does not test the floor**: raise a lower constraint to `^2.6` (keep a higher one) and add the step "Remove packages that raise the Rector floor" from the stub `run-tests.yml`, both in one change. The step alone breaks CI on a `^2` floor, because the cell then installs Rector 2.0.0. Remove both presets, not only `rector-preset`: `phpstan-preset` needs PHPStan 2.4, and Rector 2.6.0 fails its rule tests on that version.
 - **`rector/rector` in BOTH require and require-dev**: Composer rejects; remove from require-dev.
 - **Missing `rector/extension-installer` in `config.allow-plugins`**: insert (via merge-keys above). Without it, the extension is silently broken for consumers.
 - **`extra.rector.includes` points to a nonexistent file**: surface to user — either create the file or fix the path.

@@ -19,7 +19,7 @@
     ],
     "require": {
         "php": "__PHP_VERSION__",
-        "rector/rector": "^2",
+        "rector/rector": "^2.6",
         "symplify/rule-doc-generator-contracts": "^11.2"
     },
     "require-dev": {
