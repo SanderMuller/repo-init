@@ -79,14 +79,15 @@ Build the list from `$REPO_INIT_HOME/references/per-category-deps.md#laravel-pro
 
 **MANDATORY:**
 
-- `larastan/larastan`. When the user asks for `calebdw/phpstan-laravel`, install that instead, and replace the larastan block in `phpstan.neon.dist` (step 7) per `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
+- `larastan/larastan`. When the user asks for `calebdw/phpstan-laravel`, install that instead. The preset detects it, so the config does not change. See `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
 - `laravel/pail`
 - `laravel/tinker` (Laravel may already include this — check)
 - Do NOT install `driftingly/rector-laravel`: Rector 2.9.5 and later bundle it and conflict with it. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
 - `sandermuller/boost-skills` (`^2.27.0`) — the shared skill library from the shared list below; `laravel new` never installs it. The floor ships the guideline the always-on `voice` tag needs.
 - `sandermuller/project-boost-laravel` (`^1.5`) — the Laravel-application member of the boost family. It sits next to `laravel/boost`, takes over the agent-file fan-out, and reads `.config/boost.php`. That config carries repo-init's canonical remote skills (`$REPO_INIT_HOME/references/remote-skills.md`).
-- `hihaho/phpstan-rules` (`^4.0.1`), `hihaho/rector-rules` (`^1.7.3`), `sandermuller/laravel-fluent-validation-phpstan` (`^0.5.1`), `sandermuller/laravel-fluent-validation-rector` (`^1.21.1`) — the rule packs. The stubs in step 7 configure them. See `$REPO_INIT_HOME/references/per-category-deps.md` "`laravel-project` rule packs".
-- All shared deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` minus anything Laravel installer already pulled. Read the freshly-generated `composer.json` to determine what's already there. Common already-installed by `laravel new`: `laravel/pint`, `nunomaduro/collision`, `phpunit/phpunit` (when test-framework=phpunit). Anything else from the shared list needs explicit `composer require --dev`: `laravel/pao`, `phpstan/extension-installer`, `phpstan/phpstan-strict-rules`, `phpstan/phpstan-deprecation-rules`, `phpstan/phpstan-phpunit`, `rector/rector`, `sandermuller/rector-preset` (`^2.9.1`), `spaze/phpstan-disallowed-calls`, `symplify/phpstan-rules` (`^14.19`), `tomasvotruba/cognitive-complexity`, `tomasvotruba/type-coverage` (`^2.3` — it bundles the abandoned `rector/type-perfect`, which must NOT be installed alongside it; see shared-dev-deps.md "Type-perfect dep"). (`laravel-project` does NOT take `sandermuller/package-boost-php` — `sandermuller/project-boost-laravel`, above, is its boost-family member.)
+- `sandermuller/richter` (`^0.92`) — change-impact reports for agents. Step 7 configures it. See `$REPO_INIT_HOME/references/laravel-richter.md`.
+- `hihaho/phpstan-rules` (`^4.4`), `hihaho/rector-rules` (`^1.7.3`), `sandermuller/laravel-fluent-validation-phpstan` (`^0.5.1`), `sandermuller/laravel-fluent-validation-rector` (`^1.21.1`) — the rule packs. The stubs in step 7 and the PHPStan preset configure them. See `$REPO_INIT_HOME/references/per-category-deps.md` "`laravel-project` rule packs".
+- All shared deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` minus anything Laravel installer already pulled. Read the freshly-generated `composer.json` to determine what's already there. Common already-installed by `laravel new`: `laravel/pint`, `nunomaduro/collision`, `phpunit/phpunit` (when test-framework=phpunit). Anything else from the shared list needs explicit `composer require --dev`: `laravel/pao`, `phpstan/phpstan-phpunit`, `rector/rector`, `sandermuller/phpstan-preset` (`^2.4.2` — it brings PHPStan, `phpstan/extension-installer` and five extensions; see shared-dev-deps.md "PHPStan preset dep"), `sandermuller/rector-preset` (`^2.9.1`), `symplify/phpstan-rules` (`^14.19`). (`laravel-project` does NOT take `sandermuller/package-boost-php` — `sandermuller/project-boost-laravel`, above, is its boost-family member.)
 
 **Test framework** (default `phpunit` for laravel-project — Laravel ships PHPUnit by default; switching to Pest is a user opt-in):
 
@@ -105,7 +106,7 @@ composer config --no-plugins allow-plugins.phpstan/extension-installer true
 composer config --no-plugins allow-plugins.pestphp/pest-plugin true
 ```
 
-Unlike the package categories, `laravel-project` has no stub `composer.json` — the file comes from `laravel new`, whose `config.allow-plugins` allow-lists exactly two entries — `pestphp/pest-plugin` and `php-http/discovery` — and nothing else. `composer require --dev phpstan/extension-installer` against that file installs a plugin Composer isn't allowed to run: interactively it prompts, and in a non-interactive/CI run it hard-fails with `blocked-plugin`. Writing the allow-plugins entry first (`--no-plugins` so the config write itself can't trip the same block) makes the require call clean. If a key is already present as `false` — possible when this phase re-runs against a target someone hand-edited — that is an explicit denial, not a satisfied entry: surface it and ask before flipping it to `true`. This mirrors what every stub `composer.json` ships — see `$REPO_INIT_HOME/references/version-defaults.md` "Composer plugin allowlist".
+Unlike the package categories, `laravel-project` has no stub `composer.json` — the file comes from `laravel new`, whose `config.allow-plugins` allow-lists exactly two entries — `pestphp/pest-plugin` and `php-http/discovery` — and nothing else. `composer require --dev sandermuller/phpstan-preset` against that file installs `phpstan/extension-installer`, a plugin Composer isn't allowed to run: interactively it prompts, and in a non-interactive/CI run it hard-fails with `blocked-plugin`. Writing the allow-plugins entry first (`--no-plugins` so the config write itself can't trip the same block) makes the require call clean. If a key is already present as `false` — possible when this phase re-runs against a target someone hand-edited — that is an explicit denial, not a satisfied entry: surface it and ask before flipping it to `true`. This mirrors what every stub `composer.json` ships — see `$REPO_INIT_HOME/references/version-defaults.md` "Composer plugin allowlist".
 
 Then the single batched call:
 
@@ -155,7 +156,10 @@ For each file in `$REPO_INIT_HOME/stubs/laravel-project/`:
 
 - `boost.json` — handle it BEFORE `.config/boost.php` below. `laravel/boost` writes this on install. Copy ours only when `boost.json`, `.config/boost.php`, and `.config/boost/boost.json.retired` are ALL absent (the user opted out of Boost on a first run). Once the wrapper config exists, the wrapper owns the sync: a missing `boost.json` is the archived state — a clean checkout lacks the gitignored archive too — so never copy the file back. The first successful `project-boost:sync` (step 9) archives it to `.config/boost/boost.json.retired`. That is intended: it stops `php artisan boost:update` (which `herd link` runs on its own) from re-seeding files that `project-boost-laravel` now owns.
 - `.config/boost.php` — copy. **Skip if EITHER `.config/boost.php` OR a root `boost.php` already exists — never create both.** When one exists, apply the upgrade step in `$REPO_INIT_HOME/references/remote-skills.md` instead. Before the first sync, add to `withAgents()` every agent that `boost.json` lists and boost-core supports: the sync archives `boost.json` only when they are all adopted. Substitute `__SKILL_TAGS__` from the `skill-tags` knob per `$REPO_INIT_HOME/references/placeholder-rules.md`. When the app uses Pest, add `'pest'` to `withTags()`. `withAllowedVendors()` is explicit, where `laravel/boost` alone picked up every package that ships its own boost skills: add each such installed package (`ls -d vendor/*/*/resources/boost`) except `laravel/boost`, which the wrapper injects.
-- `phpstan.neon.dist` — copy. Project uses paths `[app, routes, config, database, tests]` (NOT `src tests` — see RQ7). It includes `vendor/hihaho/phpstan-rules/named-argument-manifest.neon` and sets the hihaho rule parameters; see `$REPO_INIT_HOME/references/phpstan-config.md` "`hihaho/phpstan-rules`". `routeFiles` lists only the web route file. When the app has more route files (for example the API routes from `php artisan install:api`), add each one.
+- `phpstan.neon.dist`, `phpstan.php` — copy. `phpstan.php` calls `Preset::app()` from `sandermuller/phpstan-preset`, which finds the paths, the route files and the providers itself. See `$REPO_INIT_HOME/references/phpstan-config.md`.
+- `config/richter.php` — copy. Set `default_base` to `origin/` plus the branch that pull requests will target (`git branch --show-current` on a fresh app), and empty `frontend.roots` when the app has no frontend source.
+- `.mcp.json` — add the `richter` server from `$REPO_INIT_HOME/references/laravel-richter.md` "MCP server" next to the server that `laravel/boost` wrote. Never overwrite the file.
+- The richter CI workflow is not part of this step. It is optional, and its stub lives outside this folder, in `$REPO_INIT_HOME/stubs/laravel-richter-ci/`. Offer it in "Print next steps".
 - `rector.php` — copy + substitute `__PHP_VERSION_NEON__`. The stub calls `Preset::app(codingStyle: true, privatization: true, typeDeclarationDocblocks: true)`. The preset scans the folders that exist (never `database/migrations`) and adds `HihahoSetList::ALL` and the fluent-validation `ALL`, `POLISH` and `SIMPLIFY` sets. The stub configures six `hihaho/rector-rules` rules and adds `FluentValidationSetList::RULE_SET`, `SCHEMA` and `VALIDATED_INPUT`. See `references/rector-config.md` "`hihaho/rector-rules` wiring".
 - `README.append.md` — append its content to the existing `README.md` (Laravel ships a README); never overwrite.
 - `config/hsts.php` — copy. Byte-identical in all three reference apps; no substitution.
@@ -226,15 +230,13 @@ If repo-init is also installed in this project locally (escape hatch, rare), its
 
 **Skip if:** `vendor/bin/rector process --dry-run` and `vendor/bin/pint --test` report no changes, and `vendor/bin/phpstan analyse` reports no errors.
 
-The skeleton that `laravel new` writes does not pass the canonical `rector.php`, `pint.json` and `phpstan.neon.dist`. Fix these lines first. Leave a line alone when it does not match, because a newer skeleton can already be different.
+The skeleton that `laravel new` writes does not pass the canonical `rector.php`, `pint.json` and PHPStan config. Fix these lines first. Leave a line alone when it does not match, because a newer skeleton can already be different.
 
 1. `app/Models/User.php`: split `use HasFactory, Notifiable;` into `use HasFactory;` and `use Notifiable;`. Keep the `/** @use HasFactory<UserFactory> */` docblock above `use HasFactory;`. Rector splits the line too, but it drops the docblock and then the `UserFactory` import.
-2. `config/app.php`, `previous_keys`: give `array_filter()` the callback `static fn (string $key): bool => $key !== ''`.
-3. `config/database.php`, the `mysql` and `mariadb` `options`: give `array_filter()` the callback `static fn (mixed $value): bool => $value !== null && $value !== ''`.
-4. `config/filesystems.php`: cast the `rtrim()` argument, `rtrim((string) env('APP_URL', 'http://localhost'), '/')`.
-5. `database/factories/UserFactory.php`: change the `definition()` docblock to `@return array<model-property<User>, mixed>`.
+2. `config/filesystems.php`: cast the `rtrim()` argument, `rtrim((string) env('APP_URL', 'http://localhost'), '/')`.
+3. `database/factories/UserFactory.php`: change the `definition()` docblock to `@return array<model-property<User>, mixed>`.
 
-Then run `vendor/bin/phpstan analyse` once, so it writes `.config/named-arguments-manifest.json`. Then run `vendor/bin/rector process` and `vendor/bin/pint`, in that order. Commit the manifest with the rest of the scaffold. The stub `phpstan.neon.dist` ignores `staticMethod.alreadyNarrowedType` and `method.alreadyNarrowedType` in `tests/`, so the skeleton's `assertTrue(true)` needs no edit.
+Then run `vendor/bin/phpstan analyse` once, so it writes `.config/named-arguments-manifest.json`. Then run `vendor/bin/rector process` and `vendor/bin/pint`, in that order. Commit the manifest with the rest of the scaffold. The preset ignores the unfiltered `array_filter()` calls in `config/app.php` and `config/database.php`, and the skeleton's `assertTrue(true)`, so they need no edit.
 
 ### 11. Run post-bootstrap verification
 
@@ -259,6 +261,7 @@ Next:
 - Run `composer dev` to start the dev server (or `php artisan serve` for just the web app).
 - Set up the GitHub remote — ask the user whether `--public` or `--private` first (Laravel apps are commonly private but not always): `gh repo create {vendor}/{name} --public|--private --source=. --remote=origin --push`.
 - Run `composer qa` to confirm baseline passes.
+- Optional: add the richter report workflow for pull requests (`references/laravel-richter.md` "CI workflow").
 - Run `composer phpstan` before `composer rector` after a change: PHPStan writes the named-argument manifest that Rector reads. Commit `.config/named-arguments-manifest.json`.
 
 Want to run an audit next (`phases/audit-laravel-project.md`), or are you done with repo-init for now?

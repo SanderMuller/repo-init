@@ -12,7 +12,7 @@ What to look at:
 - `testbench.yaml` — providers list, dev `APP_KEY`, array stores.
 - `workbench/app/Providers/WorkbenchServiceProvider.php` — the bootstrap helper for Testbench-served preview.
 - `.github/workflows/run-tests.yml` — the matrix structure (PHP × Laravel × stability × redis-client).
-- `phpstan.neon.dist` — level=max + bleedingEdge + type_coverage + cognitive_complexity + strictRules.allRules + spaze/disallowed-calls includes.
+- `phpstan.neon.dist` + `phpstan.php` — `Preset::package()` from `sandermuller/phpstan-preset`. See `phpstan-config.md`.
 - `rector.php` — withCache + withParallel + Laravel sets + Pest sets.
 
 ## `laravel-package-spatie` (hihaho-style)
@@ -34,7 +34,7 @@ What to look at:
 - `composer.json` — NO `illuminate/*` in `require`, only `php` + `ext-sodium`. `stolt/php-lean` in `require-dev`, `validate-gitattributes` script.
 - `.lpv` — php-lean glob-pattern file.
 - `PUBLIC_API.md` — semver surface doc.
-- `phpstan.neon.dist` — same shape as laravel-package but no Larastan.
+- `phpstan.neon.dist` + `phpstan.php` — same shape as laravel-package but no Larastan.
 
 ## `phpstan-extension`
 
@@ -68,7 +68,7 @@ What to look at:
 - `composer.json` — `type: project`, hihaho/phpstan-rules + hihaho/rector-rules in `require-dev`, laravel/boost direct (not via testbench), laravel/pail + laravel/pao + laravel/tinker, phpunit/phpunit explicit, `dev` script (concurrently).
 - `boost.json` — laravel/boost configuration.
 - `.gitignore` — extras for `/public/build`, `/public/hot`, `/public/storage`, `/storage/pail`, `_ide_helper*`.
-- `phpstan.neon.dist` — `paths: [app, routes, config, database, tests]` (NOT `src tests` like packages).
+- `phpstan.neon.dist` + `phpstan.php` — `Preset::app()` (paths `app`, `config`, `database`, `routes`, `tests`, NOT `src tests` like packages).
 
 ## Drift detection (Phase 7 CI)
 

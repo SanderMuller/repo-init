@@ -100,7 +100,7 @@ sandermuller/repo-init/
     │   ├── .mcp.json
     │   ├── pint.json
     │   ├── phpstan-baseline.neon                 # Empty
-    │   ├── phpstan.neon.dist                     # Variants live in stubs/<category>/phpstan.neon.dist
+    │   ├── phpstan.neon.dist + phpstan.php
     │   ├── rector.php                            # Variants live in stubs/<category>/rector.php
     │   ├── phpunit.xml
     │   ├── tests/Pest.php
@@ -116,7 +116,7 @@ sandermuller/repo-init/
     │           └── update-changelog.yml
     ├── laravel-project/
     │   ├── boost.json
-    │   ├── phpstan.neon.dist                     # paths: [app, routes, config, database, tests]
+    │   ├── phpstan.neon.dist + phpstan.php
     │   ├── rector.php                            # Preset::app() + configured hihaho/rector-rules rules + fluent-validation RULE_SET/SCHEMA/VALIDATED_INPUT
     │   └── README.append.md                      # Hihaho rule-pack onboarding paragraph
     ├── laravel-package/                          # Default sander-style (manual ServiceProvider)
@@ -125,7 +125,7 @@ sandermuller/repo-init/
     │   ├── workbench/app/Providers/WorkbenchServiceProvider.php
     │   ├── src/__PACKAGE_STUDLY__ServiceProvider.php
     │   ├── config/__PACKAGE__.php
-    │   ├── phpstan.neon.dist
+    │   ├── phpstan.neon.dist + phpstan.php
     │   ├── rector.php
     │   └── .github/workflows/run-tests.yml       # Matrix: PHP × Laravel × stability
     ├── laravel-package-spatie/                   # hihaho-style (spatie/laravel-package-tools)
@@ -134,7 +134,7 @@ sandermuller/repo-init/
     │   ├── workbench/app/Providers/WorkbenchServiceProvider.php
     │   ├── src/__PACKAGE_STUDLY__ServiceProvider.php  # extends PackageServiceProvider
     │   ├── config/__PACKAGE__.php
-    │   ├── phpstan.neon.dist
+    │   ├── phpstan.neon.dist + phpstan.php
     │   ├── rector.php
     │   └── .github/workflows/run-tests.yml
     ├── php-package/
@@ -142,7 +142,7 @@ sandermuller/repo-init/
     │   ├── .lpv
     │   ├── PUBLIC_API.md
     │   ├── src/__PACKAGE_STUDLY__.php
-    │   ├── phpstan.neon.dist
+    │   ├── phpstan.neon.dist + phpstan.php
     │   ├── rector.php
     │   └── .github/workflows/run-tests.yml
     ├── phpstan-extension/
@@ -150,7 +150,7 @@ sandermuller/repo-init/
     │   ├── extension.neon                        # parametersSchema/parameters/services skeleton
     │   ├── src/Rules/.gitkeep
     │   ├── tests/Rules/stubs/.gitkeep            # classmap target
-    │   ├── phpstan.neon.dist
+    │   ├── phpstan.neon.dist + phpstan.php
     │   ├── rector.php
     │   └── .github/workflows/run-tests.yml
     └── rector-extension/
@@ -158,7 +158,7 @@ sandermuller/repo-init/
         ├── config/config.php                     # Rector service registration
         ├── src/Rector/.gitkeep
         ├── tests/Rector/.gitkeep
-        ├── phpstan.neon.dist
+        ├── phpstan.neon.dist + phpstan.php
         ├── rector.php
         └── .github/workflows/run-tests.yml
 ```
@@ -339,16 +339,10 @@ The document also lists three **sub-flags** the agent records (informational, ma
 ```
 laravel/pao
 laravel/pint
-phpstan/extension-installer
-phpstan/phpstan-strict-rules
-phpstan/phpstan-deprecation-rules
 phpstan/phpstan-phpunit
 rector/rector
-rector/type-perfect
-spaze/phpstan-disallowed-calls
+sandermuller/phpstan-preset
 symplify/phpstan-rules
-tomasvotruba/cognitive-complexity
-tomasvotruba/type-coverage
 nunomaduro/collision
 sandermuller/package-boost
 orchestra/testbench
@@ -356,9 +350,9 @@ orchestra/testbench
 
 `laravel/pao` ("Agent-optimized output for PHP testing tools") wraps phpunit/pest/pint/phpstan/rector/paratest with agent-friendly output formatting — load-bearing for an AI-driven dev setup. It's framework-agnostic (require: `php`, `laravel/agent-detector`) so it applies to every category. Its PHP floor `^8.3` matches our hard floor (§5.7), so no fallback path is needed.
 
-`symplify/phpstan-rules: ^14.19` is unconditional. 14.11 absorbed the abandoned `symplify/phpstan-extensions`, including the `symplify` error formatter, and requires PHP ^8.4 — which every floor now meets. It also ships the opt-in rules the canonical `phpstan.neon.dist` registers by hand; `phpstan/extension-installer` reaches none of them. See `references/shared-dev-deps.md` and `references/phpstan-config.md`.
+`symplify/phpstan-rules: ^14.19` is unconditional. 14.11 absorbed the abandoned `symplify/phpstan-extensions`, including the `symplify` error formatter, and requires PHP ^8.4 — which every floor now meets. It also ships the opt-in rules that `sandermuller/phpstan-preset` registers. See `references/shared-dev-deps.md` and `references/phpstan-config.md`.
 
-`tomasvotruba/type-coverage: ^2.3` is unconditional, and `rector/type-perfect` is gone. type-coverage 2.3.0 (PHP ^8.4) absorbed the abandoned type-perfect, and installing both double-registers `MethodNodeAnalyser`, so PHPStan aborts at boot. See `references/shared-dev-deps.md` "Type-perfect dep".
+`sandermuller/phpstan-preset: ^2.4.2` brings PHPStan, `phpstan/extension-installer`, the strict and deprecation rules, disallowed-calls, cognitive-complexity and type-coverage. `rector/type-perfect` is gone. type-coverage 2.3.0 (PHP ^8.4) absorbed the abandoned type-perfect, and installing both double-registers `MethodNodeAnalyser`, so PHPStan aborts at boot. See `references/shared-dev-deps.md` "Type-perfect dep".
 
 ### 5.1.1 Per-category exclusions from the shared list
 
@@ -367,13 +361,13 @@ When a category puts a package in its **`require`** (§5.2), we drop it from the
 | Category | Drop from §5.1 shared dev deps | Because §5.2 puts it in `require` |
 |---|---|---|
 | `rector-extension` | `rector/rector` | `rector/rector: ^2` |
-| `phpstan-extension` | `phpstan/phpstan` (the bare one — `phpstan/extension-installer` + `phpstan-strict-rules` + `phpstan-phpunit` + `phpstan-deprecation-rules` stay in `require-dev`) | `phpstan/phpstan: ^2` |
+| `phpstan-extension` | (none — §5.1 has no bare `phpstan/phpstan`) | `phpstan/phpstan: ^2` |
 | `laravel-package` (sub-flag `hihaho-package-tools-flavoured`) | (none — `spatie/laravel-package-tools` isn't in shared) | `spatie/laravel-package-tools` |
 | Others | (none) | — |
 
 Audit honours these: a `rector-extension` repo with `rector/rector` in `require` and absent from `require-dev` is **correct**, not MISSING. Same for `phpstan/phpstan` in `phpstan-extension`.
 
-Note: §5.1 shared dev deps do not directly list bare `phpstan/phpstan` — but `larastan/larastan` (in Laravel categories) requires it transitively. For non-Laravel categories `php-package` and `phpstan-extension`, `phpstan/phpstan` is required explicitly via §5.2 ("Adds to `require-dev`" for php-package; "Adds to `require`" for phpstan-extension).
+Note: §5.1 shared dev deps do not directly list bare `phpstan/phpstan`: `sandermuller/phpstan-preset` brings it. Only `phpstan-extension` lists it, in `require` (§5.2).
 
 When `test-framework=pest`: add `pestphp/pest: ^5.0`, `pestphp/pest-plugin-arch: ^5.0`, `pestphp/pest-plugin-rector: ^5.0`, `pestphp/pest-plugin-phpstan: ^5.0`, `pestphp/pest-plugin-agent: ^5.0`. Laravel categories also add `pestphp/pest-plugin-laravel: ^5.0`. Pest 5 requires PHP `^8.4`, so a pest repo always takes the PHP >= 8.4 dep set.
 
@@ -389,10 +383,10 @@ Split into **MANDATORY** (audit flags MISSING if absent) and **OPTIONAL/CONDITIO
 
 | Category | Adds to `require-dev` | Adds to `require` |
 |---|---|---|
-| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `hihaho/phpstan-rules`, `hihaho/rector-rules`, `sandermuller/laravel-fluent-validation-phpstan`, `sandermuller/laravel-fluent-validation-rector` | `sandermuller/laravel-fluent-validation` (plus the `laravel new` baseline) |
+| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `sandermuller/richter`, `hihaho/phpstan-rules`, `hihaho/rector-rules`, `sandermuller/laravel-fluent-validation-phpstan`, `sandermuller/laravel-fluent-validation-rector` | `sandermuller/laravel-fluent-validation` (plus the `laravel new` baseline) |
 | `laravel-package` | `larastan/larastan` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
-| `php-package` | `phpstan/phpstan`, `stolt/php-lean` | (no `illuminate/*`) |
-| `phpstan-extension` | (none beyond shared, minus `phpstan/phpstan` per §5.1.1) | `phpstan/phpstan: ^2` |
+| `php-package` | `stolt/php-lean` | (no `illuminate/*`) |
+| `phpstan-extension` | (none beyond shared) | `phpstan/phpstan: ^2` |
 | `rector-extension` | (none beyond shared, minus `rector/rector` per §5.1.1) | `rector/rector: ^2` |
 
 **OPTIONAL / CONDITIONAL (only flagged when opt-in is confirmed):**
@@ -401,19 +395,19 @@ Split into **MANDATORY** (audit flags MISSING if absent) and **OPTIONAL/CONDITIO
 |---|---|---|---|
 | `laravel-package` | suggest (not mandatory) | `livewire/livewire` (suggested only — not auto-installed, not audited) | — |
 | `laravel-package` | sub-flag `hihaho-package-tools-flavoured` (or `--variant=spatie`) | — | `spatie/laravel-package-tools` |
-| `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` or `calebdw/phpstan-laravel` (replaces shared `phpstan/phpstan` — see §5.3) | `illuminate/support` |
+| `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` or `calebdw/phpstan-laravel` (see §5.3) | `illuminate/support` |
 | `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `rector/rector: ^2.9.6` (bundles rector-laravel), or `driftingly/rector-laravel` for an older Rector |
 
 The "Laravel-aware" sub-detection for phpstan/rector extensions: if the existing repo already has `illuminate/*` in `require`, opt-in is auto-set to `y`; otherwise the audit asks the user. For bootstrap, asked at the bootstrap prompt.
 
-When the `phpstan-extension` Laravel-aware opt-in fires, `larastan/larastan` is installed instead of (not in addition to) `phpstan/phpstan` per §5.3 — the agent removes `phpstan/phpstan` from `require-dev` and adds `larastan/larastan`; the `require` `phpstan/phpstan: ^2` stays (so the extension's own composer.json keeps declaring its phpstan dependency cleanly for consumers).
+When the `phpstan-extension` Laravel-aware opt-in fires, the agent adds `larastan/larastan` to `require-dev` per §5.3; the `require` `phpstan/phpstan: ^2` stays (so the extension's own composer.json keeps declaring its phpstan dependency cleanly for consumers).
 
 ### 5.3 `larastan` vs `phpstan/phpstan` exclusivity
 
 `larastan/larastan` and `calebdw/phpstan-laravel` both require `phpstan/phpstan` transitively. Categories use exactly one of the three:
 
 - Laravel-aware → `larastan/larastan` (what bootstrap installs) or `calebdw/phpstan-laravel` only.
-- Framework-agnostic → `phpstan/phpstan` only.
+- Framework-agnostic → `phpstan/phpstan` only, which `sandermuller/phpstan-preset` brings.
 
 Phase files spell this out so the agent never `composer require`s both in the same call.
 
@@ -461,36 +455,14 @@ Always added for `laravel-package` (per RQ13 — the `--with-workbench-scripts` 
 
 ### 5.5 PHPStan config (`references/phpstan-config.md`)
 
-Always:
+Always, `phpstan.neon.dist`:
 
 ```neon
 includes:
-    - phpstan-baseline.neon
-    - phar://phpstan.phar/conf/bleedingEdge.neon
-    - vendor/spaze/phpstan-disallowed-calls/disallowed-{dangerous,execution,insecure}-calls.neon
-parameters:
-    tmpDir: .cache/phpstan
-    level: max
-    strictRules:
-        allRules: true
-    editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
-    type_coverage: { return: 100, param: 100, property: 100, constant: 100 }
-    type_perfect: { null_over_false: true, narrow_return: true, narrow_param: true }
-    cognitive_complexity: { class: 80, function: 20 }
+    - phpstan.php
 ```
 
-A `rules:` block registering `symplify/phpstan-rules`' opt-in rules sits above `parameters:` — that package auto-registers none of them. The list and its provenance are in `references/phpstan-config.md` → "Symplify rules". No stub sets `phpVersion:`; PHPStan derives the version range from `composer.json` `require.php`.
-
-Per-category `paths:` and extra `includes:`:
-
-| Category | `paths:` | Extra `includes:` |
-|---|---|---|
-| `laravel-project` | `[app, routes, config, database, tests]` | `vendor/hihaho/phpstan-rules/named-argument-manifest.neon` only (`phpstan/extension-installer` loads `extension.neon`; an explicit include loads it twice and PHPStan stops) |
-| `laravel-package` | `[src, tests, workbench]` | (Larastan auto-included via `phpstan/extension-installer`) |
-| `php-package` | `[src, tests]` | (no Laravel-specific includes) |
-| `composer-plugin` | `[src, tests]` | (none) |
-| `phpstan-extension` | `[src, tests]` | the package's own `extension.neon` (already in `extra.phpstan.includes`) |
-| `rector-extension` | `[src, tests]` | (none) |
+`phpstan.php` returns `Preset::app()->build()` for `laravel-project` and `Preset::package()->build()` for every package category, from `sandermuller/phpstan-preset`. The preset owns the level, the paths, the extensions, the rules and the shared ignores. The project adds its own settings before `build()`. The upgrade offers the move to a repo with a hand-written config, and asks first.
 
 ### 5.6 Rector config (`references/rector-config.md`)
 
@@ -583,6 +555,10 @@ Stubs: `stubs/laravel-project/.ai/rules/views.md`, `stubs/laravel-project/tests/
 - `'sentry-local'` in `withTags()` — syncs the `local-sentry-events` skill from `sandermuller/boost-skills` 2.71.0 or later.
 
 Stubs: `stubs/laravel-local-sentry/app/Providers/LocalSentryServiceProvider.php`, `stubs/laravel-local-sentry/tools/verify/sentry-events.mjs`.
+
+### 5.11 richter (`references/laravel-richter.md`)
+
+`laravel-project` only, in every app: `sandermuller/richter`, `config/richter.php`, the skills and the MCP server. The CI workflow is optional and advisory. Stub: `stubs/laravel-richter-ci/.github/workflows/richter-report.yml`.
 
 ---
 

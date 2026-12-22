@@ -57,9 +57,9 @@ jobs:
           path: |
             .cache/phpstan/resultCache.php
             .cache/phpstan/cache/PHPStan
-          key: phpstan-result-cache-${{ hashFiles('composer.lock', 'phpstan.neon.dist', 'phpstan-baseline.neon') }}-${{ github.sha }}
+          key: phpstan-result-cache-${{ hashFiles('composer.lock', 'phpstan.neon.dist', 'phpstan.php', 'phpstan-baseline.neon') }}-${{ github.sha }}
           restore-keys: |
-            phpstan-result-cache-${{ hashFiles('composer.lock', 'phpstan.neon.dist', 'phpstan-baseline.neon') }}-
+            phpstan-result-cache-${{ hashFiles('composer.lock', 'phpstan.neon.dist', 'phpstan.php', 'phpstan-baseline.neon') }}-
             phpstan-result-cache-
 
       - name: Run PHPStan
@@ -72,4 +72,4 @@ jobs:
           path: |
             .cache/phpstan/resultCache.php
             .cache/phpstan/cache/PHPStan
-          key: phpstan-result-cache-${{ hashFiles('composer.lock', 'phpstan.neon.dist', 'phpstan-baseline.neon') }}-${{ github.sha }}
+          key: phpstan-result-cache-${{ hashFiles('composer.lock', 'phpstan.neon.dist', 'phpstan.php', 'phpstan-baseline.neon') }}-${{ github.sha }}

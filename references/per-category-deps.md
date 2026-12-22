@@ -8,10 +8,10 @@ What each category adds on top of the shared list (`shared-dev-deps.md`). Split 
 
 | Category | Adds to `require-dev` | Adds to `require` |
 |---|---|---|
-| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `sandermuller/project-boost-laravel`, `hihaho/phpstan-rules: ^4.0.1`, `hihaho/rector-rules: ^1.7.3`, `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1`, `sandermuller/laravel-fluent-validation-rector: ^1.21.1` | `zae/strict-transport-security` (security canon), `sandermuller/laravel-fluent-validation: ^1.48.3`, plus the `laravel new` baseline |
+| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `sandermuller/project-boost-laravel`, `sandermuller/richter: ^0.92`, `hihaho/phpstan-rules: ^4.4`, `hihaho/rector-rules: ^1.7.3`, `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1`, `sandermuller/laravel-fluent-validation-rector: ^1.21.1` | `zae/strict-transport-security` (security canon), `sandermuller/laravel-fluent-validation: ^1.48.3`, plus the `laravel new` baseline |
 | `laravel-package` | `larastan/larastan`, `laravel/boost`, `sandermuller/package-boost-laravel` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
-| `php-package` | `phpstan/phpstan`, `stolt/php-lean: ^0.9.3`, `sandermuller/package-boost-php` | (no `illuminate/*`) |
-| `phpstan-extension` | `sandermuller/package-boost-php` (minus `phpstan/phpstan` per shared exclusion) | `phpstan/phpstan: ^2` |
+| `php-package` | `stolt/php-lean: ^0.9.3`, `sandermuller/package-boost-php` | (no `illuminate/*`) |
+| `phpstan-extension` | `sandermuller/package-boost-php` | `phpstan/phpstan: ^2` |
 | `rector-extension` | `sandermuller/package-boost-php` (minus `rector/rector` per §5.1.1) | `rector/rector: ^2`, `symplify/rule-doc-generator-contracts: ^11.2` |
 | `composer-plugin` | `composer/composer: ^2.6`, `sandermuller/package-boost-php` | `composer-plugin-api: ^2.6` (and optionally `composer-runtime-api: ^2.2`) |
 | `skill-bundle` | `laravel/pint`, `sandermuller/boost-skills`, `stolt/php-lean` | `sandermuller/boost-core` (runtime) |
@@ -25,7 +25,7 @@ What each category adds on top of the shared list (`shared-dev-deps.md`). Split 
 | `laravel-project` | app carries `spatie/laravel-health` | — | `spatie/security-advisories-health-check` |
 | `laravel-package` | suggest (not mandatory) | `livewire/livewire` (suggested only — not auto-installed, not audited) | — |
 | `laravel-package` | sub-flag `hihaho-package-tools-flavoured` (or `--variant=spatie`) | — | `spatie/laravel-package-tools` |
-| `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` or `calebdw/phpstan-laravel` (replaces shared `phpstan/phpstan`) | `illuminate/support` |
+| `phpstan-extension` | Laravel-aware (has `illuminate/*` in `require`) | `larastan/larastan` or `calebdw/phpstan-laravel` | `illuminate/support` |
 | `rector-extension` | Laravel-aware (`--with-laravel-sets`) | — | `rector/rector: ^2.9.6` (bundles rector-laravel), or `driftingly/rector-laravel` for an older Rector |
 
 ## Opt-in inference (audit + upgrade)
@@ -84,7 +84,7 @@ A distributable Composer package whose deliverable is the AI agent skills it shi
 
 When this opt-in fires:
 
-- `larastan/larastan` REPLACES the bare `phpstan/phpstan` that would otherwise be in `require-dev` (per `larastan` vs `phpstan/phpstan` exclusivity — see `phpstan-config.md`).
+- `larastan/larastan` goes in `require-dev`, never next to a bare `phpstan/phpstan` there (per `larastan` vs `phpstan/phpstan` exclusivity — see `phpstan-config.md`).
 - The `require` `phpstan/phpstan: ^2` stays (so the extension's own `composer.json` keeps declaring its phpstan dependency cleanly for consumers).
 - The agent's `composer require --dev` call lists `larastan/larastan` but NOT `phpstan/phpstan`. Composer will install both (larastan transitively pulls phpstan), but the lockfile shows only larastan as a direct dep.
 
@@ -99,13 +99,17 @@ When this opt-in fires:
 
 `laravel-project` always carries the hihaho rule packs and laravel-fluent-validation with its two siblings. All five are public on Packagist. The stubs set them up the way `mijntp` does:
 
-- `hihaho/phpstan-rules` — `phpstan/extension-installer` loads its `extension.neon`. The stub `phpstan.neon.dist` includes `named-argument-manifest.neon` by hand and sets `unescapedHtml`, `swallowedException`, `routeBindingProviders`, `routeFiles` and `namedArgumentManifest`. See `phpstan-config.md` "hihaho/phpstan-rules".
+- `hihaho/phpstan-rules` — `phpstan/extension-installer` loads its `extension.neon`. `Preset::app()` from `sandermuller/phpstan-preset` sets `unescapedHtml`, `swallowedException`, `routeBindingProviders`, `routeFiles` and the named-argument manifest. The floor is `^4.4`: it ships the `str()` and Carbon strict-mode extensions that apps kept as local copies. Package categories do not take this package. See `phpstan-config.md` "hihaho/phpstan-rules".
 - `hihaho/rector-rules` — `Preset::app()` adds `HihahoSetList::ALL`. The stub `rector.php` configures six rules. See `rector-config.md` "hihaho/rector-rules wiring".
 - `sandermuller/laravel-fluent-validation` — a runtime dependency (`require`), because application code calls `FluentRule`.
 - `sandermuller/laravel-fluent-validation-phpstan` — `phpstan/extension-installer` loads it. No configuration.
 - `sandermuller/laravel-fluent-validation-rector` — `Preset::app()` adds `ALL`, `POLISH` and `SIMPLIFY`. The stub `rector.php` adds the opt-in `RULE_SET`, `SCHEMA` and `VALIDATED_INPUT` sets.
 
 Up to repo-init 1.23, the hihaho packs were the `--with-hihaho-rules` opt-in. The opt-in also listed `symplify/phpstan-rules`, which the shared list already carries.
+
+### `laravel-project` richter
+
+`sandermuller/richter` reports what a change can break and which tests cover it. Every app carries it. The CI workflow is optional. See `laravel-richter.md`. Package categories do not take it, because it reads `app/`.
 
 ### `laravel-package` runtime range
 

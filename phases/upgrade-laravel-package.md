@@ -38,6 +38,8 @@ The merge-keys step later is then a no-op for these keys. See `$REPO_INIT_HOME/r
 
 ## Apply MISSING files
 
+Skip `phpstan.php` and `phpstan.neon.dist` here: "Migrate the PHPStan config to the preset" below writes both.
+
 For each MISSING file from the audit:
 
 1. Read the stub from `$REPO_INIT_HOME/stubs/<shared|laravel-package|laravel-package-spatie>/<path>`.
@@ -70,7 +72,7 @@ Why it matters: Pest 5 requires PHP `^8.4` and PHPUnit 13. So the PHP floor bump
 2. Raise `pestphp/pest` and every `pestphp/*` plugin to `^5.0`.
 3. Replace `mrpunyapal/rector-pest` with `pestphp/pest-plugin-rector: ^5.0`, and add `pestphp/pest-plugin-phpstan: ^5.0` + `pestphp/pest-plugin-agent: ^5.0`.
 4. If the target carries `stolt/lean-package-validator`, replace it with `stolt/php-lean: ^0.9.3` in this `composer.json` pass, so step 7 does not resolve the old validator next to PHPUnit 13. "Migrate to `stolt/php-lean`" below finishes the change.
-5. Apply the PHP >= 8.4 dep set in the same `composer.json` pass: remove `rector/type-perfect`, set `tomasvotruba/type-coverage: ^2.3`, and replace `symplify/phpstan-extensions: ^12.0` with `symplify/phpstan-rules: ^14.19`. In the same pass, add the `parameters.symplify` block from the stub `phpstan.neon.dist` (all ten sets `false`); 14.19 turns every set on without it. A block that lacks only `modern` and `collections` gets those two keys. A repo that already has `symplify/phpstan-rules: ^14.17` and no `phpstan-extensions` still takes the symplify part of this step: raise the constraint to `^14.19` and add the two keys, because 14.19 already resolves and runs `ForbiddenTraitRule` on every trait. See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules".
+5. Apply the PHP >= 8.4 dep set in the same `composer.json` pass: remove `rector/type-perfect`, set `tomasvotruba/type-coverage: ^2.3`, and replace `symplify/phpstan-extensions: ^12.0` with `symplify/phpstan-rules: ^14.19`. In the same pass, add the `parameters.symplify` block from `$REPO_INIT_HOME/references/phpstan-config.md` "Hand-written config" (all ten sets `false`) when `phpstan.neon.dist` does not use the preset; 14.19 turns every set on without it. A block that lacks only `modern` and `collections` gets those two keys. A repo that already has `symplify/phpstan-rules: ^14.17` and no `phpstan-extensions` still takes the symplify part of this step: raise the constraint to `^14.19` and add the two keys, because 14.19 already resolves and runs `ForbiddenTraitRule` on every trait. See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules".
 6. If the target carries `orchestra/testbench`, change the constraint to `^11.0`; for a Laravel package category also drop every Laravel 12 / testbench 10 cell from `run-tests.yml` — Pest 5 needs `symfony/process: ^8.1` and testbench 10 pins `^7.2`. Leave the runtime `illuminate/*` range alone.
 7. Run one resolution: `composer update`.
 
@@ -111,7 +113,7 @@ composer require --dev tomasvotruba/type-coverage:^2.3
 
 `--no-update` makes the first command a pure `composer.json` edit — nothing is installed or removed until the `require` runs, so `vendor/` never holds both packages at once. Equivalently: hand-edit both `require-dev` lines, then one `composer update rector/type-perfect tomasvotruba/type-coverage`. **Never** run a plain `composer remove --dev rector/type-perfect` first: that resolves immediately, and with `tomasvotruba/type-coverage` still `< 2.3` it leaves `parameters.type_perfect:` in `phpstan.neon.dist` unregistered — PHPStan then fails boot the other way (`Unexpected item 'parameters › type_perfect'`).
 
-Leave `phpstan.neon.dist`'s `parameters.type_perfect:` block alone — `tomasvotruba/type-coverage: ^2.3` registers those params.
+In a hand-written config, leave the `parameters.type_perfect:` block alone — `tomasvotruba/type-coverage: ^2.3` registers those params.
 
 A repo below the `^8.4` floor cannot take this migration: both successors require PHP `^8.4`. Bump `require.php` in the same pass — see `$REPO_INIT_HOME/references/version-defaults.md` "PHP".
 
@@ -136,6 +138,8 @@ Expect exactly one line: `tomasvotruba/type-coverage` at `2.3.x`, and no `rector
 
 ## Apply MISSING dev deps
 
+**Not in this batch:** `sandermuller/phpstan-preset` and the packages it brings. "Migrate the PHPStan config to the preset" below adds them. Ask that question now. When the user accepts, run steps 1 and 2 of its procedure before this batch, because a raised rule package can add findings.
+
 Per-category mandatory `require-dev` for `laravel-package`:
 
 - `larastan/larastan` (NEVER also `phpstan/phpstan` per §5.3 exclusivity) — skip it when `calebdw/phpstan-laravel` is installed. Swap one for the other only when the user asks. See `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
@@ -143,7 +147,7 @@ Per-category mandatory `require-dev` for `laravel-package`:
 - Never add `driftingly/rector-laravel`: Rector 2.9.5 and later bundle it and conflict with it. "Move to the bundled rector-laravel" below handles a repo that has it.
 - `sandermuller/package-boost-laravel` — the Laravel-flavoured boost umbrella (pulls `sandermuller/boost-core` + `sandermuller/package-boost-php` transitively). Replaced the bare `package-boost-php` for Laravel-category packages in repo-init 0.5.0.
 
-Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal — `laravel/pao`, `laravel/pint`, `phpstan/extension-installer`, `phpstan/phpstan-strict-rules`, `phpstan/phpstan-deprecation-rules`, `phpstan/phpstan-phpunit`, `rector/rector` (`^2.9.6`; in a repo with the standalone `driftingly/rector-laravel`, leave it to the move below), `sandermuller/rector-preset` (`^2.9.1`), `spaze/phpstan-disallowed-calls`, `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `tomasvotruba/cognitive-complexity`, `tomasvotruba/type-coverage` (`^2.3` — it bundles the abandoned `rector/type-perfect`, which must NOT be installed alongside it; see shared-dev-deps.md "Type-perfect dep"), `nunomaduro/collision`, `orchestra/testbench`, `sandermuller/boost-skills`).
+Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal — `laravel/pao`, `laravel/pint`, `phpstan/phpstan-phpunit`, `rector/rector` (`^2.9.6`; in a repo with the standalone `driftingly/rector-laravel`, leave it to the move below), `sandermuller/rector-preset` (`^2.9.1`), `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `nunomaduro/collision`, `orchestra/testbench`, `sandermuller/boost-skills`).
 
 Test-framework split (Pest by default for sander vendor):
 
@@ -158,6 +162,14 @@ Respect `larastan` vs `phpstan/phpstan` exclusivity (§5.3): never `composer req
 - (laravel-package is always Laravel-aware → never bare phpstan.)
 
 On failure, consult `references/composer-failure-modes.md`.
+
+## Migrate the PHPStan config to the preset (prompted)
+
+When `phpstan.php` already returns `Preset::package()...->build()` and `phpstan.neon.dist` includes it, only fix what the audit flagged: see `$REPO_INIT_HOME/references/phpstan-config.md` "Clean up a repo on the preset". Otherwise this runs after "Apply MISSING dev deps", and before the `rector.php` steps.
+
+Ask first, and show the diff: `phpstan.neon.dist` is notify-only. Then follow `$REPO_INIT_HOME/references/phpstan-config.md` "Move to the preset", with `Preset::package()` and the stub `stubs/laravel-package/phpstan.php`. That procedure also adds `sandermuller/phpstan-preset` and removes the packages that it brings.
+
+When the user declines, follow "When the user declines" in the same reference. Record the choice in the report.
 
 ## Move to the bundled rector-laravel (prompted)
 
@@ -182,7 +194,7 @@ For each OUTDATED file, apply the mode from `$REPO_INIT_HOME/references/upgrade-
 - **`managed-block`** (`.gitattributes`): patch only inside the `# >>> package-boost (managed) >>>` block. Never touch lines outside. If our entries inside have drifted, surface diff + prompt.
 - **`append-only`** (`.gitignore`): append missing lines per `$REPO_INIT_HOME/stubs/shared/.gitignore` not present in target. Dedupe — never insert a duplicate. Never remove or reorder existing.
 - **`merge-keys`** (`composer.json`): see next section.
-- **`notify-only`** (`phpstan.neon.dist`, `rector.php`, `pint.json`, `phpstan-baseline.neon`): never auto-overwrite. Show drift summary to user; ask if they want to manually align (link to the stub for reference). Take no action.
+- **`notify-only`** (`phpstan.neon.dist`, `phpstan.php`, `rector.php`, `pint.json`, `phpstan-baseline.neon`): never auto-overwrite. Show drift summary to user; ask if they want to manually align (link to the stub for reference). Take no action.
 
 ## Apply composer.json merge-keys patches
 

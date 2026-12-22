@@ -22,7 +22,7 @@ Run after every upgrade phase. If anything is red, stop and report to the user b
   composer show --direct | grep -E '^(larastan/larastan|calebdw/phpstan-laravel|phpstan/phpstan) '
   ```
 
-  Laravel-aware categories: only `larastan/larastan` or `calebdw/phpstan-laravel`, not both. Framework-agnostic: only `phpstan/phpstan`. A Laravel-aware `phpstan-extension` lists `phpstan/phpstan` (in `require`) and one of the two Laravel packages.
+  Laravel-aware categories: only `larastan/larastan` or `calebdw/phpstan-laravel`, not both. Framework-agnostic: none of the three on `sandermuller/phpstan-preset`, only `phpstan/phpstan` without it. A Laravel-aware `phpstan-extension` lists `phpstan/phpstan` (in `require`) and one of the two Laravel packages.
 
 ## Tooling smoke tests
 

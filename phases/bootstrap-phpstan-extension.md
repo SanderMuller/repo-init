@@ -40,11 +40,12 @@ For each file under `$REPO_INIT_HOME/stubs/shared/`, copy to cwd. Substitute pla
 
 For each file under `$REPO_INIT_HOME/stubs/phpstan-extension/`:
 
-- `composer.json` — substitute placeholders. Note: `type: phpstan-extension`, `extra.phpstan.includes: ["extension.neon"]`, `phpstan/phpstan: ^2` in `require` (NOT `require-dev` — per `references/shared-dev-deps.md` §5.1.1 exclusion), `classmap` in `autoload-dev` for `tests/Rules/stubs/`. The stub ships the canonical PHPStan dep set — `symplify/phpstan-rules: ^14.19` and `tomasvotruba/type-coverage: ^2.3`, with NO `rector/type-perfect` (keeping type-perfect alongside type-coverage >= 2.3 double-registers `MethodNodeAnalyser` and PHPStan aborts at boot). That set is the same on every accepted floor; see `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep". The stub is PHPUnit-flavoured. With `test-framework=pest` the test deps swap: add `pestphp/pest: ^5.0` + `pest-plugin-arch` + `pest-plugin-rector` + `pest-plugin-phpstan` + `pest-plugin-agent` (all `^5.0`), remove `phpunit/phpunit`, add `pestphp/pest-plugin: true` to `config.allow-plugins`, copy `tests/Pest.php`, and set `orchestra/testbench: ^11.0`. If `php` is above `8.4`, raise every lower PHP version in `.github/workflows/` to it and remove each matrix cell that is then a duplicate (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
+- `composer.json` — substitute placeholders. Note: `type: phpstan-extension`, `extra.phpstan.includes: ["extension.neon"]`, `phpstan/phpstan: ^2` in `require` (NOT `require-dev` — per `references/shared-dev-deps.md` §5.1.1 exclusion), `classmap` in `autoload-dev` for `tests/Rules/stubs/`. The stub ships the canonical PHPStan dep set — `symplify/phpstan-rules: ^14.19`, `sandermuller/phpstan-preset: ^2.4.2` (it brings PHPStan and its other extensions), and NO `rector/type-perfect` (the preset conflicts with it). That set is the same on every accepted floor; see `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep". The stub is PHPUnit-flavoured. With `test-framework=pest` the test deps swap: add `pestphp/pest: ^5.0` + `pest-plugin-arch` + `pest-plugin-rector` + `pest-plugin-phpstan` + `pest-plugin-agent` (all `^5.0`), remove `phpunit/phpunit`, add `pestphp/pest-plugin: true` to `config.allow-plugins`, copy `tests/Pest.php`, and set `orchestra/testbench: ^11.0`. If `php` is above `8.4`, raise every lower PHP version in `.github/workflows/` to it and remove each matrix cell that is then a duplicate (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
 - `extension.neon` — copy as-is (no placeholders; user fills in `parametersSchema`/`parameters`/`services` blocks for their rules).
 - `src/Rules/.gitkeep` — copy (empty file to preserve the dir).
 - `tests/Rules/.gitkeep`, `tests/Rules/stubs/.gitkeep` — copy.
-- `phpstan.neon.dist`, `rector.php` — copy + substitute `__PHP_VERSION_NEON__`.
+- `phpstan.neon.dist`, `phpstan.php` — copy. `phpstan.php` calls `Preset::package()` from `sandermuller/phpstan-preset`. See `$REPO_INIT_HOME/references/phpstan-config.md`.
+- `rector.php` — copy + substitute `__PHP_VERSION_NEON__`.
 - `.github/workflows/run-tests.yml` — copy (uses `vendor/bin/phpunit`).
 
 ### 4. Run `composer install`
@@ -63,8 +64,8 @@ From `$REPO_INIT_HOME/references/per-category-deps.md#phpstan-extension`:
 
 **MANDATORY:**
 
-- (None beyond shared, minus `phpstan/phpstan` per per-category exclusion.)
-- Shared deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` minus `phpstan/phpstan` (already in `require`).
+- (None beyond shared.)
+- Shared deps from `$REPO_INIT_HOME/references/shared-dev-deps.md`. Never add `phpstan/phpstan` there: it is in `require`.
 - Plus `nikic/php-parser` (needed for rule tests).
 - `phpunit/phpunit` (already in shared list for `test-framework=phpunit`).
 
@@ -72,7 +73,7 @@ From `$REPO_INIT_HOME/references/per-category-deps.md#phpstan-extension`:
 
 **OPTIONAL (Laravel-aware opt-in):**
 
-- Adds `larastan/larastan` to `require-dev` (REPLACES bare `phpstan/phpstan` in dev-deps — per `references/per-category-deps.md` Laravel-aware row). The require-side `phpstan/phpstan: ^2` stays so the extension declares its own phpstan dep cleanly for consumers.
+- Adds `larastan/larastan` to `require-dev` (per `references/per-category-deps.md` Laravel-aware row). The require-side `phpstan/phpstan: ^2` stays so the extension declares its own phpstan dep cleanly for consumers.
 - Adds `illuminate/support: __LARAVEL_VERSIONS__` to `require` so the extension can analyse Laravel code patterns. Edit the just-generated `composer.json` to add this.
 
 Single batched `composer require --dev` call. On failure, consult `$REPO_INIT_HOME/references/composer-failure-modes.md`.
