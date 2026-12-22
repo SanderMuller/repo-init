@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.30.1](https://github.com/sandermuller/repo-init/compare/1.30.0...1.30.1) - 2026-12-22
+
+### Changed
+
+- Changed the package stubs to test PHP 8.4, 8.5 and 8.6.
+- Changed the PHP floor rule: a new PHP release no longer raises the package floor. A `laravel-project` still moves to the newest PHP.
+
+### Fixed
+
+- Fixed new packages dropping PHP 8.4, which 1.30.0 caused. The package floor is `^8.4` again, `--php=` accepts `8.4` (default), `8.5` and `8.6`, and the audit no longer flags a `^8.4` package. See [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#1300--1301-php-84-is-back-for-packages) for a package that 1.30.0 moved to `^8.5`.
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.30.0...1.30.1>
+
 ## [1.30.0](https://github.com/sandermuller/repo-init/compare/1.29.0...1.30.0) - 2026-12-22
 
 ### Added
