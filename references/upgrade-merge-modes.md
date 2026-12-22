@@ -18,7 +18,7 @@ Exception for every workflow file below: a full commit SHA and release comment o
 
 - `.editorconfig`
 - `.mcp.json`
-- `.github/workflows/phpstan.yml`, `.github/workflows/pint-check.yml`, `.github/workflows/rector-check.yml` — exception: `php-version: '8.6'` on a `^8.6` floor is correct, not OUTDATED (see `version-defaults.md` "PHP version in CI workflows")
+- `.github/workflows/phpstan.yml`, `.github/workflows/pint-check.yml`, `.github/workflows/rector-check.yml` — exception: `php-version:` equal to a higher floor is correct, not OUTDATED (see `version-defaults.md` "PHP version in CI workflows")
 - `.github/workflows/cache-prune.yml`
 - `.github/workflows/zizmor.yml`
 - `.github/zizmor.yml`
@@ -27,7 +27,7 @@ Exception for every workflow file below: a full commit SHA and release comment o
 - `.github/dependabot.yml`
 - `tests/Pest.php` (pest-only; replaced when test-framework is pest)
 - `phpunit.xml` (phpunit-only)
-- Category-specific run-tests workflows: `.github/workflows/run-tests.yml` — exception: a matrix aligned to the repo's `require.php` floor (cells below the floor removed, cells added above the stub's coverage — e.g. only `8.6` cells on a `^8.6` floor) is correct, not OUTDATED; the package stubs ship `8.5` and `8.6` cells and `laravel-project` ships `8.6`. A matrix without Laravel majors the repo cannot install is also correct (see `version-defaults.md` "Laravel majors in the CI matrix"). A test step that matches the repo's test framework is also correct: `vendor/bin/pest --ci` for Pest, `vendor/bin/phpunit` for PHPUnit, whichever runner the stub ships
+- Category-specific run-tests workflows: `.github/workflows/run-tests.yml` — exception: a matrix aligned to the repo's `require.php` floor (cells below the floor removed, e.g. only `8.5` and `8.6` cells on a `^8.5` floor) is correct, not OUTDATED; the package stubs ship `8.4`, `8.5` and `8.6` cells and `laravel-project` ships `8.6`. A matrix without Laravel majors the repo cannot install is also correct (see `version-defaults.md` "Laravel majors in the CI matrix"). A test step that matches the repo's test framework is also correct: `vendor/bin/pest --ci` for Pest, `vendor/bin/phpunit` for PHPUnit, whichever runner the stub ships
 - `testbench.yaml` (laravel-package only)
 - `workbench/app/Providers/WorkbenchServiceProvider.php` (laravel-package only)
 - `extension.neon` skeleton (phpstan-extension only; the `services:` block is user-owned past bootstrap — but the file structure is `replace` and the user is expected to edit only the inner blocks)

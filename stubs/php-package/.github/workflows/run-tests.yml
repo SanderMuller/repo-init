@@ -31,8 +31,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The PHP floor (`require.php`) gets both stability cells, the newest PHP gets one.
-          - { php: '8.5', stability: prefer-lowest }
+          # The PHP floor (`require.php`) gets both stability cells, each newer PHP gets one.
+          - { php: '8.4', stability: prefer-lowest }
+          - { php: '8.4', stability: prefer-stable }
           - { php: '8.5', stability: prefer-stable }
           - { php: '8.6', stability: prefer-stable }
 

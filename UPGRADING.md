@@ -20,6 +20,15 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.30.0 → 1.30.1 (PHP 8.4 is back for packages)
+
+Additive — `composer global update sandermuller/repo-init`.
+
+- **The package floor is `^8.4` again.** 1.30.0 raised it to `^8.5`, which dropped a PHP version that many consumers still run. `--php=` accepts `8.4` (default), `8.5` and `8.6` for a package, and the audit no longer flags a `^8.4` package. `laravel-project` stays on `^8.6`.
+- **The package stubs test PHP 8.4, 8.5 and 8.6.** A package that 1.30.0 scaffolded or upgraded to `^8.5` can go back to `^8.4`: lower `require.php`, set the workflows to `8.4` and add an `8.4` cell.
+
+---
+
 ## 1.29.x → 1.30.0 (PHP 8.6)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on each repo.

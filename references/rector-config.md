@@ -342,5 +342,5 @@ laravel-fluent-validation 1.40.0 or later.
 
 ## PHP set name derivation
 
-`__PHP_VERSION__` (e.g. `^8.5`) → `php85` (the rector set name). The agent reads
-`--php=` and writes `withPhpSets(php85: true)` accordingly.
+`__PHP_VERSION__` (e.g. `^8.4`) → `php84` (the rector set name). The agent reads
+`--php=` and writes `withPhpSets(php84: true)` accordingly.

@@ -15,11 +15,11 @@ User can override at bootstrap time via `--test-framework=pest|phpunit`.
 
 ## Pest forces a PHP `^8.4` floor
 
-Pest 5 requires PHP `^8.4` and PHPUnit 13. Every floor repo-init scaffolds is `^8.5` or higher, so there is no clash to resolve any more:
+Pest 5 requires PHP `^8.4` and PHPUnit 13. Every floor repo-init scaffolds is `^8.4` or higher, so there is no clash to resolve any more:
 
 - Bootstrap: every accepted `--php=` value satisfies Pest 5. Never scaffold Pest 4.
 - Audit: a Pest repo with `require.php` below `^8.4` is `NON-CANONICAL` — the fix is the PHP floor bump, not a Pest downgrade.
-- Upgrade: raise `require.php` to the category floor in the same composer.json pass that raises `pestphp/*` to `^5.0`.
+- Upgrade: raise `require.php` to `^8.4` in the same composer.json pass that raises `pestphp/*` to `^5.0`.
 
 The `^8.4` floor is also what drops the two abandoned packages earlier canon carried (`symplify/phpstan-extensions`, `rector/type-perfect`) — see `shared-dev-deps.md`. That is now true for every repo, Pest or PHPUnit.
 
