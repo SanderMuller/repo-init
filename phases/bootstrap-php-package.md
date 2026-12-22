@@ -13,7 +13,7 @@ Run `$REPO_INIT_HOME/checklists/preflight.md`. Verify category-fit per `$REPO_IN
 - `vendor` — required.
 - `name` (kebab-case) — optional per target-dir rule.
 - `description` — required.
-- `php` — default `8.4`. Accepted: `8.4`, `8.5`. Reject `8.3` and below. See `$REPO_INIT_HOME/references/version-defaults.md` "PHP" — packages floor one minor below the newest stable PHP.
+- `php` — default `8.5`. Accepted: `8.5`, `8.6`. Reject `8.4` and below. See `$REPO_INIT_HOME/references/version-defaults.md` "PHP" — packages floor one minor below the newest stable PHP.
 - `test-framework` — default `pest` for `sandermuller`, `phpunit` for `hihaho`.
 - `author-name` / `author-email` — defaults from git config.
 
@@ -40,12 +40,12 @@ Also verify file content has no literal `__VENDOR__` / `__PACKAGE__` / etc. plac
 
 For each file under `$REPO_INIT_HOME/stubs/php-package/`:
 
-- `composer.json` — substitute placeholders. Note: `type: library`, no `illuminate/*` in require, `phpstan/phpstan` (NOT `larastan/larastan`) in require-dev. The stub ships the canonical dep set: `pestphp/*: ^5.0`, `symplify/phpstan-rules: ^14.19`, `tomasvotruba/type-coverage: ^2.3`, and NO `rector/type-perfect` (keeping type-perfect alongside type-coverage >= 2.3 double-registers `MethodNodeAnalyser` and PHPStan aborts at boot). The set is unconditional — the `^8.4` floor is what every package category now takes. If `php=8.5`, replace every `8.4` PHP version in `.github/workflows/` with `8.5` (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows"). See `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep".
+- `composer.json` — substitute placeholders. Note: `type: library`, no `illuminate/*` in require, `phpstan/phpstan` (NOT `larastan/larastan`) in require-dev. The stub ships the canonical dep set: `pestphp/*: ^5.0`, `symplify/phpstan-rules: ^14.19`, `tomasvotruba/type-coverage: ^2.3`, and NO `rector/type-perfect` (keeping type-perfect alongside type-coverage >= 2.3 double-registers `MethodNodeAnalyser` and PHPStan aborts at boot). The set is unconditional — the floor of every package category meets it. If `php=8.6`, replace every `8.5` PHP version in `.github/workflows/` with `8.6` and remove the matrix cell that is then a duplicate (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows"). See `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep".
 - `.lpv` — php-lean glob-pattern file (no placeholders).
 - `PUBLIC_API.md` — substitute placeholders.
 - `src/__PACKAGE_STUDLY__.php` — copy + substitute file name.
 - `phpstan.neon.dist`, `rector.php` — copy + substitute `__PHP_VERSION_NEON__`.
-- `.github/workflows/run-tests.yml` — copy (2-cell PHP-only matrix on PHP 8.4, no Laravel axis; on `php=8.5` the cells become `8.5`).
+- `.github/workflows/run-tests.yml` — copy (3-cell PHP-only matrix on PHP 8.5 and 8.6, no Laravel axis; on `php=8.6` see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
 
 ### 4. Compose test-framework variant
 
@@ -55,7 +55,7 @@ The shipped stubs default to **Pest** for php-package. If the user picked PHPUni
 
 **(a) `composer.json`**: swap `pestphp/*` deps for `phpunit/phpunit`; change `"test"` from `vendor/bin/pest` to `vendor/bin/phpunit`; change `"test-coverage"` to `vendor/bin/phpunit --coverage-html=coverage`; remove `pestphp/pest-plugin: true` from `config.allow-plugins`. The PHPStan dep set does not change — it is the same on every accepted floor.
 
-**(b) `.github/workflows/run-tests.yml`**: change the last step's `run:` from `vendor/bin/pest --ci` to `vendor/bin/phpunit`. **Without this edit, CI fails immediately.** On `php=8.5`, the `8.4` cells become `8.5` (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
+**(b) `.github/workflows/run-tests.yml`**: change the last step's `run:` from `vendor/bin/pest --ci` to `vendor/bin/phpunit`. **Without this edit, CI fails immediately.** On `php=8.6`, the `8.5` cells become `8.6` and the duplicate cell goes (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
 
 **(c) `rector.php`**: no edit. `Preset::package()` turns on the PHPUnit composer-based set when `phpunit/phpunit` is installed and `pestphp/pest` is not. See `references/rector-config.md`.
 
@@ -149,4 +149,4 @@ Tested in CI via `check-bootstrap-idempotency.sh`.
 
 - **`larastan/larastan` accidentally installed**: php-package uses `phpstan/phpstan` only. If `larastan` is in deps, remove it: `composer remove --dev larastan/larastan`. Don't install both.
 - **`vendor/bin/php-lean lint` fails**: missing export-ignore. Add to `.lpv` + update the managed block in `.gitattributes` per the contract.
-- **PHP version below the floor in target**: php-package floors at `^8.4` (per `references/version-defaults.md`). A lower floor cannot install Pest 5 or PHPUnit 13, which both require PHP `^8.4`, so it is not a documentable deviation — raise the floor with the user.
+- **PHP version below the floor in target**: php-package floors at `^8.5` (per `references/version-defaults.md`). A lower floor cannot install Pest 5 or PHPUnit 13, which both require PHP `^8.4`, so it is not a documentable deviation — raise the floor with the user.

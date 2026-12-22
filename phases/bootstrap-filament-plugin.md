@@ -13,7 +13,7 @@ Run `$REPO_INIT_HOME/checklists/preflight.md`. Stop if anything is red. Verify c
 - `vendor` — required.
 - `name` (kebab-case) — optional per target-dir rule.
 - `description` — required.
-- `php` — default `8.4`. Accepted: `8.4`, `8.5`. Reject `8.3` and below. See `$REPO_INIT_HOME/references/version-defaults.md` "PHP" — packages floor one minor below the newest stable PHP.
+- `php` — default `8.5`. Accepted: `8.5`, `8.6`. Reject `8.4` and below. See `$REPO_INIT_HOME/references/version-defaults.md` "PHP" — packages floor one minor below the newest stable PHP.
 - `laravel` — default `^12.0||^13.0`. (Laravel 11 support dropped in repo-init 0.3.0 — pao 1.x conflicts with Laravel <12.)
 - `filament` — default `^3.0||^4.0`. User may pin to `^4.0` only if targeting Filament v4 features.
 - `test-framework` — default `pest`.
@@ -38,7 +38,7 @@ For each file under `$REPO_INIT_HOME/stubs/filament-plugin/`, copy to cwd. Subst
 
 Key files:
 
-- `composer.json` — has `filament/filament: ^3.0||^4.0` in `require`. Substitute `__LARAVEL_VERSIONS__`. The stub ships the canonical dep set: `pestphp/*: ^5.0`, `symplify/phpstan-rules: ^14.19`, `tomasvotruba/type-coverage: ^2.3`, and NO `rector/type-perfect` (keeping type-perfect alongside type-coverage >= 2.3 double-registers `MethodNodeAnalyser` and PHPStan aborts at boot). The set is unconditional — the `^8.4` floor is what every package category now takes. If `php=8.5`, replace every `8.4` PHP version in `.github/workflows/` with `8.5` (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows"). For a Laravel package, `require-dev` takes `orchestra/testbench: ^11.0` and the CI matrix runs Laravel 13 cells only — Pest 5 needs `symfony/process: ^8.1` and testbench 10 pins `^7.2`. The runtime `illuminate/*` range stays `^12.0||^13.0` for consumers. See `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep".
+- `composer.json` — has `filament/filament: ^3.0||^4.0` in `require`. Substitute `__LARAVEL_VERSIONS__`. The stub ships the canonical dep set: `pestphp/*: ^5.0`, `symplify/phpstan-rules: ^14.19`, `tomasvotruba/type-coverage: ^2.3`, and NO `rector/type-perfect` (keeping type-perfect alongside type-coverage >= 2.3 double-registers `MethodNodeAnalyser` and PHPStan aborts at boot). The set is unconditional — the floor of every package category meets it. If `php=8.6`, replace every `8.5` PHP version in `.github/workflows/` with `8.6` and remove the matrix cell that is then a duplicate (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows"). For a Laravel package, `require-dev` takes `orchestra/testbench: ^11.0` and the CI matrix runs Laravel 13 cells only — Pest 5 needs `symfony/process: ^8.1` and testbench 10 pins `^7.2`. The runtime `illuminate/*` range stays `^12.0||^13.0` for consumers. See `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep".
 - `src/__PACKAGE_STUDLY__ServiceProvider.php` — extends `Illuminate\Support\ServiceProvider` AND implements `Filament\Contracts\Plugin`. Has dual-mode `register(?Panel $panel = null)` and `boot(?Panel $panel = null)` so the class works both as a Laravel ServiceProvider AND a Filament plugin registered via `$panel->plugin(YourPlugin::make())`.
 - `resources/views/.gitkeep` — placeholder for Filament-style Blade views (commented out in stub; user uncomments + uses).
 

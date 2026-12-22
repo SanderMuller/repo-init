@@ -32,7 +32,7 @@ jobs:
       matrix:
         # laravel-project floors at the newest stable PHP (see
         # references/version-defaults.md). One cell: an app runs on one interpreter.
-        php: ['8.5']
+        php: ['8.6']
 
     name: P${{ matrix.php }}
 

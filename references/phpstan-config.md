@@ -130,11 +130,11 @@ therefore the single source of truth, and a declared `phpVersion` can only drift
 from it.
 
 Two limits worth knowing, traced in `phpstan.phar/conf/parametersSchema.neon`
-(PHPStan 2.2.14): `phpVersion` accepts an int or a `{min, max}` structure, and
-its accepted range tops out at `80599` — PHP 8.6 cannot be expressed yet.
+(PHPStan 2.4.1): `phpVersion` accepts an int or a `{min, max}` structure, and
+its accepted range tops out at `80699`, so PHP 8.6 can be expressed.
 
 Version-specific analysis is therefore a property of the floor, and the floors
-are in `version-defaults.md`: `^8.5` for `laravel-project`, `^8.4` for every
+are in `version-defaults.md`: `^8.6` for `laravel-project`, `^8.5` for every
 package category.
 
 ## Per-category overrides
