@@ -73,11 +73,11 @@ The preset's `composer.json` refuses versions that do not work with it: larastan
 - **The opt-in hihaho rules.** See "`hihaho/phpstan-rules`" below.
 - **The baseline**, see "Baseline".
 
-Example, for a package that keeps a lower constant coverage and one scoped ignore:
+Example, for a package with a looser function complexity limit and one scoped ignore:
 
 ```php
 return Preset::package()
-    ->withParameters(['type_coverage' => ['constant' => 0]])
+    ->withParameters(['cognitive_complexity' => ['function' => 30]])
     ->withIgnoredError(identifier: 'argument.type', paths: ['tests/Fixtures/*'])
     ->build();
 ```
@@ -89,7 +89,7 @@ The upgrade phases offer this step; `phpstan.neon.dist` and `phpstan.php` are no
 1. **Bump first, with the old config in place:** `phpstan/phpstan` 2.4, `tomasvotruba/type-coverage` 2.3.6 or later, `spaze/phpstan-disallowed-calls` 4.9 or later, and, where the repo has them, `hihaho/phpstan-rules` 4.0, larastan 3.4, `symplify/phpstan-rules` 14.19 and Mockery 1.6.13. Fix or baseline what the bump alone reports. Then the comparison below shows config differences only.
 2. **Save the before state:** `vendor/bin/phpstan dump-parameters --json` and `vendor/bin/phpstan analyse --error-format=json`.
 3. **Require the preset**, and remove from `require-dev` the packages it requires (`phpstan/phpstan`, `phpstan/extension-installer`, strict-rules, deprecation-rules, type-coverage, cognitive-complexity, spaze). Keep a constraint that holds a package below a version the preset allows: a pilot that dropped its `tomasvotruba/cognitive-complexity: ~1.2.0` pin got 1.3.0 and 23 new errors. A caret floor at the installed version can go.
-4. **Write `phpstan.php`** with the category's factory. Carry over the paths when they differ from the detected ones, every ignore (a NEON entry with the singular `path:` becomes `paths: [...]`), the parameter overrides, the hihaho opt-ins and any extra include. Drop everything in "What the preset sets", and reduce `phpstan.neon.dist` to the two-line stub. On a Carbon app, run the `carbon-strict-mode` check first (see "`hihaho/phpstan-rules`").
+4. **Write `phpstan.php`** with the category's factory. Carry over the paths when they differ from the detected ones, every ignore (a NEON entry with the singular `path:` becomes `paths: [...]`), the parameter overrides, the hihaho opt-ins and any extra include. Drop everything in "What the preset sets", and reduce `phpstan.neon.dist` to the two-line stub. Do not carry over a `type_coverage.constant` value below 100 when the repo's PHP floor is 8.4 or higher: give every class constant a native type instead. Rector's `AddTypeToConstRector` types the constants of final classes from their value; type the rest by hand. Only a package that keeps a floor below 8.3, where class constants cannot have a type, keeps the override. On a Carbon app, run the `carbon-strict-mode` check first (see "`hihaho/phpstan-rules`").
 5. **Compare:** `vendor/bin/phpstan clear-result-cache`, then both commands again. Expected differences: the five flags, the hihaho presets, absolute derived paths, the preset's ignores, and the generated include in `allConfigFiles`. Any other difference is a carry-over mistake; fix it before you continue.
 6. **Keep it out of the archive:** add `phpstan.php export-ignore` to the `.gitattributes` managed block, and a `phpstan.php` line to `.lpv` where the repo has one. The `phpstan.yml` path filter `'**.php'` already matches the file.
 
