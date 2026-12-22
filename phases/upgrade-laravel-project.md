@@ -38,6 +38,8 @@ When the user accepts — or when the app already carries the wrapper but `CLAUD
 
 ## Apply MISSING files
 
+Skip `phpstan.php` and `phpstan.neon.dist` here: "Migrate the PHPStan config to the preset" below writes both.
+
 For each MISSING file:
 
 1. Read stub from `$REPO_INIT_HOME/stubs/<shared|laravel-project>/<path>`.
@@ -53,8 +55,6 @@ A legacy root `boost.php` (wrapper apps only) moves first: `mkdir -p .config && 
 - `withAllowedVendors()` — `laravel/boost` alone synced the skills of every installed package that ships `resources/boost/`; the wrapper syncs only the vendors listed here. Keep `sandermuller/boost-skills` and add each other such package (`ls -d vendor/*/*/resources/boost`) except `laravel/boost`, which the wrapper injects. `vendor/bin/boost scan` is the interactive picker for the same list. List the agent skill directories before the first sync and compare after it. A skill that disappeared means a missing vendor or a missing tag: the wrapper's tag filter drops, for example, `volt-development` (tagged `laravel livewire frontend`) unless all three tags are listed. Run `php artisan project-boost:where` and `vendor/bin/boost tags`, add the tags the installed stack needs, and sync again.
 
 `.ai/rules/views.md` also needs its row in `.ai/rules/index.md` — same step as bootstrap §7. When the installed `laravel/boost` is below 2.5, prompt to update it, or the rule is inert. On a Pest repo, do not copy `tests/Unit/Blade/InlinePhpDirectiveTest.php`; write the Pest equivalent of the same scan instead.
-
-`phpstan.neon.dist` carries the larastan parameters. When `calebdw/phpstan-laravel` is installed, replace them in the copy with the `laravel:` block from `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan". PHPStan does not start with the larastan names.
 
 `README.append.md` is handled specially: APPEND its content to the existing `README.md` (laravel-project ships a README from `laravel new`). Never overwrite the README.
 
@@ -83,7 +83,7 @@ Why it matters: Pest 5 requires PHP `^8.4` and PHPUnit 13. So the PHP floor bump
 2. Raise `pestphp/pest` and every `pestphp/*` plugin to `^5.0`.
 3. Replace `mrpunyapal/rector-pest` with `pestphp/pest-plugin-rector: ^5.0`, and add `pestphp/pest-plugin-phpstan: ^5.0` + `pestphp/pest-plugin-agent: ^5.0`.
 4. If the target carries `stolt/lean-package-validator`, replace it with `stolt/php-lean: ^0.9.3` in this `composer.json` pass, so step 7 does not resolve the old validator next to PHPUnit 13. "Migrate to `stolt/php-lean`" below finishes the change.
-5. Apply the PHP >= 8.4 dep set in the same `composer.json` pass: remove `rector/type-perfect`, set `tomasvotruba/type-coverage: ^2.3`, and replace `symplify/phpstan-extensions: ^12.0` with `symplify/phpstan-rules: ^14.19`. In the same pass, add the `parameters.symplify` block from the stub `phpstan.neon.dist` (all ten sets `false`); 14.19 turns every set on without it. A block that lacks only `modern` and `collections` gets those two keys. A repo that already has `symplify/phpstan-rules: ^14.17` and no `phpstan-extensions` still takes the symplify part of this step: raise the constraint to `^14.19` and add the two keys, because 14.19 already resolves and runs `ForbiddenTraitRule` on every trait. See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules".
+5. Apply the PHP >= 8.4 dep set in the same `composer.json` pass: remove `rector/type-perfect`, set `tomasvotruba/type-coverage: ^2.3`, and replace `symplify/phpstan-extensions: ^12.0` with `symplify/phpstan-rules: ^14.19`. In the same pass, add the `parameters.symplify` block from `$REPO_INIT_HOME/references/phpstan-config.md` "Hand-written config" (all ten sets `false`) when `phpstan.neon.dist` does not use the preset; 14.19 turns every set on without it. A block that lacks only `modern` and `collections` gets those two keys. A repo that already has `symplify/phpstan-rules: ^14.17` and no `phpstan-extensions` still takes the symplify part of this step: raise the constraint to `^14.19` and add the two keys, because 14.19 already resolves and runs `ForbiddenTraitRule` on every trait. See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules".
 6. If the target carries `orchestra/testbench`, change the constraint to `^11.0`; for a Laravel package category also drop every Laravel 12 / testbench 10 cell from `run-tests.yml` — Pest 5 needs `symfony/process: ^8.1` and testbench 10 pins `^7.2`. Leave the runtime `illuminate/*` range alone.
 7. Run one resolution: `composer update`.
 
@@ -124,7 +124,7 @@ composer require --dev tomasvotruba/type-coverage:^2.3
 
 `--no-update` makes the first command a pure `composer.json` edit — nothing is installed or removed until the `require` runs, so `vendor/` never holds both packages at once. Equivalently: hand-edit both `require-dev` lines, then one `composer update rector/type-perfect tomasvotruba/type-coverage`. **Never** run a plain `composer remove --dev rector/type-perfect` first: that resolves immediately, and with `tomasvotruba/type-coverage` still `< 2.3` it leaves `parameters.type_perfect:` in `phpstan.neon.dist` unregistered — PHPStan then fails boot the other way (`Unexpected item 'parameters › type_perfect'`).
 
-Leave `phpstan.neon.dist`'s `parameters.type_perfect:` block alone — `tomasvotruba/type-coverage: ^2.3` registers those params.
+In a hand-written config, leave the `parameters.type_perfect:` block alone — `tomasvotruba/type-coverage: ^2.3` registers those params.
 
 A repo below the `^8.4` floor cannot take this migration: both successors require PHP `^8.4`. Bump `require.php` in the same pass — see `$REPO_INIT_HOME/references/version-defaults.md` "PHP".
 
@@ -149,6 +149,8 @@ Expect exactly one line: `tomasvotruba/type-coverage` at `2.3.x`, and no `rector
 
 ## Apply MISSING dev deps
 
+**Not in this batch:** `sandermuller/phpstan-preset` and the packages it brings. "Migrate the PHPStan config to the preset" below adds them. Ask that question now. When the user accepts, run steps 1 and 2 of its procedure before this batch, because a raised rule package can add findings.
+
 Per-category mandatory `require-dev` for `laravel-project`:
 
 - `larastan/larastan` — skip it when `calebdw/phpstan-laravel` is installed. Swap one for the other only when the user asks. See `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
@@ -157,11 +159,12 @@ Per-category mandatory `require-dev` for `laravel-project`:
 - `laravel/tinker` (Laravel may ship this already)
 - Never add `driftingly/rector-laravel`: Rector 2.9.5 and later bundle it and conflict with it. "Move to the bundled rector-laravel" below handles a repo that has it.
 - `sandermuller/project-boost-laravel` (`^1.5`) — only when the user accepted it at the top of this phase, or the app already carries it at a constraint that can resolve below 1.5.0: raise that constraint, because the sync steps below rely on 1.5's reconcile behaviour. When the user declined, skip it, `sandermuller/boost-skills`, the auto-sync hooks, and the voice and remote-skills steps below.
+- `sandermuller/richter` (`^0.92`) — every app. Skip it when it is in `require` and `app/` uses it. "Set up richter" below configures it.
 - `sandermuller/boost-skills` (`^2.27.0`) — with the wrapper only; without boost-core nothing syncs it. Run `composer require --dev "sandermuller/boost-skills:^2.27.0"` only when the declared constraint can resolve below 2.27.0 or the package is absent.
 
-Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` minus what Laravel installer typically already ships (read freshly-generated composer.json to confirm): `laravel/pao`, `laravel/pint` (already), `phpstan/extension-installer`, `phpstan/phpstan-strict-rules`, `phpstan/phpstan-deprecation-rules`, `phpstan/phpstan-phpunit`, `rector/rector` (`^2.9.6`; in a repo with the standalone `driftingly/rector-laravel`, leave it to the move below), `sandermuller/rector-preset` (`^2.9.1`), `spaze/phpstan-disallowed-calls`, `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `tomasvotruba/cognitive-complexity`, `tomasvotruba/type-coverage` (`^2.3` — it bundles the abandoned `rector/type-perfect`, which must NOT be installed alongside it; see shared-dev-deps.md "Type-perfect dep"), `nunomaduro/collision` (Laravel ships), `orchestra/testbench` (typically NOT in laravel-project — skip). `laravel-project` does NOT take `sandermuller/package-boost-php` — `sandermuller/project-boost-laravel` (above) is its boost-family member.
+Plus shared dev deps from `$REPO_INIT_HOME/references/shared-dev-deps.md` minus what Laravel installer typically already ships (read freshly-generated composer.json to confirm): `laravel/pao`, `laravel/pint` (already), `phpstan/phpstan-phpunit`, `rector/rector` (`^2.9.6`; in a repo with the standalone `driftingly/rector-laravel`, leave it to the move below), `sandermuller/rector-preset` (`^2.9.1`), `symplify/phpstan-rules` (`^14.19` — see shared-dev-deps.md "Symplify formatter dep"), `nunomaduro/collision` (Laravel ships), `orchestra/testbench` (typically NOT in laravel-project — skip). `laravel-project` does NOT take `sandermuller/package-boost-php` — `sandermuller/project-boost-laravel` (above) is its boost-family member.
 
-Plus the rule packs (see `$REPO_INIT_HOME/references/per-category-deps.md` "`laravel-project` rule packs"): `hihaho/phpstan-rules` (`^4.0.1`), `hihaho/rector-rules` (`^1.7.3`), `sandermuller/laravel-fluent-validation-phpstan` (`^0.5.1`), `sandermuller/laravel-fluent-validation-rector` (`^1.21.1`). Raise a constraint that can resolve below its floor. On an app that did not carry the hihaho packs, tell the user first: they turn on new PHPStan rules and Rector sets, and "Wire the rule packs" below handles the findings.
+Plus the rule packs (see `$REPO_INIT_HOME/references/per-category-deps.md` "`laravel-project` rule packs"): `hihaho/phpstan-rules` (`^4.4`), `hihaho/rector-rules` (`^1.7.3`), `sandermuller/laravel-fluent-validation-phpstan` (`^0.5.1`), `sandermuller/laravel-fluent-validation-rector` (`^1.21.1`). Raise a constraint that can resolve below its floor. On an app that did not carry the hihaho packs, tell the user first: they turn on new PHPStan rules and Rector sets, and "Wire the rule packs" below handles the findings.
 
 Then the single batched `composer require --dev -W <list>` call. Keep the `-W`: Rector 2.9.4 and later need PHPStan 2.4, and Composer refuses the batch when an older PHPStan is locked.
 
@@ -170,6 +173,14 @@ Then the single batched `composer require --dev -W <list>` call. Keep the `-W`: 
 Common: laravel-project usually has `phpunit/phpunit` from `laravel new`. If user opted into Pest in audit, add Pest deps and instruct them to run `vendor/bin/pest --init` separately to migrate tests.
 
 On failure, consult `references/composer-failure-modes.md`.
+
+## Migrate the PHPStan config to the preset (prompted)
+
+When `phpstan.php` already returns `Preset::app()...->build()` and `phpstan.neon.dist` includes it, only fix what the audit flagged: see `$REPO_INIT_HOME/references/phpstan-config.md` "Clean up a repo on the preset". Otherwise this runs after "Apply MISSING dev deps", and before the `rector.php` steps.
+
+Ask first, and show the diff: `phpstan.neon.dist` is notify-only. Then follow `$REPO_INIT_HOME/references/phpstan-config.md` "Move to the preset", with `Preset::app()` and the stub `stubs/laravel-project/phpstan.php`. That procedure also adds `sandermuller/phpstan-preset` and removes the packages that it brings.
+
+When the user declines, follow "When the user declines" in the same reference. Record the choice in the report.
 
 ## Move to the bundled rector-laravel (prompted)
 
@@ -187,14 +198,24 @@ Offer to migrate a hand-written config to `Preset::app()` (pass `codingStyle`, `
 
 ## Wire the rule packs (prompted)
 
-Runs after "Migrate `rector.php` to the preset". `phpstan.neon.dist` and `rector.php` are notify-only, so ask before each edit and show the diff. Canonical shape: `stubs/laravel-project/phpstan.neon.dist` and `stubs/laravel-project/rector.php`. Background: `$REPO_INIT_HOME/references/phpstan-config.md` "`hihaho/phpstan-rules`" and `$REPO_INIT_HOME/references/rector-config.md` "`hihaho/rector-rules` wiring".
+Runs after "Migrate `rector.php` to the preset". `phpstan.neon.dist` and `rector.php` are notify-only, so ask before each edit and show the diff. Canonical shape: `stubs/laravel-project/phpstan.php` and `stubs/laravel-project/rector.php`. Background: `$REPO_INIT_HOME/references/phpstan-config.md` "`hihaho/phpstan-rules`" and `$REPO_INIT_HOME/references/rector-config.md` "`hihaho/rector-rules` wiring".
 
-1. **PHPStan parameters.** Add `unescapedHtml`, `swallowedException`, `routeBindingProviders` and `routeFiles` from the stub. Set `routeBindingProviders` to the providers that call `Route::model()` or `Route::bind()`, and `routeFiles` to every route file the app loads. Then run PHPStan. When the new rules report findings, put them in a separate baseline: `vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline-hihaho-rules.neon`, include that file in `phpstan.neon.dist` with a one-line comment, and tell the user how many findings it holds. Never fix those findings in this pass: each one is a code change to review.
-2. **Named-argument manifest.** Add the `vendor/hihaho/phpstan-rules/named-argument-manifest.neon` include and `parameters.namedArgumentManifest` from the stub, and the `NamedArgumentFromManifestRector` rule to `rector.php`. Both point at `.config/named-arguments-manifest.json`. Run PHPStan once to write the file, and commit it. Delete a `singleton()` / `tag()` binding of `ManifestCacheMetaExtension`, or the separate config file that holds it: `hihaho/rector-rules` 1.0.0 removed the class.
+1. **PHPStan parameters.** Skip this step on the preset, which sets them; add only a route file or a provider that lies outside `routes/` and `app/Providers/`. In a hand-written config, add `unescapedHtml`, `swallowedException`, `routeBindingProviders` and `routeFiles` from `$REPO_INIT_HOME/references/phpstan-config.md`. Set `routeBindingProviders` to the providers that call `Route::model()` or `Route::bind()`, and `routeFiles` to every route file the app loads. Then run PHPStan. When the new rules report findings, put them in a separate baseline: `vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline-hihaho-rules.neon`, include that file in `phpstan.neon.dist` with a one-line comment, and tell the user how many findings it holds. Never fix those findings in this pass: each one is a code change to review.
+2. **Named-argument manifest.** Add the `NamedArgumentFromManifestRector` rule to `rector.php`. In a hand-written config, also add the `vendor/hihaho/phpstan-rules/named-argument-manifest.neon` include and `parameters.namedArgumentManifest`; the preset sets both. Both point at `.config/named-arguments-manifest.json`. Run PHPStan once to write the file, and commit it. Delete a `singleton()` / `tag()` binding of `ManifestCacheMetaExtension`, or the separate config file that holds it: `hihaho/rector-rules` 1.0.0 removed the class.
 3. **Rector rules.** Compare `rector.php` with the stub, and add each of its six `withConfiguredRule()` calls that is missing. Do not rely on the audit for this list: it skips the rule checks while `hihaho/rector-rules` is not installed, and the earlier step installed it. Before you copy `MiddlewareStringToClassRector`, read `bootstrap/app.php` (or `app/Http/Kernel.php`): when it calls `throttleWithRedis()` or maps `throttle` to its own class, set `THROTTLE_CLASS` to that class. Before you copy `TestFieldStringToConstantRector`, grep `routes/` for the middleware that guards internal routes and list every form in `INTERNAL_MIDDLEWARE`, for example `'auth:sanctum'` next to `'auth'`.
 4. **Fluent-validation sets.** Add `FluentValidationSetList::RULE_SET`, `FluentValidationSetList::SCHEMA` and `FluentValidationSetList::VALIDATED_INPUT` to `withSets()`. `RULE_SET` does not exist before `sandermuller/laravel-fluent-validation-rector` 1.21.0, so check that the installed version meets the floor first.
 
 Then run `vendor/bin/rector process --dry-run --clear-cache` and show the user the size of the diff. On an existing app the sets can touch many files. Offer to apply it as its own commit, or to add a path skip per set and burn it down later.
+
+## Set up richter (prompted)
+
+Runs after "Apply MISSING dev deps". Follow `$REPO_INIT_HOME/references/laravel-richter.md`. Ask before each file.
+
+1. **Config.** Copy `stubs/laravel-project/config/richter.php` when the app has no `config/richter.php`. Set `default_base`, `frontend.roots` and `tests.tooling_packages` to the app's own values. In an existing file, change only what the audit flagged, and remove `risk_thresholds`.
+2. **Skills.** With `sandermuller/project-boost-laravel`, add `'sandermuller/richter'` to `withAllowedVendors()`. The sync below then installs its skills.
+3. **MCP server.** Add the `richter` entry to `.mcp.json`. Keep the other servers.
+4. **CI workflow.** Ask: "Add the optional richter report workflow?" The default is no. When the user accepts, copy `stubs/laravel-richter-ci/.github/workflows/richter-report.yml` and adapt it as the reference says.
+5. **Check.** Run `php artisan richter:detect-changes` and read the output. When it reports `UNRESOLVED` files, propose the `/richter-setup` skill.
 
 ## Apply OUTDATED files per merge mode
 
@@ -234,7 +255,7 @@ Don't touch `extra.laravel.providers` for laravel-project — Laravel uses `extr
 - **PHP floor below the category floor**: prompt "bump `require.php` to `^8.4` (`^8.6` for `laravel-project`)?" The bump is ATOMIC with the type-perfect / symplify migration above — both successors need PHP `^8.4`.
 - **`phpstan.neon.dist` includes `vendor/hihaho/phpstan-rules/extension.neon`**: prompt "delete the include line?" `phpstan/extension-installer` already loads the file through the package's `extra.phpstan.includes`, and with both PHPStan does not run.
 - **larastan or phpstan-laravel + bare phpstan**: prompt to remove `phpstan/phpstan`.
-- **Both `larastan/larastan` and `calebdw/phpstan-laravel`**: ask which one to keep, and remove the other with `composer remove --dev`. Then make the parameters in `phpstan.neon.dist` match the one that stays.
+- **Both `larastan/larastan` and `calebdw/phpstan-laravel`**: ask which one to keep, and remove the other with `composer remove --dev`. In a hand-written config, then make the parameters in `phpstan.neon.dist` match the one that stays. The preset detects it.
 - **`composer.lock` NOT committed** (rare — Laravel convention is to commit it for apps): prompt to add to git.
 - **Two managed blocks in `.gitattributes`**: same as upgrade-laravel-package.md.
 - **Inline `@php(...)` directive in Blade**: prompt, then rewrite each hit as a `@php ... @endphp` block — one statement per line, each ending in `;`. Apply MISSING files copies `InlinePhpDirectiveTest` earlier in this phase, and the suite stays red until every hit is rewritten — do both in the same pass. Then run `php artisan test --filter=InlinePhpDirective`.

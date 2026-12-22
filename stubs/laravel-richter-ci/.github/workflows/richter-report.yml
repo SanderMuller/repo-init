@@ -1,0 +1,131 @@
+name: richter-report
+
+# Advisory only. Every richter step ends in `|| true`, so a report that fails never
+# blocks a merge. Do not make this a required check.
+
+permissions: {}
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: richter-report-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    name: report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # sets the richter:* label
+    steps:
+      # A pull request without a backend change skips the install and the report.
+      - name: Detect backend changes
+        id: scope
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const prefixes = ['app/', 'bootstrap/', 'config/', 'routes/', 'resources/views/', 'database/'];
+            const exact = ['composer.json', 'composer.lock', '.github/workflows/richter-report.yml'];
+            const isBackend = path => !! path && (exact.includes(path) || prefixes.some(prefix => path.startsWith(prefix)));
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...context.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+            const backend = files.some(file => isBackend(file.filename) || isBackend(file.previous_filename));
+            core.setOutput('backend', backend ? 'true' : 'false');
+
+      # The full history holds the base commit, so the diff needs no other fetch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.scope.outputs.backend == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup PHP
+        if: steps.scope.outputs.backend == 'true'
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.6'
+          coverage: none
+
+      - name: Install composer dependencies
+        if: steps.scope.outputs.backend == 'true'
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      # richter boots the app, so the app needs an environment file.
+      - name: Prepare the environment
+        if: steps.scope.outputs.backend == 'true'
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Build the HTML report
+        if: steps.scope.outputs.backend == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: php artisan richter:detect-changes --base="$BASE_SHA" --html=richter-report.html || true
+
+      - name: Build the JSON report
+        if: steps.scope.outputs.backend == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: php artisan richter:detect-changes --base="$BASE_SHA" --json > richter-report.json || true
+
+      - name: Upload the HTML report
+        if: steps.scope.outputs.backend == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: richter-report
+          path: richter-report.html
+          if-no-files-found: warn
+
+      # Runs after a failed step too, so the pull request then gets richter:unknown.
+      - name: Set the richter label
+        if: ${{ ! cancelled() }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          BACKEND: ${{ steps.scope.outputs.backend }}
+        with:
+          script: |
+            const fs = require('fs');
+
+            // richter prints {"error": ...} when it fails, so check the hazards field
+            // and not only that the file parses.
+            let hazards = null;
+            try {
+              const report = JSON.parse(fs.readFileSync('richter-report.json', 'utf8'));
+              if (Array.isArray(report.hazards) && report.hazards.every(hazard => Number.isInteger(hazard?.tier))) {
+                hazards = report.hazards;
+              }
+            } catch (error) {
+              core.info(`No readable report: ${error.message}`);
+            }
+
+            let wanted = 'richter:unknown';
+            if (process.env.BACKEND === 'false') {
+              wanted = 'richter:no-backend';
+            } else if (process.env.BACKEND === 'true' && hazards !== null) {
+              wanted = `richter:tier-${Math.max(0, ...hazards.map(hazard => hazard.tier))}`;
+            }
+
+            const all = ['richter:tier-0', 'richter:tier-1', 'richter:tier-2', 'richter:tier-3', 'richter:no-backend', 'richter:unknown'];
+            const issue = { ...context.repo, issue_number: context.payload.pull_request.number };
+
+            try {
+              const { data } = await github.rest.issues.listLabelsOnIssue({ ...issue, per_page: 100 });
+              const current = data.map(label => label.name);
+              for (const name of current.filter(name => all.includes(name) && name !== wanted)) {
+                await github.rest.issues.removeLabel({ ...issue, name });
+              }
+              if (! current.includes(wanted)) {
+                await github.rest.issues.addLabels({ ...issue, labels: [wanted] });
+              }
+            } catch (error) {
+              core.warning(`Could not set the richter label: ${error.message}`);
+            }

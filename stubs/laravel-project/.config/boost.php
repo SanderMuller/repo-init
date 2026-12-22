@@ -48,6 +48,7 @@ return BoostConfig::configure()
     ])
     ->withAllowedVendors([
         'sandermuller/boost-skills',
+        'sandermuller/richter',
     ])
     ->withTags(['voice', Tag::Laravel__SKILL_TAGS__])
     ->withRemoteSkills([

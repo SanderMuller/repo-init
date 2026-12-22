@@ -29,7 +29,8 @@ Check each expected path. If absent, mark MISSING and add to the report.
 - [ ] `.config/boost.php` (boost-core agent config — pins claude-code / copilot / codex; canonical location, boost-core ≥ 0.17). A legacy root `boost.php` does NOT satisfy this — see NON-CANONICAL findings (it is flagged as drift to migrate).
 - [ ] `.mcp.json`
 - [ ] `pint.json`
-- [ ] `phpstan.neon.dist`
+- [ ] `phpstan.neon.dist` (a hand-written `phpstan.neon` counts as present)
+- [ ] `phpstan.php` — only when the repo uses `sandermuller/phpstan-preset`
 - [ ] `phpstan-baseline.neon`
 - [ ] `rector.php`
 - [ ] `phpunit.xml` (if test-framework=phpunit) OR `tests/Pest.php` (if pest)
@@ -79,16 +80,11 @@ From `$REPO_INIT_HOME/references/shared-dev-deps.md` (universal):
 
 - [ ] `laravel/pao`
 - [ ] `laravel/pint`
-- [ ] `phpstan/extension-installer`
-- [ ] `phpstan/phpstan-strict-rules`
-- [ ] `phpstan/phpstan-deprecation-rules`
 - [ ] `phpstan/phpstan-phpunit`
+- [ ] `sandermuller/phpstan-preset: ^2.4.2` — the shared PHPStan config. With the preset, none of the seven packages that it brings is MISSING, and a direct entry in `require-dev` is NON-CANONICAL (LOW) unless the repo pins it narrower on purpose. Without the preset, report it as MISSING (MEDIUM, DRIFT), and also give each of the seven its own PRESENT/MISSING verdict (`tomasvotruba/type-coverage` at `^2.3`; `phpstan/phpstan` only when no other package brings it). See `$REPO_INIT_HOME/references/shared-dev-deps.md` "PHPStan preset dep".
 - [ ] `rector/rector`
 - [ ] `sandermuller/rector-preset: ^2.9.1` — the shared Rector config. Each preset release caps `rector/rector` at its own minor, so `^` moves both together. A `~X.Y.Z` constraint is NON-CANONICAL: it holds Rector on one minor. A caret below `^2.9.1` is NON-CANONICAL too: it lets a lowest-version install pick 2.9.0, which drops the Laravel sets on Rector 2.9.5 and later. Fix = `^2.9.1`, or `^X.Y` at the installed minor when that is higher. See `$REPO_INIT_HOME/references/rector-config.md`.
-- [ ] `spaze/phpstan-disallowed-calls`
-- [ ] `symplify/phpstan-rules: ^14.19` — a constraint that can resolve below 14.19 does NOT count (no error formatter before 14.11; the `modern` and `collections` switches below need 14.19). `phpstan.neon.dist` sets `parameters.symplify.<set>: false` for all ten default-on sets — any missing = NON-CANONICAL (HIGH: the constraint resolves 14.19+, so a missing set runs; a block that has the 14.17 eight but lacks `modern` and `collections` is the common case). See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules". `symplify/phpstan-extensions` anywhere = NON-CANONICAL, it is abandoned upstream and superseded. See `$REPO_INIT_HOME/references/shared-dev-deps.md` "Symplify formatter dep".
-- [ ] `tomasvotruba/cognitive-complexity`
-- [ ] `tomasvotruba/type-coverage: ^2.3` — `^2.2` does NOT satisfy the line (2.2.2 registers no `type_perfect` params). It bundles the abandoned `rector/type-perfect`, which must NOT be installed alongside it. See "Type-perfect dep".
+- [ ] `symplify/phpstan-rules: ^14.19` — a constraint that can resolve below 14.19 does NOT count (no error formatter before 14.11; the `modern` and `collections` switches below need 14.19). The preset turns the rule sets off. In a hand-written config, `phpstan.neon.dist` sets `parameters.symplify.<set>: false` for all ten default-on sets — any missing = NON-CANONICAL (HIGH: the constraint resolves 14.19+, so a missing set runs; a block that has the 14.17 eight but lacks `modern` and `collections` is the common case). See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules". `symplify/phpstan-extensions` anywhere = NON-CANONICAL, it is abandoned upstream and superseded. See `$REPO_INIT_HOME/references/shared-dev-deps.md` "Symplify formatter dep".
 - [ ] `nunomaduro/collision`
 - [ ] `orchestra/testbench`
 - [ ] `sandermuller/boost-skills` — canonical floor `^2.27.0`, the version that ships the voice guideline the always-on `voice` tag needs. A constraint that can resolve below 2.27.0 does NOT count: flag it NON-CANONICAL on its own, even when `'voice'` is already in `withTags([...])` (the tag is a silent no-op there). See the voice-tag finding below.
@@ -147,7 +143,7 @@ For each file present, look up its merge mode in `$REPO_INIT_HOME/references/upg
 - **`managed-block` files** (`.gitattributes`): diff only inside the `# >>> package-boost (managed) >>>` block. Flag OUTDATED if our entries inside the block drift from `$REPO_INIT_HOME/stubs/shared/.gitattributes` content (within its own block). Don't flag content outside the block.
 - **`append-only` files** (`.gitignore`): for each line in `$REPO_INIT_HOME/stubs/shared/.gitignore` not present in the target's `.gitignore`, flag MISSING-line. Never flag OUTDATED for extra lines (user-added).
 - **`merge-keys` files** (`composer.json`): walk each documented key — `scripts`, `extra.laravel.providers`, `config.allow-plugins`, `config.sort-packages`. For each expected key missing, flag MISSING-key. Don't flag whole-file diff.
-- **`notify-only` files** (`phpstan.neon.dist`, `rector.php`, `pint.json`, `phpstan-baseline.neon`): never auto-flag OUTDATED. Mention in the report under "Notes": "your phpstan.neon.dist has drifted from the stub — review manually if you want to align".
+- **`notify-only` files** (`phpstan.neon.dist`, `phpstan.php`, `rector.php`, `pint.json`, `phpstan-baseline.neon`): never auto-flag OUTDATED. Mention in the report under "Notes": "your phpstan.neon.dist has drifted from the stub — review manually if you want to align".
 
 ## NON-CANONICAL findings
 
@@ -156,10 +152,12 @@ For each file present, look up its merge mode in `$REPO_INIT_HOME/references/upg
 - [ ] **`run-tests.yml` tests a Laravel major the repo cannot install** (HIGH severity): the matrix has `laravel: '12.*'` cells while `illuminate/*` excludes Laravel 12 (for example `^13.0`) or the repo uses Pest 5. Those jobs cannot resolve, even when the file matches the stub. Flag NON-CANONICAL. See `$REPO_INIT_HOME/references/version-defaults.md` "Laravel majors in the CI matrix".
 - [ ] **Pest below `^5.0`** (HIGH severity, applies only when the repo uses Pest): canonical Pest is `pestphp/pest: ^5.0` with every `pestphp/*` plugin on `^5.0`. Pest 5 requires PHP `^8.4` and PHPUnit 13, so the fix is ATOMIC — raise `require.php` to `^8.4`, raise `pestphp/*` to `^5.0`, and apply the canonical dep set in the same pass — REMOVE `rector/type-perfect`, and SET `tomasvotruba/type-coverage: ^2.3` and `symplify/phpstan-rules: ^14.19` (those two are the mandatory replacements, never dropped). Also drop every matrix cell below the repo's floor from `run-tests.yml`. See `$REPO_INIT_HOME/references/version-defaults.md` "Pest" and the matching `upgrade-<category>.md`.
 - [ ] **`mrpunyapal/rector-pest` in `require-dev`** (MEDIUM severity): replaced by the first-party `pestphp/pest-plugin-rector: ^5.0`. Companion finding: `rector.php` importing `RectorPest\Set\PestSetList` or using `PestSetList::PEST_CODE_QUALITY` / `PEST_CHAIN` / `PEST_LARAVEL`. Canonical is `use Pest\Rector\Set\PestSetList;` with the single set `PestSetList::CODING_STYLE`.
-- [ ] **`phpstan.neon.dist` registers no Symplify rule** (MEDIUM severity, DRIFT): the canonical config turns the `symplify/phpstan-rules` rule sets off (`parameters.symplify`) and registers a hand-picked list instead. Flag NON-CANONICAL when the `rules:` block is missing or short of the canonical list. Fix = add the block from `$REPO_INIT_HOME/references/phpstan-config.md` → "Symplify rules".
-- [ ] **`type_coverage.constant` below 100** (LOW severity, DRIFT): the canonical `phpstan.neon.dist` runs every `type_coverage` dial at 100, constants included. Both reference apps do too. Flag NON-CANONICAL; fix = `constant: 100`, then baseline what the repo cannot reach yet.
-- [ ] **`type_perfect` missing `narrow_param: true`** (LOW severity, DRIFT): the canonical block is `null_over_false`, `narrow_return` and `narrow_param`, all `true`. `no_mixed` stays absent on purpose — it rejects `mixed` a framework or PSR interface forces on an implementer. Flag NON-CANONICAL; fix = add the one line.
-- [ ] **`phpstan.neon.dist` declares `phpVersion:`** (LOW severity, DRIFT): PHPStan 2 derives the analysed version range from `composer.json` `require.php` whenever `phpVersion` is null, so a declared value only adds a second source that can drift. Flag NON-CANONICAL; fix = delete the key and let `require.php` decide. See `$REPO_INIT_HOME/references/phpstan-config.md` → "PHP version".
+- [ ] **The PHPStan config does not use `sandermuller/phpstan-preset`** (MEDIUM severity, DRIFT): `phpstan.neon.dist` holds the rules and parameters itself, instead of an include of a `phpstan.php` that returns `Preset::package()`. Flag NON-CANONICAL; fix = offer the migration in the upgrade phase. A repo on the preset skips each finding marked "hand-written config only". See `$REPO_INIT_HOME/references/phpstan-config.md` "Move to the preset".
+- [ ] **`phpstan.php` on the preset is not clean** (LOW severity, DRIFT; HIGH for the first item, because PHPStan then does not read the config): a tracked `phpstan.neon` sits next to `phpstan.neon.dist`; `phpstan.php` does not end with `->build()`; it repeats a preset default; or the cache key in `phpstan.yml` does not name `phpstan.php`. Flag each one.
+- [ ] **`phpstan.neon.dist` registers no Symplify rule** (MEDIUM severity, DRIFT; hand-written config only): the canonical config turns the `symplify/phpstan-rules` rule sets off (`parameters.symplify`) and registers a hand-picked list instead. Flag NON-CANONICAL when the `rules:` block is missing or short of the canonical list. Fix = add the block from `$REPO_INIT_HOME/references/phpstan-config.md` → "Symplify rules".
+- [ ] **`type_coverage.constant` below 100** (LOW severity, DRIFT; hand-written config only): the canonical `phpstan.neon.dist` runs every `type_coverage` dial at 100, constants included. Both reference apps do too. Flag NON-CANONICAL; fix = `constant: 100`, then baseline what the repo cannot reach yet.
+- [ ] **`type_perfect` missing `narrow_param: true`** (LOW severity, DRIFT; hand-written config only): the canonical block is `null_over_false`, `narrow_return` and `narrow_param`, all `true`. `no_mixed` stays absent on purpose — it rejects `mixed` a framework or PSR interface forces on an implementer. Flag NON-CANONICAL; fix = add the one line.
+- [ ] **The PHPStan config sets `phpVersion`** (LOW severity, DRIFT): PHPStan 2 derives the analysed version range from `composer.json` `require.php` whenever `phpVersion` is null, so a declared value only adds a second source that can drift. Flag NON-CANONICAL; fix = delete the key and let `require.php` decide. See `$REPO_INIT_HOME/references/phpstan-config.md` → "PHP version".
 - [ ] **`.cache` not excluded in the IDE project model** (LOW severity, ADVISORY, report only): PhpStorm indexes `.cache/` (the PHPStan and Rector cache) unless the module marks it excluded. repo-init NEVER writes under `.idea/` — see `$REPO_INIT_HOME/checklists/per-category-never-touch.md`. Report it and leave the fix to the user: right-click `.cache` → Mark Directory as → Excluded, which adds an `<excludeFolder>` to `.idea/<project>.iml`. Skip the check entirely when no `.idea/` directory exists.
 - [ ] **`rector.php` does not use `sandermuller/rector-preset`** (MEDIUM severity, DRIFT): the config starts from `RectorConfig::configure()` instead of `Preset::package()`. The preset owns the cache, the parallel workers, the prepared sets, the shared skips, the paths, the composer-based sets and the extension sets, so the hand-written findings below can come back with each Rector release. Flag NON-CANONICAL; fix = offer the migration in the upgrade phase. A repo on the preset skips the hand-written findings below — the preset covers them; check only that it calls `withPhpSets()` and does not call `withPreparedSets()` or `withCache()` again. See `$REPO_INIT_HOME/references/rector-config.md`.
 - [ ] **Laravel Rector sets dropped** (MEDIUM severity, DRIFT; only without the standalone `driftingly/rector-laravel`, and when `rector.php` does not list the five `LaravelSetList` sets itself): the installed `rector/rector` is 2.9.4 or older, or `sandermuller/rector-preset` is 2.9.0 or older. No Laravel set runs then, and nothing reports it. Fix = "Move to the bundled copy" in `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled". With current versions, the preset still adds the sets only when `extra.laravel` in `composer.json` lists `providers` or `aliases`. For a package without them, ask whether its code always runs inside Laravel. If yes and `rector.php` does not list the sets, flag it. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
@@ -224,9 +222,9 @@ MISSING (HIGH):
     - illuminate/contracts
   Dev deps (5):
     - laravel/pao
-    - rector/type-perfect
-    - tomasvotruba/cognitive-complexity
-    - spaze/phpstan-disallowed-calls
+    - symplify/phpstan-rules
+    - phpstan/phpstan-phpunit
+    - sandermuller/phpstan-preset
     - sandermuller/package-boost-laravel
 
 OUTDATED (MEDIUM):

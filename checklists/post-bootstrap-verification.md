@@ -6,7 +6,7 @@ Run after every bootstrap phase. If anything is red, stop and report to the user
 
 `skill-bundle` ships pure-markdown skills and no PHP source, so several checks below — written for code-bearing categories — do NOT apply and would false-fail. For a `skill-bundle` target, **skip**:
 
-- **File presence**: `.mcp.json`, `phpstan-baseline.neon`, `phpstan.neon.dist`, `rector.php`, `phpunit.xml` / `tests/Pest.php`, `run-tests.yml`, and the `phpstan.yml` / `rector-check.yml` workflows are NOT expected (only `pint-check.yml` + `zizmor.yml` + `update-changelog.yml` ship).
+- **File presence**: `.mcp.json`, `phpstan-baseline.neon`, `phpstan.neon.dist`, `phpstan.php`, `rector.php`, `phpunit.xml` / `tests/Pest.php`, `run-tests.yml`, and the `phpstan.yml` / `rector-check.yml` workflows are NOT expected (only `pint-check.yml` + `zizmor.yml` + `update-changelog.yml` ship).
 - **Tooling smoke tests**: only `vendor/bin/pint --test` applies — there is no phpstan / rector / pest.
 - **Larastan vs phpstan**: neither is installed — skip the section entirely.
 
@@ -34,7 +34,8 @@ Still applies to `skill-bundle`: Composer integrity (it is a library — lockfil
 - [ ] Category-specific `.github/workflows/run-tests.yml` present.
 - [ ] Every action is pinned to a full commit SHA: the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" prints nothing.
 - [ ] `composer.json` present with substituted placeholders (no `__VENDOR__` / `__PACKAGE__` strings left).
-- [ ] `phpstan.neon.dist` + `rector.php` present.
+- [ ] `phpstan.neon.dist` + `phpstan.php` + `rector.php` present.
+- [ ] `laravel-project` only: `config/richter.php` present, and `.mcp.json` has a `richter` server.
 
 ## Placeholder substitution
 
@@ -71,7 +72,7 @@ composer show --direct | grep -E '^(larastan/larastan|calebdw/phpstan-laravel|ph
 ```
 
 - [ ] Laravel categories: only `larastan/larastan` or `calebdw/phpstan-laravel` listed, not both (and NOT bare `phpstan/phpstan`).
-- [ ] Framework-agnostic categories: only `phpstan/phpstan` listed (NOT `larastan/larastan`). A Laravel-aware `phpstan-extension` lists `phpstan/phpstan` (in `require`) and one of the two Laravel packages.
+- [ ] Framework-agnostic categories: none of the three listed, because `sandermuller/phpstan-preset` brings `phpstan/phpstan`. `phpstan-extension` lists `phpstan/phpstan` (in `require`). A Laravel-aware `phpstan-extension` lists `phpstan/phpstan` (in `require`) and one of the two Laravel packages.
 - [ ] Any other combination: violation of `references/phpstan-config.md` §exclusivity. Remove the wrong one: `composer remove --dev <wrong-one>`.
 
 ## Git state

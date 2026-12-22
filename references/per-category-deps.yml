@@ -9,16 +9,15 @@ shared:
     require-dev:
       - laravel/pao
       - laravel/pint
-      - phpstan/extension-installer
-      - phpstan/phpstan-strict-rules
-      - phpstan/phpstan-deprecation-rules
       - phpstan/phpstan-phpunit
+      # Brings phpstan/phpstan, phpstan/extension-installer, phpstan-strict-rules,
+      # phpstan-deprecation-rules, spaze/phpstan-disallowed-calls, cognitive-complexity
+      # and type-coverage, so none of them is listed here. See shared-dev-deps.md
+      # "PHPStan preset dep". rector/type-perfect must NOT be installed: it conflicts.
+      - "sandermuller/phpstan-preset: ^2.4.2"  # the shared PHPStan config that every stub phpstan.php calls; major.minor follow PHPStan (see phpstan-config.md)
       - rector/rector
       - "sandermuller/rector-preset: ^2.9.1"  # the shared Rector config that every stub rector.php calls; each release caps rector/rector at its own minor (see rector-config.md)
-      - spaze/phpstan-disallowed-calls
       - "symplify/phpstan-rules: ^14.19"  # requires PHP ^8.4; supersedes the abandoned symplify/phpstan-extensions (see shared-dev-deps.md "Symplify formatter dep")
-      - tomasvotruba/cognitive-complexity
-      - "tomasvotruba/type-coverage: ^2.3"  # bundles the abandoned rector/type-perfect; ^2.2 is NOT acceptable (2.2.2 registers no type_perfect params). rector/type-perfect must NOT be installed alongside it — see shared-dev-deps.md "Type-perfect dep"
       - nunomaduro/collision
       - orchestra/testbench
       - sandermuller/boost-skills  # the boost-skills skill library; synced via boost-core. Canonical floor ^2.27.0 (ships the voice guideline the always-on `voice` tag needs). skill-bundle hand-lists it (consumes-shared-dev-deps: false).
@@ -82,7 +81,8 @@ categories:
         - laravel/pail
         - laravel/tinker
         - "sandermuller/project-boost-laravel: ^1.5"  # Laravel-application boost-family member; pulls boost-core transitively. Takes over the agent-file fan-out from laravel/boost and reads .config/boost.php (remote skills — see references/remote-skills.md)
-        - "hihaho/phpstan-rules: ^4.0.1"  # phpstan/extension-installer loads extension.neon; the stub includes named-argument-manifest.neon by hand and sets the rule parameters (see phpstan-config.md "hihaho/phpstan-rules")
+        - "hihaho/phpstan-rules: ^4.4"  # phpstan/extension-installer loads extension.neon; the preset sets the rule parameters (see phpstan-config.md "hihaho/phpstan-rules")
+        - "sandermuller/richter: ^0.92"  # change-impact reports and affected tests for agents (see laravel-richter.md)
         - "hihaho/rector-rules: ^1.7.3"  # 1.7.2 and older use webmozart/assert but do not require it. Preset::app() adds HihahoSetList::ALL; the stub configures six rules by hand (see rector-config.md "hihaho/rector-rules wiring")
         - "sandermuller/laravel-fluent-validation-phpstan: ^0.5.1"  # phpstan/extension-installer loads it
         - "sandermuller/laravel-fluent-validation-rector: ^1.21.1"  # Preset::app() adds ALL, POLISH and SIMPLIFY; the stub adds RULE_SET, SCHEMA and VALIDATED_INPUT
@@ -131,7 +131,6 @@ categories:
     mandatory:
       require: []
       require-dev:
-        - phpstan/phpstan
         - stolt/php-lean
         - sandermuller/package-boost-php  # framework-agnostic boost umbrella; pulls boost-core transitively
     optional: {}
@@ -151,11 +150,8 @@ categories:
         require:
           - "illuminate/support: __LARAVEL_VERSIONS__"
         require-dev:
-          - larastan/larastan  # REPLACES phpstan/phpstan when this opt-in fires
-        replaces-in-require-dev:
-          - phpstan/phpstan
-    shared-exclusions:
-      - phpstan/phpstan  # because added to require
+          - larastan/larastan  # next to phpstan/phpstan in require
+    shared-exclusions: []
     shared-stub-skip:
       - .mcp.json  # shared stub runs `vendor/bin/testbench boost:mcp`; no testbench MCP here
 

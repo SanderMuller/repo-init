@@ -30,7 +30,7 @@ project adds its configured rules and its own skips to the result.
 The preset sets up, in both presets:
 
 - `withCache()` with `.cache/rector`, and the container cache in
-  `.cache/phpstan` (the `tmpDir` of the canonical `phpstan.neon.dist`). It
+  `.cache/phpstan` (the `tmpDir` of the canonical PHPStan config). It
   creates that directory, so the stub needs no `mkdir` line.
 - CPU-aware `withParallel()`, `withMemoryLimit('3G')`, `withImportNames()`,
   `withAttributesSets()` and `withFluentCallNewLine()`.
@@ -296,10 +296,9 @@ carry the skip. Remove it from an app on 1.1.0 or later.
 ### The named-argument manifest
 
 `NamedArgumentFromManifestRector` names arguments that only a larastan-equipped
-PHPStan run can resolve. The stub `phpstan.neon.dist` includes
-`vendor/hihaho/phpstan-rules/named-argument-manifest.neon` and sets
-`namedArgumentManifest.outputPath: .config/named-arguments-manifest.json`, so
-every PHPStan run writes the manifest. `rector.php` reads the same path. Run
+PHPStan run can resolve. `Preset::app()` from `sandermuller/phpstan-preset` includes
+`vendor/hihaho/phpstan-rules/named-argument-manifest.neon` and writes to
+`.config/named-arguments-manifest.json`, so every PHPStan run writes the manifest. `rector.php` reads the same path. Run
 PHPStan before Rector (`composer qa` runs Rector first, so run `composer phpstan`
 once after a change that adds a call). Commit the manifest: the Rector check in
 CI reads it, and CI does not run PHPStan first. A missing manifest is a no-op.

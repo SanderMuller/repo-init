@@ -32,7 +32,7 @@ The `^8.4` floor is also what drops the two abandoned packages earlier canon car
 
 `pestphp/pest-plugin-rector` is first-party and replaces `mrpunyapal/rector-pest` — that package targets Pest 4 idioms and is not part of the canonical set any more.
 
-`pestphp/pest-plugin-phpstan` registers itself through `phpstan/extension-installer` (its `extra.phpstan.includes` names `extension.neon`), so `phpstan.neon.dist` needs no include line.
+`pestphp/pest-plugin-phpstan` registers itself through `phpstan/extension-installer` (its `extra.phpstan.includes` names `extension.neon`), so the PHPStan config needs no include line.
 
 `pestphp/pest-plugin-agent` adds `vendor/bin/pest --agent='<php snippet>'`, which runs a snippet inside the test environment. It is a tool for agents, not for the suite.
 

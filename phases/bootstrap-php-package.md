@@ -40,11 +40,12 @@ Also verify file content has no literal `__VENDOR__` / `__PACKAGE__` / etc. plac
 
 For each file under `$REPO_INIT_HOME/stubs/php-package/`:
 
-- `composer.json` — substitute placeholders. Note: `type: library`, no `illuminate/*` in require, `phpstan/phpstan` (NOT `larastan/larastan`) in require-dev. The stub ships the canonical dep set: `pestphp/*: ^5.0`, `symplify/phpstan-rules: ^14.19`, `tomasvotruba/type-coverage: ^2.3`, and NO `rector/type-perfect` (keeping type-perfect alongside type-coverage >= 2.3 double-registers `MethodNodeAnalyser` and PHPStan aborts at boot). The set is unconditional — the `^8.4` floor is what every package category now takes. If `php` is above `8.4`, raise every lower PHP version in `.github/workflows/` to it and remove each matrix cell that is then a duplicate (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows"). See `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep".
+- `composer.json` — substitute placeholders. Note: `type: library`, no `illuminate/*` in require, `sandermuller/phpstan-preset` in require-dev, which brings `phpstan/phpstan` (NOT `larastan/larastan`). The stub ships the canonical dep set: `pestphp/*: ^5.0`, `symplify/phpstan-rules: ^14.19`, `sandermuller/phpstan-preset: ^2.4.2` (it brings PHPStan and its other extensions), and NO `rector/type-perfect` (the preset conflicts with it). The set is unconditional — the floor of every package category meets it. If `php` is above `8.4`, raise every lower PHP version in `.github/workflows/` to it and remove each matrix cell that is then a duplicate (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows"). See `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep".
 - `.lpv` — php-lean glob-pattern file (no placeholders).
 - `PUBLIC_API.md` — substitute placeholders.
 - `src/__PACKAGE_STUDLY__.php` — copy + substitute file name.
-- `phpstan.neon.dist`, `rector.php` — copy + substitute `__PHP_VERSION_NEON__`.
+- `phpstan.neon.dist`, `phpstan.php` — copy. `phpstan.php` calls `Preset::package()` from `sandermuller/phpstan-preset`. See `$REPO_INIT_HOME/references/phpstan-config.md`.
+- `rector.php` — copy + substitute `__PHP_VERSION_NEON__`.
 - `.github/workflows/run-tests.yml` — copy (4-cell PHP-only matrix on PHP 8.4, 8.5 and 8.6, no Laravel axis; for a higher `php` see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
 
 ### 4. Compose test-framework variant
@@ -81,7 +82,7 @@ From `$REPO_INIT_HOME/references/per-category-deps.md#php-package`:
 
 **MANDATORY:**
 
-- `phpstan/phpstan` (NOT `larastan/larastan` — this is framework-agnostic; never both per `references/phpstan-config.md` §exclusivity)
+- NOT `larastan/larastan` — this is framework-agnostic. `sandermuller/phpstan-preset` brings `phpstan/phpstan`.
 - `stolt/php-lean`
 
 **Plus shared deps** (`$REPO_INIT_HOME/references/shared-dev-deps.md`).

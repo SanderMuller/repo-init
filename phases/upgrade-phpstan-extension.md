@@ -30,6 +30,8 @@ The merge-keys step later is then a no-op for these keys. See `$REPO_INIT_HOME/r
 
 ## Apply MISSING files
 
+Skip `phpstan.php` and `phpstan.neon.dist` here: "Migrate the PHPStan config to the preset" below writes both.
+
 Stubs from `$REPO_INIT_HOME/stubs/<shared|phpstan-extension>/<path>`.
 
 `extension.neon` is the trickiest stub:
@@ -58,7 +60,7 @@ Why it matters: Pest 5 requires PHP `^8.4` and PHPUnit 13. So the PHP floor bump
 2. Raise `pestphp/pest` and every `pestphp/*` plugin to `^5.0`.
 3. Replace `mrpunyapal/rector-pest` with `pestphp/pest-plugin-rector: ^5.0`, and add `pestphp/pest-plugin-phpstan: ^5.0` + `pestphp/pest-plugin-agent: ^5.0`.
 4. If the target carries `stolt/lean-package-validator`, replace it with `stolt/php-lean: ^0.9.3` in this `composer.json` pass, so step 7 does not resolve the old validator next to PHPUnit 13. "Migrate to `stolt/php-lean`" below finishes the change.
-5. Apply the PHP >= 8.4 dep set in the same `composer.json` pass: remove `rector/type-perfect`, set `tomasvotruba/type-coverage: ^2.3`, and replace `symplify/phpstan-extensions: ^12.0` with `symplify/phpstan-rules: ^14.19`. In the same pass, add the `parameters.symplify` block from the stub `phpstan.neon.dist` (all ten sets `false`); 14.19 turns every set on without it. A block that lacks only `modern` and `collections` gets those two keys. A repo that already has `symplify/phpstan-rules: ^14.17` and no `phpstan-extensions` still takes the symplify part of this step: raise the constraint to `^14.19` and add the two keys, because 14.19 already resolves and runs `ForbiddenTraitRule` on every trait. See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules".
+5. Apply the PHP >= 8.4 dep set in the same `composer.json` pass: remove `rector/type-perfect`, set `tomasvotruba/type-coverage: ^2.3`, and replace `symplify/phpstan-extensions: ^12.0` with `symplify/phpstan-rules: ^14.19`. In the same pass, add the `parameters.symplify` block from `$REPO_INIT_HOME/references/phpstan-config.md` "Hand-written config" (all ten sets `false`) when `phpstan.neon.dist` does not use the preset; 14.19 turns every set on without it. A block that lacks only `modern` and `collections` gets those two keys. A repo that already has `symplify/phpstan-rules: ^14.17` and no `phpstan-extensions` still takes the symplify part of this step: raise the constraint to `^14.19` and add the two keys, because 14.19 already resolves and runs `ForbiddenTraitRule` on every trait. See `$REPO_INIT_HOME/references/phpstan-config.md` "Symplify rules".
 6. If the target carries `orchestra/testbench`, change the constraint to `^11.0`; for a Laravel package category also drop every Laravel 12 / testbench 10 cell from `run-tests.yml` — Pest 5 needs `symfony/process: ^8.1` and testbench 10 pins `^7.2`. Leave the runtime `illuminate/*` range alone.
 7. Run one resolution: `composer update`.
 
@@ -99,7 +101,7 @@ composer require --dev tomasvotruba/type-coverage:^2.3
 
 `--no-update` makes the first command a pure `composer.json` edit — nothing is installed or removed until the `require` runs, so `vendor/` never holds both packages at once. Equivalently: hand-edit both `require-dev` lines, then one `composer update rector/type-perfect tomasvotruba/type-coverage`. **Never** run a plain `composer remove --dev rector/type-perfect` first: that resolves immediately, and with `tomasvotruba/type-coverage` still `< 2.3` it leaves `parameters.type_perfect:` in `phpstan.neon.dist` unregistered — PHPStan then fails boot the other way (`Unexpected item 'parameters › type_perfect'`).
 
-Leave `phpstan.neon.dist`'s `parameters.type_perfect:` block alone — `tomasvotruba/type-coverage: ^2.3` registers those params.
+In a hand-written config, leave the `parameters.type_perfect:` block alone — `tomasvotruba/type-coverage: ^2.3` registers those params.
 
 A repo below the `^8.4` floor cannot take this migration: both successors require PHP `^8.4`. Bump `require.php` in the same pass — see `$REPO_INIT_HOME/references/version-defaults.md` "PHP".
 
@@ -124,7 +126,9 @@ Expect exactly one line: `tomasvotruba/type-coverage` at `2.3.x`, and no `rector
 
 ## Apply MISSING dev deps
 
-Single `composer require --dev <list>`. Shared list MINUS bare `phpstan/phpstan` (per §5.1.1 — it's in `require`). Plus:
+**Not in this batch:** `sandermuller/phpstan-preset` and the packages it brings. "Migrate the PHPStan config to the preset" below adds them. Ask that question now. When the user accepts, run steps 1 and 2 of its procedure before this batch, because a raised rule package can add findings.
+
+Single `composer require --dev <list>`. Shared list, without bare `phpstan/phpstan` (it's in `require`). Plus:
 
 - `phpunit/phpunit` (canonical for phpstan-extension)
 - `nikic/php-parser`
@@ -135,6 +139,14 @@ If Laravel-aware opt-in:
 - `larastan/larastan` (REPLACES bare `phpstan/phpstan` in `require-dev` — but since `phpstan/phpstan` is in `require` for this category anyway, this only means "add larastan, don't add bare phpstan to require-dev"). If `phpstan/phpstan` is somehow in `require-dev`, remove it (`composer remove --dev phpstan/phpstan`) before adding larastan. Skip larastan when `calebdw/phpstan-laravel` is installed: it takes the same place.
 
 On failure, consult `references/composer-failure-modes.md`.
+
+## Migrate the PHPStan config to the preset (prompted)
+
+When `phpstan.php` already returns `Preset::package()...->build()` and `phpstan.neon.dist` includes it, only fix what the audit flagged: see `$REPO_INIT_HOME/references/phpstan-config.md` "Clean up a repo on the preset". Otherwise this runs after "Apply MISSING dev deps", and before the `rector.php` steps.
+
+Ask first, and show the diff: `phpstan.neon.dist` is notify-only. Then follow `$REPO_INIT_HOME/references/phpstan-config.md` "Move to the preset", with `Preset::package()` and the stub `stubs/phpstan-extension/phpstan.php`. That procedure also adds `sandermuller/phpstan-preset` and removes the packages that it brings. Keep `phpstan/phpstan` in `require`.
+
+When the user declines, follow "When the user declines" in the same reference. Record the choice in the report.
 
 ## Migrate `rector.php` to the preset (prompted)
 
