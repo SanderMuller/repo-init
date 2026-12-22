@@ -79,7 +79,7 @@ Trigger: the target uses Pest and `pestphp/pest` can resolve below `5.0`. Skip t
 
 Why it matters: Pest 5 requires PHP `^8.4` and PHPUnit 13. So the PHP floor bump, the plugin bumps, and the PHP >= 8.4 dep set are one change — a partial move leaves `composer update` unresolvable.
 
-1. Raise `require.php` to `^8.5` in `composer.json` — `laravel-project` floors at the newest stable PHP, not the package floor (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP").
+1. Raise `require.php` to `^8.6` in `composer.json` — `laravel-project` floors at the newest stable PHP, not the package floor (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP").
 2. Raise `pestphp/pest` and every `pestphp/*` plugin to `^5.0`.
 3. Replace `mrpunyapal/rector-pest` with `pestphp/pest-plugin-rector: ^5.0`, and add `pestphp/pest-plugin-phpstan: ^5.0` + `pestphp/pest-plugin-agent: ^5.0`.
 4. If the target carries `stolt/lean-package-validator`, replace it with `stolt/php-lean: ^0.9.3` in this `composer.json` pass, so step 7 does not resolve the old validator next to PHPUnit 13. "Migrate to `stolt/php-lean`" below finishes the change.
@@ -231,7 +231,7 @@ Don't touch `extra.laravel.providers` for laravel-project — Laravel uses `extr
 - **PHPUnit cache findings** (if `test-framework=phpunit`): apply `$REPO_INIT_HOME/references/phpunit-config.md` Upgrade-actions section — set `cacheDirectory=".cache/phpunit"`, `rm -rf .phpunit.cache`, `git rm -r --cached .phpunit.cache` if previously committed.
 - **CI path filter drift — `phpstan.yml` missing `composer.json` / `composer.lock`**: insert both lines under the `push.paths` and `pull_request.paths` blocks in `.github/workflows/phpstan.yml`.
 - **`.gitattributes` missing `.ai/ export-ignore`**: insert `.ai/ export-ignore` line after `.agents/ export-ignore` inside the `# >>> package-boost (managed) >>>` block.
-- **PHP floor below the category floor**: prompt "bump `require.php` to `^8.4` (`^8.5` for `laravel-project`)?" The bump is ATOMIC with the type-perfect / symplify migration above — both successors need PHP `^8.4`.
+- **PHP floor below the category floor**: prompt "bump `require.php` to `^8.5` (`^8.6` for `laravel-project`)?" The bump is ATOMIC with the type-perfect / symplify migration above — both successors need PHP `^8.4`.
 - **`phpstan.neon.dist` includes `vendor/hihaho/phpstan-rules/extension.neon`**: prompt "delete the include line?" `phpstan/extension-installer` already loads the file through the package's `extra.phpstan.includes`, and with both PHPStan does not run.
 - **larastan or phpstan-laravel + bare phpstan**: prompt to remove `phpstan/phpstan`.
 - **Both `larastan/larastan` and `calebdw/phpstan-laravel`**: ask which one to keep, and remove the other with `composer remove --dev`. Then make the parameters in `phpstan.neon.dist` match the one that stays.

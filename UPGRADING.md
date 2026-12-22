@@ -20,6 +20,16 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.29.x → 1.30.0 (PHP 8.6)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` on each repo.
+
+- **Both PHP floors move up one minor, because PHP 8.6 is stable.** `laravel-project` is now `^8.6` and every package category is `^8.5`. `--php=` accepts `8.5` and `8.6`. The audit flags an existing `^8.4` package as NON-CANONICAL. Keep `^8.4` in a package whose consumers still need it.
+- **The package stubs test PHP 8.5 and 8.6.** The matrix has one `8.6` cell next to the two floor cells.
+- **PHPStan can analyse for PHP 8.6.** The range in `references/phpstan-config.md` is updated for PHPStan 2.4.
+
+---
+
 ## 1.28.x → 1.29.0 (actions pinned to a commit SHA)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` and `upgrade` on each repo.
