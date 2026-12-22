@@ -12,7 +12,7 @@ What each category adds on top of the shared list (`shared-dev-deps.md`). Split 
 | `laravel-package` | `larastan/larastan`, `laravel/boost`, `sandermuller/package-boost-laravel` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
 | `php-package` | `stolt/php-lean: ^0.9.3`, `sandermuller/package-boost-php` | (no `illuminate/*`) |
 | `phpstan-extension` | `sandermuller/package-boost-php` | `phpstan/phpstan: ^2` |
-| `rector-extension` | `sandermuller/package-boost-php` (minus `rector/rector` per §5.1.1) | `rector/rector: ^2`, `symplify/rule-doc-generator-contracts: ^11.2` |
+| `rector-extension` | `sandermuller/package-boost-php` (minus `rector/rector` per §5.1.1) | `rector/rector: ^2.6`, `symplify/rule-doc-generator-contracts: ^11.2` |
 | `composer-plugin` | `composer/composer: ^2.6`, `sandermuller/package-boost-php` | `composer-plugin-api: ^2.6` (and optionally `composer-runtime-api: ^2.2`) |
 | `skill-bundle` | `laravel/pint`, `sandermuller/boost-skills`, `stolt/php-lean` | `sandermuller/boost-core` (runtime) |
 

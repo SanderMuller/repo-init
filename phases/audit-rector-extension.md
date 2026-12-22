@@ -28,7 +28,8 @@ Verify detection per `$REPO_INIT_HOME/references/detection-rules.md`: target has
 
 From `$REPO_INIT_HOME/references/per-category-deps.md#rector-extension` MANDATORY:
 
-- [ ] `rector/rector: ^2` (in `require`, not `require-dev` — per §5.1.1 exclusion)
+- [ ] `rector/rector: ^2.6` (in `require`, not `require-dev` — per §5.1.1 exclusion). A higher floor is PRESENT. A lower floor is PRESENT only when a CI cell installs that Rector and passes; otherwise NON-CANONICAL (LOW severity).
+- [ ] The `prefer-lowest` cell of `run-tests.yml` tests the `rector/rector` floor (LOW severity): it removes `sandermuller/rector-preset` and `sandermuller/phpstan-preset` before the install, as the stub does. Without that step the preset installs a newer Rector. Flag NON-CANONICAL when the step is missing and the floor is below the Rector that the preset requires.
 - [ ] `symplify/rule-doc-generator-contracts`
 
 OPTIONAL (Laravel-aware):

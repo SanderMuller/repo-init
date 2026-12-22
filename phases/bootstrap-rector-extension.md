@@ -43,12 +43,12 @@ For each file under `$REPO_INIT_HOME/stubs/shared/`, copy to cwd. Substitute pla
 
 For each file under `$REPO_INIT_HOME/stubs/rector-extension/`:
 
-- `composer.json` — substitute placeholders. Note: `type: rector-extension`, `extra.rector.includes: ["config/config.php"]`, `rector/rector: ^2` in `require` (NOT `require-dev` — per `references/shared-dev-deps.md` §5.1.1 exclusion), `symplify/rule-doc-generator-contracts` in `require`, `rector/extension-installer` in `allow-plugins`. The stub ships the canonical PHPStan dep set — `symplify/phpstan-rules: ^14.19`, `sandermuller/phpstan-preset: ^2.4.3` (it brings PHPStan and its other extensions), and NO `rector/type-perfect` (the preset conflicts with it). That set is the same on every accepted floor; see `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep". The stub is PHPUnit-flavoured. With `test-framework=pest` the test deps swap: add `pestphp/pest: ^5.0` + `pest-plugin-arch` + `pest-plugin-rector` + `pest-plugin-phpstan` + `pest-plugin-agent` (all `^5.0`), remove `phpunit/phpunit`, add `pestphp/pest-plugin: true` to `config.allow-plugins`, copy `tests/Pest.php`, set `orchestra/testbench: ^11.0`, and change the last step of `run-tests.yml` from `vendor/bin/phpunit` to `vendor/bin/pest --ci`. If `php` is above `8.4`, raise every lower PHP version in `.github/workflows/` to it and remove each matrix cell that is then a duplicate (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
+- `composer.json` — substitute placeholders. Note: `type: rector-extension`, `extra.rector.includes: ["config/config.php"]`, `rector/rector: ^2.6` in `require` (NOT `require-dev` — per `references/shared-dev-deps.md` §5.1.1 exclusion), `symplify/rule-doc-generator-contracts` in `require`, `rector/extension-installer` in `allow-plugins`. The stub ships the canonical PHPStan dep set — `symplify/phpstan-rules: ^14.19`, `sandermuller/phpstan-preset: ^2.4.3` (it brings PHPStan and its other extensions), and NO `rector/type-perfect` (the preset conflicts with it). That set is the same on every accepted floor; see `references/shared-dev-deps.md` "Symplify formatter dep" and "Type-perfect dep". The stub is PHPUnit-flavoured. With `test-framework=pest` the test deps swap: add `pestphp/pest: ^5.0` + `pest-plugin-arch` + `pest-plugin-rector` + `pest-plugin-phpstan` + `pest-plugin-agent` (all `^5.0`), remove `phpunit/phpunit`, add `pestphp/pest-plugin: true` to `config.allow-plugins`, copy `tests/Pest.php`, set `orchestra/testbench: ^11.0`, and change the last step of `run-tests.yml` from `vendor/bin/phpunit` to `vendor/bin/pest --ci`. If `php` is above `8.4`, raise every lower PHP version in `.github/workflows/` to it and remove each matrix cell that is then a duplicate (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
 - `config/config.php` — copy (already has `RectorConfig::configure()->withRules([])` skeleton).
 - `src/Rector/.gitkeep`, `tests/Rector/.gitkeep` — copy.
 - `phpstan.neon.dist`, `phpstan.php` — copy. `phpstan.php` calls `Preset::package()` from `sandermuller/phpstan-preset`. See `$REPO_INIT_HOME/references/phpstan-config.md`.
 - `rector.php` — copy + substitute `__PHP_VERSION_NEON__`. The rector.php calls `Preset::package()`, which scans `config/` when it exists — the extension's own config/config.php is non-trivial PHP.
-- `.github/workflows/run-tests.yml` — copy.
+- `.github/workflows/run-tests.yml` — copy. Keep the step that removes the two presets from the `prefer-lowest` cell: `sandermuller/rector-preset` requires a newer Rector than `^2.6`, so without the step no cell tests that floor.
 
 ### 4. Run `composer install`
 
@@ -66,7 +66,7 @@ From `$REPO_INIT_HOME/references/per-category-deps.md#rector-extension`:
 
 **MANDATORY (runtime — these are already in the stub `composer.json`'s `require` block, installed by step 5):**
 
-- `rector/rector: ^2`
+- `rector/rector: ^2.6`
 - `symplify/rule-doc-generator-contracts: ^11.2` — rule documentation contract.
 
 **MANDATORY (dev — added via `composer require --dev`):**
