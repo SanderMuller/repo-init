@@ -339,7 +339,6 @@ The document also lists three **sub-flags** the agent records (informational, ma
 ```
 laravel/pao
 laravel/pint
-phpstan/phpstan-phpunit
 rector/rector
 sandermuller/phpstan-preset
 symplify/phpstan-rules
@@ -352,7 +351,7 @@ orchestra/testbench
 
 `symplify/phpstan-rules: ^14.19` is unconditional. 14.11 absorbed the abandoned `symplify/phpstan-extensions`, including the `symplify` error formatter, and requires PHP ^8.4 — which every floor now meets. It also ships the opt-in rules that `sandermuller/phpstan-preset` registers. See `references/shared-dev-deps.md` and `references/phpstan-config.md`.
 
-`sandermuller/phpstan-preset: ^2.4.2` brings PHPStan, `phpstan/extension-installer`, the strict and deprecation rules, disallowed-calls, cognitive-complexity and type-coverage. `rector/type-perfect` is gone. type-coverage 2.3.0 (PHP ^8.4) absorbed the abandoned type-perfect, and installing both double-registers `MethodNodeAnalyser`, so PHPStan aborts at boot. See `references/shared-dev-deps.md` "Type-perfect dep".
+`sandermuller/phpstan-preset: ^2.4.3` brings PHPStan, `phpstan/extension-installer`, the strict and deprecation rules, the PHPUnit and Mockery extensions, disallowed-calls, cognitive-complexity and type-coverage. `rector/type-perfect` is gone. type-coverage 2.3.0 (PHP ^8.4) absorbed the abandoned type-perfect, and installing both double-registers `MethodNodeAnalyser`, so PHPStan aborts at boot. See `references/shared-dev-deps.md` "Type-perfect dep".
 
 ### 5.1.1 Per-category exclusions from the shared list
 

@@ -9,12 +9,11 @@ shared:
     require-dev:
       - laravel/pao
       - laravel/pint
-      - phpstan/phpstan-phpunit
       # Brings phpstan/phpstan, phpstan/extension-installer, phpstan-strict-rules,
-      # phpstan-deprecation-rules, spaze/phpstan-disallowed-calls, cognitive-complexity
-      # and type-coverage, so none of them is listed here. See shared-dev-deps.md
+      # phpstan-deprecation-rules, phpstan-phpunit, phpstan-mockery,
+      # spaze/phpstan-disallowed-calls, cognitive-complexity and type-coverage, so none of them is listed here. See shared-dev-deps.md
       # "PHPStan preset dep". rector/type-perfect must NOT be installed: it conflicts.
-      - "sandermuller/phpstan-preset: ^2.4.2"  # the shared PHPStan config that every stub phpstan.php calls; major.minor follow PHPStan (see phpstan-config.md)
+      - "sandermuller/phpstan-preset: ^2.4.3"  # the shared PHPStan config that every stub phpstan.php calls; major.minor follow PHPStan (see phpstan-config.md)
       - rector/rector
       - "sandermuller/rector-preset: ^2.9.1"  # the shared Rector config that every stub rector.php calls; each release caps rector/rector at its own minor (see rector-config.md)
       - "symplify/phpstan-rules: ^14.19"  # requires PHP ^8.4; supersedes the abandoned symplify/phpstan-extensions (see shared-dev-deps.md "Symplify formatter dep")
