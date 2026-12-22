@@ -24,12 +24,12 @@ Composer lists the conflict. Common causes:
 
 **Symptom**: `composer require -W` cannot resolve. The output has lines such as `laravel/fortify is locked to version v1.45.0 and an update of this package was not requested`, next to conflicts between `symfony/*` versions.
 
-**Cause**: `-W` also updates the dependencies of the packages that you name. Their new versions can conflict with a package that stays locked. For example, `symfony/http-kernel` 8.2.2 conflicts with `symfony/serializer` 8.2.1.
+**Cause**: `-W` also updates the dependencies of the packages that you name. `-m` (`--minimal-changes`) limits that to the changes that Composer needs, but it does not prevent this failure. The new versions can conflict with a package that stays locked. For example, `symfony/http-kernel` 8.2.2 conflicts with `symfony/serializer` 8.2.1.
 
 **Resolution playbook**:
 
 - Run the same command without `-W`, and name each package that must change, with its new constraint. This changes the least.
-- When a dependency must move too, run the `composer require` with `--no-update`. Then run `composer update -W <the same packages> "symfony/*"`. This updates more packages, so show the user the list first.
+- When a dependency must move too, run the `composer require` with `--no-update`. Then run `composer update -W -m <the same packages> "symfony/*"`. This updates more packages, so show the user the list first. On Composer below 2.11, leave out `-m` here: it had a bug with wildcard names.
 
 ## Package not found
 

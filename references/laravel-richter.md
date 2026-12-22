@@ -26,8 +26,8 @@ Related: `phases/bootstrap-laravel-project.md`, `phases/audit-laravel-project.md
 ## Dependency
 
 Use `composer require --dev "sandermuller/richter:^0.92"`. When a locked package blocks
-it, for example an older `laramint/laravel-brain`, run it again with `-W`. When `-W`
-fails too, see `composer-failure-modes.md` "`-W` fails on locked packages".
+it, for example an older `laramint/laravel-brain`, run it again with `-W -m`. When
+that fails too, see `composer-failure-modes.md` "`-W` fails on locked packages".
 
 - The caret on a 0.x version allows patch releases of 0.92 only. Raise the
   constraint by hand for a new minor, and read its release notes first.
