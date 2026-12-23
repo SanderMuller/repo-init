@@ -25,9 +25,18 @@ the jobs failed or waited for a runner for months, and no pull request came.
 
 Start from `stubs/shared/.github/dependabot.yml`. It covers Composer and GitHub Actions.
 
-- **`cooldown.default-days: 7`** on every ecosystem. The GitHub default is 3 days. Most
-  known attacks were found within a week, and the zizmor job reports a value below 7.
-  The longer wait rarely delays a known fix: see "Why 7 days is safe".
+- **`cooldown.default-days: 7`** on every ecosystem. Most malicious releases are found
+  within hours, so 7 days leaves a margin for the slow cases (see "Why 7 days"). 3 days,
+  the GitHub default, is the accepted minimum. The zizmor job reports a value below 7, so
+  a repo that chooses 3 also adds this rule to the `rules:` in `.github/zizmor.yml`:
+
+  ```yaml
+  rules:
+    dependabot-cooldown:
+      config:
+        days: 3
+  ```
+
 - **`interval: "weekly"`**. An update then arrives 7 to 14 days after its release. An
   application may use `daily`, which makes that 7 to 8 days.
 - **An `npm` entry** when the repo has a `package.json` with dependencies. Use one entry
@@ -130,9 +139,22 @@ that the security path does not work. Find the cause in the job log:
 - **An indirect dependency can stay vulnerable.** Dependabot cannot fix one when its
   parent package must change too. Run `composer audit` and update by hand.
 
-## Why 7 days is safe
+## Why 7 days
 
-A cooldown costs something only when a fix is released and its advisory is not public yet,
+How fast a malicious release is found, in 21 npm and PyPI attacks from 2025 and 2026:
+
+| Within | First public alert (21) | Removed from the registry (17 with a known time) |
+|---|---|---|
+| 1 hour | 52% | 6% |
+| 24 hours | 95% | 94% |
+| 3 days | 95% | 100% |
+
+The sample favours attacks that were found quickly. We found no such data for Composer. So
+3 days stops nearly as many attacks as 7. The extra days cover a few slower cases, for
+example PyTorch `torchtriton` (about 5 days). No cooldown of this size stops a backdoor
+that stays hidden for weeks, such as xz-utils.
+
+The extra days cost little. A cooldown costs something only when a fix is released and its advisory is not public yet,
 because after that the security path takes over. Measured on 2026-12-23, for the newest
 advisories with a known fix:
 
@@ -173,5 +195,7 @@ This is advice for the user's own machine. Do not set it without a request.
 - [GitHub: malware alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-malware-alerts)
 - [GitHub: Dependabot updates stopped](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-updates-stopped)
 - [cooldowns.dev](https://cooldowns.dev/)
+- [RavenStash: detection and removal times](https://ravenstash.com/blog/minimum-release-age/)
+- [Dani Akash: 21 incidents and their exposure](https://daniakash.com/posts/simplest-supply-chain-defense/)
 - [zizmor audits](https://docs.zizmor.sh/audits/)
 - [Composer `policy` config](https://getcomposer.org/doc/06-config.md#policy)

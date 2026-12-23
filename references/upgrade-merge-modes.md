@@ -21,7 +21,7 @@ Exception for every workflow file below: a full commit SHA and release comment o
 - `.github/workflows/phpstan.yml`, `.github/workflows/pint-check.yml`, `.github/workflows/rector-check.yml` — exception: `php-version:` equal to a higher floor is correct, not OUTDATED (see `version-defaults.md` "PHP version in CI workflows")
 - `.github/workflows/cache-prune.yml`
 - `.github/workflows/zizmor.yml`
-- `.github/zizmor.yml`
+- `.github/zizmor.yml` — exception: keep a `dependabot-cooldown` rule with `days: 3` or more (see `dependabot.md`)
 - `.github/workflows/update-changelog.yml`
 - `.github/scripts/prepend-changelog.sh`
 - `.github/dependabot.yml` — exception: never replace a file that exists. Add the missing entries and cooldowns, and keep the extra ecosystems, directories, groups, `ignore` rules and strategies. Those extras, and a `daily` interval in an application, are correct, not OUTDATED (see `dependabot.md`)
