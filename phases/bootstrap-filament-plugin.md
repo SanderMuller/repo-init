@@ -80,6 +80,7 @@ Next:
 - Consumers install via `composer require {vendor}/{name}` then register on a panel:
     $panel->plugin({Namespace}\{__PACKAGE_STUDLY__}ServiceProvider::make());
 - Set up the GitHub remote: `gh repo create {vendor}/{name} --public --source=. --remote=origin --push`.
+- After the push, turn on Dependabot alerts and security updates (`references/dependabot.md` "Repository settings"). Then check that its first jobs succeed ("Check that it works"). Without this, a security fix does not arrive on time.
 - Run `composer qa` to confirm baseline.
 
 For audit / upgrade later, use phases/audit-laravel-package.md and phases/upgrade-laravel-package.md

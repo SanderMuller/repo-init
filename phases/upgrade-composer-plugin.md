@@ -178,6 +178,7 @@ Same logic as upgrade-php-package.md — apply each file's mode from `$REPO_INIT
 ## Apply NON-CANONICAL fixes (each prompted)
 
 - **GitHub Action not pinned to a full commit SHA**: pin every `uses:` line as `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" describes. Do all workflows in one pass: the stub `.github/zizmor.yml` no longer turns `unpinned-uses` off, so one tag that is left fails the zizmor job.
+- **Dependabot setup incomplete**: add the missing entries and cooldowns to `.github/dependabot.yml` as `$REPO_INIT_HOME/references/dependabot.md` describes, and keep what the repo added. Ask before you remove a group, and before you turn on a repository setting. For jobs that fail or are cancelled, use the table in "Check that it works".
 - **`sandermuller/rector-preset` on a `~X.Y.Z` constraint, or a caret below `^2.9.1`**: change it to `^2.9.1`, or to `^X.Y` at the installed minor when that is higher (for example `~2.8.1`, `~2.9.0` and `^2.9` all become `^2.9.1`), then run `composer update sandermuller/rector-preset rector/rector`. Each preset release caps `rector/rector` at its own minor, so the caret is safe, and later Rector minors arrive with the preset.
 - **`extra.class` missing**: insert per MISSING files step.
 - **`extra.class` points to a nonexistent class**: surface to user — either create the class file (offer to copy from stub) or fix the FQCN to match an existing class.

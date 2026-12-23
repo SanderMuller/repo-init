@@ -130,6 +130,7 @@ Next:
 - Implement your first class in src/{__PACKAGE_STUDLY__}.php.
 - Write your first test in tests/.
 - Set up the GitHub remote: `gh repo create {vendor}/{name} --public --source=. --remote=origin --push`.
+- After the push, turn on Dependabot alerts and security updates (`references/dependabot.md` "Repository settings"). Then check that its first jobs succeed ("Check that it works"). Without this, a security fix does not arrive on time.
 - Run `composer qa` to confirm baseline passes (including validate-gitattributes).
 
 Want to run an audit next (`phases/audit-php-package.md`), or are you done?

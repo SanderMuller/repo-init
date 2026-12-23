@@ -110,6 +110,7 @@ Next:
 - Register it in extension.neon under `services:`.
 - Write a test in tests/Rules/. Place the fixture (the PHP code your rule should flag) under tests/Rules/stubs/.
 - Set up the GitHub remote: `gh repo create {vendor}/{name} --public --source=. --remote=origin --push`.
+- After the push, turn on Dependabot alerts and security updates (`references/dependabot.md` "Repository settings"). Then check that its first jobs succeed ("Check that it works"). Without this, a security fix does not arrive on time.
 - Run `composer test` (PHPUnit) and `composer phpstan-simplified`.
 
 Want to run an audit next (`phases/audit-phpstan-extension.md`), or are you done?

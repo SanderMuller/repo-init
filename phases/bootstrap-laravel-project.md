@@ -144,6 +144,7 @@ Likely conflicts:
 - `phpunit.xml` — already present from Laravel. **Skip ours** (Laravel's is more app-appropriate).
 - `tests/Pest.php` — skip unless user opted into Pest in step 5.
 - `.github/workflows/` — Laravel may have its own (`tests.yml`, etc.); ours adds `phpstan.yml`, `pint-check.yml`, `rector-check.yml`, `cache-prune.yml`, `zizmor.yml`, `update-changelog.yml`, plus the `.github/zizmor.yml` rule config. Pin any action in Laravel's own workflows that has a tag (`$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins"). Different filenames → no conflict; just add. Then set `php-version: '8.6'` in `phpstan.yml`, `pint-check.yml` and `rector-check.yml`: the shared stubs pin `8.4`, and this category is always `^8.6` (see `$REPO_INIT_HOME/references/version-defaults.md` "PHP version in CI workflows").
+- `.github/dependabot.yml` — copy the shared stub, then add the `npm` entry from `$REPO_INIT_HOME/references/dependabot.md`, because Laravel ships a `package.json`.
 - `.mcp.json` — `laravel/boost` writes this on install. If absent (user opted out of Boost), copy ours.
 - `LICENSE` — **skip; do not copy.** The shared stub is the MIT licence, and an application is proprietary (`"license": "proprietary"`, set in step 5). `laravel new` ships no licence file. If the target already has an open-source `LICENSE` (an earlier scaffold copied the MIT stub, or repo-new 1.2.x wrote it), prompt to delete it. If `README.md` links to `LICENSE` or says this project is open source, prompt to update that text too. The stock Laravel README line about the framework's own MIT licence is not a claim about the project.
 - `.config/boost.php` — **skip the shared one.** It is package-flavoured (package umbrellas in the allowlist, agents without Cursor). `laravel-project` copies its own `stubs/laravel-project/.config/boost.php` in step 7.
@@ -260,6 +261,7 @@ Next:
 - Run `php artisan migrate` to set up the database.
 - Run `composer dev` to start the dev server (or `php artisan serve` for just the web app).
 - Set up the GitHub remote — ask the user whether `--public` or `--private` first (Laravel apps are commonly private but not always): `gh repo create {vendor}/{name} --public|--private --source=. --remote=origin --push`.
+- After the push, turn on Dependabot alerts and security updates (`references/dependabot.md` "Repository settings"). Then check that its first jobs succeed ("Check that it works"). Without this, a security fix does not arrive on time.
 - Run `composer qa` to confirm baseline passes.
 - Optional: add the richter report workflow for pull requests (`references/laravel-richter.md` "CI workflow").
 - Run `composer phpstan` before `composer rector` after a change: PHPStan writes the named-argument manifest that Rector reads. Commit `.config/named-arguments-manifest.json`.

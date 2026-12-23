@@ -21,10 +21,10 @@ Exception for every workflow file below: a full commit SHA and release comment o
 - `.github/workflows/phpstan.yml`, `.github/workflows/pint-check.yml`, `.github/workflows/rector-check.yml` — exception: `php-version:` equal to a higher floor is correct, not OUTDATED (see `version-defaults.md` "PHP version in CI workflows")
 - `.github/workflows/cache-prune.yml`
 - `.github/workflows/zizmor.yml`
-- `.github/zizmor.yml`
+- `.github/zizmor.yml` — exception: keep a `dependabot-cooldown` rule with `days: 3` or more (see `dependabot.md`)
 - `.github/workflows/update-changelog.yml`
 - `.github/scripts/prepend-changelog.sh`
-- `.github/dependabot.yml`
+- `.github/dependabot.yml` — exception: never replace a file that exists. Add the missing entries and cooldowns, and keep the extra ecosystems, directories, groups, `ignore` rules and strategies. Those extras, and a `daily` interval in an application, are correct, not OUTDATED (see `dependabot.md`)
 - `tests/Pest.php` (pest-only; replaced when test-framework is pest)
 - `phpunit.xml` (phpunit-only)
 - Category-specific run-tests workflows: `.github/workflows/run-tests.yml` — exception: a matrix aligned to the repo's `require.php` floor (cells below the floor removed, e.g. only `8.5` and `8.6` cells on a `^8.5` floor) is correct, not OUTDATED; the package stubs ship `8.4`, `8.5` and `8.6` cells and `laravel-project` ships `8.6`. A matrix without Laravel majors the repo cannot install is also correct (see `version-defaults.md` "Laravel majors in the CI matrix"). A test step that matches the repo's test framework is also correct: `vendor/bin/pest --ci` for Pest, `vendor/bin/phpunit` for PHPUnit, whichever runner the stub ships
