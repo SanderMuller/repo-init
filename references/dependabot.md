@@ -52,18 +52,30 @@ Start from `stubs/shared/.github/dependabot.yml`. It covers Composer and GitHub 
         default-days: 7
   ```
 
-- **`registries`** when `composer.json` or `package.json` uses a private source, for
-  example Laravel Nova or Flux. Without it, every Composer job can fail, also for public
-  packages. Put the credentials in Dependabot secrets, not in Actions secrets.
+- **`registries`** for every other package source in `composer.json` or `package.json`, for
+  example Laravel Nova or Flux. Dependabot blocks each host that is not declared, so
+  without it the Composer jobs fail, also for public packages. Declare a public
+  source too. Dependabot rejects a `composer-repository` without a `username` and a
+  `password`, and the password must come from a Dependabot secret, not an Actions secret.
 
   ```yaml
   registries:
     nova:
       type: composer-repository
       url: https://nova.laravel.com
-      username: ${{secrets.NOVA_USERNAME}}
-      password: ${{secrets.NOVA_LICENSE_KEY}}
+      username: public
+      password: ${{secrets.NOVA_PASSWORD}}
+    flux-pro:
+      type: composer-repository
+      url: https://composer.fluxui.dev
+      username: ${{secrets.FLUX_USERNAME}}
+      password: ${{secrets.FLUX_LICENSE_KEY}}
   ```
+
+  The package list of Nova is public and accepts any login, so `NOVA_PASSWORD` can hold any
+  text. Flux answers `401` without a login. Add the secrets before the merge, because a
+  missing one fails the job with `Secret Not Found`. Without an active Nova subscription,
+  add an `ignore` rule for `laravel/nova` too: a newer version cannot be installed.
 
   Add `registries: "*"` to the `composer` entry too. A private package on GitHub Packages
   needs no entry: give the repo read access in the settings of that package.
@@ -120,9 +132,12 @@ that the security path does not work. Find the cause in the job log:
 | Job result | Cause | Fix |
 |---|---|---|
 | `cancelled` after 24 hours, no runner | "Runner type" is a labeled runner, and no runner has that label | Settings, "Advanced Security", "Runner type": "Standard GitHub runner". It uses no Actions minutes |
-| `private_source_authentication_failure` | no credentials for a private registry | add `registries` and the Dependabot secrets |
+| `private_source_authentication_failure`, with `egress not allowlisted <host>` in the log | `dependabot.yml` does not declare that host | add it to `registries` |
+| `private_source_authentication_failure`, without that line | no login, or a wrong one | add the Dependabot secrets |
+| `Secret Not Found` in the log | `dependabot.yml` names a Dependabot secret that does not exist | add the secret under Settings, "Secrets and variables", "Dependabot" |
 | `git_dependencies_not_reachable` | a private Git repo in `repositories` or `uses:` | give Dependabot access to that repo in the organization settings |
 | `security_update_not_possible` | a parent package blocks the fixed version | update or replace the parent by hand |
+| no new jobs for an ecosystem | GitHub pauses its schedule after 15 failures in a row | fix the cause, then start it again: change `dependabot.yml`, or use "Check for updates" on GitHub |
 | jobs pass, pull requests stay open | nobody merges them | agree with the user who merges security updates, and how fast |
 
 ## What this does not cover
@@ -191,6 +206,8 @@ This is advice for the user's own machine. Do not set it without a request.
 - [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)
 - [GitHub: the case for a cooldown](https://blog.github.com/security/supply-chain-security/the-case-for-a-cooldown-why-dependabot-now-waits-before-issuing-version-updates/)
 - [GitHub: Dependabot runner types](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/configure-on-github-hosted-runners)
+- [GitHub: blocked hosts](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/resolve-a-blocked-host)
+- [GitHub: pause after 15 failures](https://github.blog/changelog/2024-03-15-dependabot-will-now-pause-scheduled-jobs-after-15-failures/)
 - [GitHub: private registries](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/configure-access-to-private-registries)
 - [GitHub: malware alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-malware-alerts)
 - [GitHub: Dependabot updates stopped](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-updates-stopped)
