@@ -56,6 +56,8 @@ For each file under `$REPO_INIT_HOME/stubs/nova-tool/`:
 - `routes/inertia.php` — placeholder for tool routes (commented out in stub).
 - `resources/views/.gitkeep`, `resources/js/.gitkeep`, `resources/css/.gitkeep`, `dist/js/.gitkeep`, `dist/css/.gitkeep` — placeholders for tool assets.
 
+Then edit the `.github/dependabot.yml` that step 2 copied: add the `nova` entry under a top-level `registries`, and `registries: "*"` to the `composer` entry, as `$REPO_INIT_HOME/references/dependabot.md` describes. The stub `composer.json` declares the Nova repository, and without this entry every Dependabot Composer job fails.
+
 ### 4. Compose test-framework variant
 
 Same as `bootstrap-laravel-package.md` step 5.
@@ -107,6 +109,7 @@ Next:
         ];
     }
 - Set up the GitHub remote: `gh repo create {vendor}/{name} --public --source=. --remote=origin --push`.
+- Add the Dependabot secret `NOVA_PASSWORD` (`references/dependabot.md`, "registries"): `gh secret set NOVA_PASSWORD --app dependabot`. The Dependabot Composer jobs fail without it. If one ran before the secret existed, start it again with "Check for updates" on GitHub.
 - After the push, turn on Dependabot alerts and security updates (`references/dependabot.md` "Repository settings"). Then check that its first jobs succeed ("Check that it works"). Without this, a security fix does not arrive on time.
 
 For audit / upgrade later, use phases/audit-laravel-package.md and phases/upgrade-laravel-package.md.

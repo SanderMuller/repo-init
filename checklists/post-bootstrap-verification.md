@@ -34,6 +34,7 @@ Still applies to `skill-bundle`: Composer integrity (it is a library — lockfil
 - [ ] Category-specific `.github/workflows/run-tests.yml` present.
 - [ ] Every action is pinned to a full commit SHA: the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" prints nothing.
 - [ ] `.github/dependabot.yml` has an entry with `cooldown.default-days: 7` for every ecosystem the repo uses: Composer, GitHub Actions, and `npm` for each directory with a `package.json` that has dependencies (`$REPO_INIT_HOME/references/dependabot.md`).
+- [ ] Every package source in `composer.json` or `package.json` other than Packagist or npm has a `registries` entry in `.github/dependabot.yml` (for `nova-tool`: `nova`).
 - [ ] When the repo is already on GitHub: Dependabot alerts and security updates are on. Otherwise the "next steps" prompt names them.
 - [ ] `composer.json` present with substituted placeholders (no `__VENDOR__` / `__PACKAGE__` strings left).
 - [ ] `phpstan.neon.dist` + `phpstan.php` + `rector.php` present.
