@@ -138,7 +138,7 @@ To pin an action:
 1. Take the SHA from the stub when a stub uses the same action. Otherwise take a release of the major version that the workflow uses now, and run `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`. Use the tag of the release (`v7.0.1`), not a moving tag (`v7`), or Dependabot cannot read the version.
 2. Read `action.yml` at that SHA. With `using: composite`, each nested `uses:` needs a full SHA too, because the setting also stops a tag inside another action. When it has a tag, use a release that pins its own actions, or replace the action.
 
-`.github/dependabot.yml` updates the SHA and the comment together. The pins in a repo therefore differ from the stubs over time, and that is correct. To see if the setting is on, run `gh api repos/<owner>/<repo>/actions/permissions --jq .sha_pinning_required`.
+`.github/dependabot.yml` updates the SHA and the comment together, after its cooldown (see `dependabot.md`). The pins in a repo therefore differ from the stubs over time, and that is correct. To see if the setting is on, run `gh api repos/<owner>/<repo>/actions/permissions --jq .sha_pinning_required`.
 
 ## Composer plugin allowlist
 

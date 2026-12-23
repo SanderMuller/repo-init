@@ -112,6 +112,7 @@ Next:
 - Register it in config/config.php under `withRules([...])`.
 - Write a test in tests/Rector/. Use Rector's RectorTestCase to compare before/after fixtures.
 - Set up the GitHub remote: `gh repo create {vendor}/{name} --public --source=. --remote=origin --push`.
+- After the push, turn on Dependabot alerts and security updates (`references/dependabot.md` "Repository settings"). Then check that its first jobs succeed ("Check that it works"). Without this, a security fix does not arrive on time.
 - Run `composer qa` to confirm baseline passes.
 
 Want to run an audit next (`phases/audit-rector-extension.md`), or are you done?

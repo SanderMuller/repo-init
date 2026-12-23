@@ -70,9 +70,12 @@ Run after every upgrade phase. If anything is red, stop and report to the user b
 - [ ] `extra.rector.includes` references an existing `config/config.php` file.
 - [ ] `config.allow-plugins.rector/extension-installer` is `true`.
 
-## GitHub Actions
+## GitHub Actions and Dependabot
 
 - [ ] Every action is pinned to a full commit SHA: the command in `$REPO_INIT_HOME/references/version-defaults.md` "GitHub Actions pins" prints nothing.
+- [ ] `.github/dependabot.yml` has an entry with a cooldown of 7 days or more for every ecosystem the repo uses, and kept the entries the repo added (`$REPO_INIT_HOME/references/dependabot.md`).
+- [ ] Dependabot alerts and security updates are on and not paused, or the report to the user names the one that is off, paused or not readable.
+- [ ] The latest Dependabot jobs succeed, and no critical or high alert with a fix is open for more than a week (`$REPO_INIT_HOME/references/dependabot.md` "Check that it works"). Otherwise the report names the cause.
 
 ## Git state
 

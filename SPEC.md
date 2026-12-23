@@ -90,6 +90,7 @@ sandermuller/repo-init/
 │   ├── pest-vs-phpunit.md                        # When to use which (vendor-driven default)
 │   ├── gitattributes-managed-block.md            # Contract with package-boost's block
 │   ├── upgrade-merge-modes.md                    # Per-file merge mode (§9) — replace/managed-block/append-only/merge-keys/notify-only
+│   ├── dependabot.md                             # Cooldown, ecosystems, repository settings for security updates
 │   ├── composer-failure-modes.md                 # Common composer install/require failures + resolution playbook
 │   └── placeholder-rules.md                      # StudlyCase derivation + edge cases for §2 placeholders
 └── stubs/
@@ -693,7 +694,7 @@ Skip opted-out rows entirely.
 
 ## OUTDATED files
 For each file present, look up its **merge mode** in `references/upgrade-merge-modes.md` and apply the matching detector:
-- `replace` files (workflows, dependabot.yml, .editorconfig) — diff against stub; any difference is OUTDATED.
+- `replace` files (workflows, dependabot.yml, .editorconfig) — diff against stub; any difference is OUTDATED, except where the merge-mode reference lists an exception.
 - `managed-block` files (.gitattributes) — diff *only inside* the package-boost managed block; flag OUTDATED if our entries inside the block drift.
 - `append-only` files (.gitignore) — flag MISSING per line we expect but is absent. Never OUTDATED — extra lines are allowed.
 - `merge-keys` files (composer.json) — flag MISSING per key we expect, walking each documented section: `scripts`, `extra.laravel.providers`, `extra.phpstan.includes`, `extra.rector.includes`, `config.allow-plugins`, `config.sort-packages`, `autoload-dev.classmap` (per category — see §9 for the section-to-category map). Never OUTDATED for whole-file diff.
@@ -824,6 +825,7 @@ Brief summary of each reference file's purpose. Each is a flat markdown doc the 
 - `references/gitattributes-managed-block.md` — explains the package-boost managed block, why repo-init's stub appends to it rather than creating a second block, and the fallback if package-boost's block is absent.
 - `references/upgrade-merge-modes.md` — per-file merge mode declaration: `replace` / `managed-block` / `append-only` / `merge-keys` / `notify-only`. Audit + upgrade phases consult this so OUTDATED detection isn't a blunt whole-file diff (codex v3 #7).
 - `references/composer-failure-modes.md` — common composer-install / require failures (version conflict, package not found, conflicting deps, PHP-version-not-satisfied, transitive lock conflict) with the resolution playbook (re-prompt user for narrower constraints, fall back to per-package require, escalate to user). Cited from bootstrap step 8 and upgrade dep-application steps.
+- `references/dependabot.md` — the Dependabot setup: a 7-day cooldown for version updates, alerts and security updates that skip it, the `npm` entry, and the known gaps.
 - `references/placeholder-rules.md` — exact StudlyCase derivation rule, edge cases (digits, mixed case, hyphenated multi-word), examples for every placeholder in §2.
 - `references/laravel-security-canon.md` — §5.8. The security configuration canon for `laravel-project`: the four session-cookie flags as literals, `same_site`, the cookie name, HSTS, the `SecurityHeaders` middleware, `ApplicationIntegrityTest`, and the supporting `app` / `hashing` / `auth` / `cors` values. Records the deviations found in the reference apps.
 

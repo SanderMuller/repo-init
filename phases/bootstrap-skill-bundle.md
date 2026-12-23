@@ -85,6 +85,7 @@ Next:
 - Author your skills under resources/boost/skills/<skill-name>/SKILL.md.
 - Run `composer qa` to confirm the baseline passes.
 - Set up the GitHub remote: `gh repo create {vendor}/{name} --public --source=. --remote=origin --push`.
+- After the push, turn on Dependabot alerts and security updates (`references/dependabot.md` "Repository settings"). Then check that its first jobs succeed ("Check that it works"). Without this, a security fix does not arrive on time.
 
 Want to run an audit next (`phases/audit-skill-bundle.md`), or are you done?
 ```

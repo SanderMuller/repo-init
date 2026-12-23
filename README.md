@@ -19,7 +19,7 @@ Walks an AI agent (Claude Code, Cursor, GitHub Copilot, …) through **bootstrap
 - `.config/boost.php` — boost-core agent config, pinning Claude Code / Copilot / Codex (plus Cursor for `laravel-project`, which reads it through `sandermuller/project-boost-laravel`). The `.config/` layout is canonical (boost-core ≥ 0.17); the sync manifest lives at `.config/boost/`
 - Canonical remote skills in `withRemoteSkills()` for every category, pinned to a commit SHA: Cloudflare's [`security-audit`](https://github.com/cloudflare/security-audit-skill). See [`references/remote-skills.md`](references/remote-skills.md)
 - `sandermuller/boost-skills` (floor `^2.27.0`) — the shared dev-workflow skill library, added to `require-dev` + `.config/boost.php`; bootstrap interactively picks which skill tags (`php` / `frontend` / `github` / `jira`) to activate. The `voice` tag is always on and is not part of that pick — it ships the writing-voice guideline every repo in this setup uses
-- Shared `.github/workflows/{phpstan,pint-check,rector-check,cache-prune,zizmor,update-changelog}.yml` + `.github/zizmor.yml` (rule config) + `.github/scripts/prepend-changelog.sh` + per-category `run-tests.yml` + `dependabot.yml`
+- Shared `.github/workflows/{phpstan,pint-check,rector-check,cache-prune,zizmor,update-changelog}.yml` + `.github/zizmor.yml` (rule config) + `.github/scripts/prepend-changelog.sh` + per-category `run-tests.yml` + `dependabot.yml` (7-day cooldown; security fixes skip it, see [`references/dependabot.md`](references/dependabot.md))
 - `tests/Pest.php` (Pest 5, Tia engine on for local runs) or `phpunit.xml` — vendor-driven default. Pest 5 needs a PHP `^8.4` floor
 - `laravel-project` also gets the security canon — session-cookie flags as literals (`encrypt` / `secure` / `http_only` / `partitioned`), HSTS via `zae/strict-transport-security`, a `SecurityHeaders` middleware, and an `ApplicationIntegrityTest` that asserts the header contract. See [`references/laravel-security-canon.md`](references/laravel-security-canon.md)
 - `laravel-project` also gets a Blade rule — a `@php ... @endphp` block, never the inline `@php(...)` directive — as a `laravel/boost` rule in `.ai/rules/views.md`, enforced by `tests/Unit/Blade/InlinePhpDirectiveTest.php`
@@ -112,7 +112,7 @@ Highlights:
 
 - Single entry point — [`resources/boost/skills/repo-init/SKILL.md`](resources/boost/skills/repo-init/SKILL.md).
 - 23 self-contained phase playbooks under [`phases/`](phases/).
-- 21 reference docs under [`references/`](references/) (incl. machine-readable [`per-category-deps.yml`](references/per-category-deps.yml) and the [Laravel security canon](references/laravel-security-canon.md)).
+- 23 reference docs under [`references/`](references/) (incl. machine-readable [`per-category-deps.yml`](references/per-category-deps.yml) and the [Laravel security canon](references/laravel-security-canon.md)).
 - 5 checklists under [`checklists/`](checklists/).
 - 15 stub trees under [`stubs/`](stubs/) — `shared/` + 2 test-framework variants + the opt-in `laravel-local-sentry` and `laravel-richter-ci` + 10 categories (composer-plugin, filament-plugin, laravel-package, laravel-package-spatie, laravel-project, nova-tool, php-package, phpstan-extension, rector-extension, skill-bundle).
 
