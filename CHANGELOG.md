@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.32.0](https://github.com/sandermuller/repo-init/compare/1.31.1...1.32.0) - 2026-12-23
+
+### Added
+
+- Added a [Dependabot reference](https://github.com/SanderMuller/repo-init/blob/main/references/dependabot.md) with the setup, check commands and fixes for failed jobs (#32).
+- Added an audit check for Dependabot settings that are off, failing jobs, old alerts and missing entries (#32).
+- Added an `npm` entry to `dependabot.yml` in new Laravel projects (#32).
+- Added the Nova registry to `dependabot.yml` in new Nova tools. It needs a `NOVA_PASSWORD` Dependabot secret.
+
+### Changed
+
+- Changed the upgrade to add missing entries to `dependabot.yml` instead of replacing the file (#32).
+- Changed the bootstrap next steps to name the GitHub settings that security updates need (#32).
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.31.1...1.32.0>
+
 ## [1.31.1](https://github.com/sandermuller/repo-init/compare/1.31.0...1.31.1) - 2026-12-22
 
 ### Changed
