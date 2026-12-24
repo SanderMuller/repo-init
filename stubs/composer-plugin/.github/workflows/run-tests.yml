@@ -101,6 +101,7 @@ jobs:
         include:
           - { php: '8.5', stability: prefer-stable }
 
-    name: P${{ matrix.php }} - ${{ matrix.stability }}
+    # A skipped job shows its name without the matrix values, so this name has none.
+    name: Action update
 
     steps: *test-steps
