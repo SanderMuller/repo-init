@@ -47,7 +47,7 @@ bash .github/scripts/check-layout.sh
 python3 .github/scripts/check-rector-sync.py
 ```
 
-CI runs all of the above on every push + PR.
+CI runs all of the above on every pull request and on a push to `main`, when a file they check changed.
 
 ## Stub drift detection
 
