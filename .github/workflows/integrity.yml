@@ -132,9 +132,13 @@ jobs:
       - run: bash .github/scripts/check-yaml-validity.sh
 
   stub-composer-validity:
-    name: Stub composer.json validity
+    name: Stub composer.json validity (P${{ matrix.php }})
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5', '8.6']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -143,7 +147,7 @@ jobs:
       - name: Setup PHP + Composer
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           coverage: none
 
       - run: bash .github/scripts/check-stub-composer-validity.sh
