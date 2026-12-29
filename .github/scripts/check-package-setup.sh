@@ -33,16 +33,16 @@ new_repo() {
     git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
     cat > composer.json <<JSON
 {"name": "acme/fixture", "type": "project",
- "require": {"laravel/framework": "^13.0", "sandermuller/laravel-fluent-validation": "^1.0"},
- "require-dev": {"hihaho/phpstan-rules": "^4.4", "hihaho/rector-rules": "^1.8", "larastan/larastan": "^3.12", "sandermuller/boost-core": "^1.15",
-  "sandermuller/boost-pipeline": "^0.24", "sandermuller/boost-skills": "^2.74", "sandermuller/phpstan-preset": "^2.4", "sandermuller/rector-preset": "^2.9", "sandermuller/richter": "^0.92", "tomasvotruba/type-coverage": "^2.4"}}
+ "require": {"laravel/framework": "^13.0", "sentry/sentry-laravel": "^4.20", "sandermuller/laravel-fluent-validation": "^1.0"},
+ "require-dev": {"hihaho/phpstan-rules": "^4.4", "hihaho/rector-rules": "^1.8", "larastan/larastan": "^3.12", "sandermuller/boost-core": "^1.16",
+  "sandermuller/boost-pipeline": "^0.24", "sandermuller/boost-skills": "^2.75", "sandermuller/phpstan-preset": "^2.4", "sandermuller/rector-preset": "^2.9", "sandermuller/richter": "^0.92", "tomasvotruba/type-coverage": "^2.4"}}
 JSON
     cat > composer.lock <<JSON
-{"packages": [{"name": "laravel/framework", "version": "v13.40.0"}, {"name": "sandermuller/laravel-fluent-validation", "version": "$2"}],
+{"packages": [{"name": "laravel/framework", "version": "v13.40.0"}, {"name": "sentry/sentry-laravel", "version": "4.20.0"}, {"name": "sandermuller/laravel-fluent-validation", "version": "$2"}],
  "packages-dev": [
   {"name": "hihaho/phpstan-rules", "version": "4.4.0"}, {"name": "hihaho/rector-rules", "version": "1.8.0"},
-  {"name": "larastan/larastan", "version": "v3.16.0"}, {"name": "sandermuller/boost-core", "version": "1.15.2"},
-  {"name": "sandermuller/boost-pipeline", "version": "0.24.2"}, {"name": "sandermuller/boost-skills", "version": "2.74.0"},
+  {"name": "larastan/larastan", "version": "v3.16.0"}, {"name": "sandermuller/boost-core", "version": "1.16.0"},
+  {"name": "sandermuller/boost-pipeline", "version": "0.24.2"}, {"name": "sandermuller/boost-skills", "version": "2.75.0"},
   {"name": "sandermuller/phpstan-preset", "version": "2.4.7"}, {"name": "sandermuller/rector-preset", "version": "2.9.6"},
   {"name": "sandermuller/richter", "version": "0.92.13"}, {"name": "tomasvotruba/type-coverage", "version": "2.5.1"}]}
 JSON
@@ -74,7 +74,7 @@ expect() {
     done
 }
 
-IDS=(BOOST2 BOOST3 BOOST5 PIPE1 PIPE2 PIPE3 RICHTER2 RICHTER5 RICHTER12 RICHTER13 FLUENT1 FLUENT5 STAN1 STAN2 STAN3 STAN4 STAN5 STAN9 STAN10 STAN15 RECTOR1 RECTOR2 RECTOR5 RECTOR6 RECTOR7 RECTOR8)
+IDS=(BOOST2 BOOST3 BOOST5 BOOST15 PIPE1 PIPE2 PIPE3 RICHTER2 RICHTER5 RICHTER12 RICHTER13 FLUENT1 FLUENT5 STAN1 STAN2 STAN3 STAN4 STAN5 STAN9 STAN10 STAN15 RECTOR1 RECTOR2 RECTOR5 RECTOR6 RECTOR7 RECTOR8)
 
 echo "[check-package-setup] each planted problem is reported..."
 new_repo bad 1.55.0
@@ -83,7 +83,7 @@ cat > .config/boost.php <<'PHP'
 // 'rector' => true in a comment does not count.
 return BoostConfig::configure()
     ->withAllowedVendors(['sandermuller/boost-skills'])
-    ->withTags(['php', 'github'])
+    ->withTags(['php', 'github', 'sentry'])
     ->withConventions(['github' => ['default_base_branch' => 'develop']]);
 PHP
 cat > .config/pipeline.php <<'PHP'
@@ -153,7 +153,7 @@ cat > .config/boost.php <<'PHP'
 return BoostConfig::configure()
     ->withAllowedVendors(['sandermuller/boost-skills', 'sandermuller/laravel-fluent-validation', 'sandermuller/richter'])
     ->withTags(['php', Tag::Github])
-    ->withConventions(['quality' => ['rector' => true]]);
+    ->withConventions(['quality' => ['rector' => true], 'sentry' => ['organization' => 'acme', 'project' => 'fixture']]);
 PHP
 cat > .config/pipeline.php <<'PHP'
 <?php

@@ -61,6 +61,7 @@ Install the dependencies first. Without a lock file the version checks do not wo
 | `BOOST12` | Replace the branch by the commit SHA | |
 | `BOOST13` | `git rm --cached` the files. The next sync writes them again | The repo has a reason to commit them, such as a cloud agent without a sync step |
 | `BOOST14` | Start `CLAUDE.md` with a line `@AGENTS.md`. From boost-core 1.12 the guidelines are only in `AGENTS.md`. When `CLAUDE.md` is an old generated copy, replace all of it, after a check that nobody wrote in it by hand | |
+| `BOOST15` | Ask for the organization and the project; both are in the address of the project in Sentry. Raise `sandermuller/boost-core` to 1.16 or later, which fills convention values in subagents. Add `'sentry' => ['organization' => …, 'project' => …]` to `withConventions()` and the tag `sentry`, then sync. The tag adds the read-only `sentry-researcher` subagent, which searches only that project. It is another tag than `sentry-local`. In a subagent of the repo itself, write the `boost:conv` tokens without backticks: the sync does not fill in a value inside code | The repo has its own `sentry-researcher` in `.ai/subagents/` that names the project |
 
 A CI gate for the sync: run the real sync, then `git diff --exit-code -- AGENTS.md`,
 then `vendor/bin/boost validate --strict`, on the PHP minor that the team uses.

@@ -233,6 +233,10 @@ if ($boostFiles !== []) {
         && is_file('CLAUDE.md') && is_file('AGENTS.md') && preg_match('/^@AGENTS\.md/m', (string) file_get_contents('CLAUDE.md')) !== 1) {
         $report('BOOST14', 'FIX', 'MEDIUM', 'CLAUDE.md has no @AGENTS.md import, so Claude Code does not read the synced guidelines.');
     }
+
+    if ($has('sentry/sentry-laravel') && $boostSkills && $atLeast('sandermuller/boost-skills', '2.75.0') && $block($boost, 'sentry') === null) {
+        $report('BOOST15', 'ASK', 'MEDIUM', 'The app reports to Sentry, but no convention names its project: an agent has to guess where to search.');
+    }
 }
 
 if (is_file('.config/pipeline.php') && $has('sandermuller/boost-pipeline')) {
