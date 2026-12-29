@@ -96,6 +96,10 @@ For each file present, apply its merge mode from `$REPO_INIT_HOME/references/upg
 - [ ] Missing `validate-gitattributes` script in `composer.json`.
 - [ ] **README badge row MISSING or incomplete** (MEDIUM severity): the first 30 lines of `README.md` SHOULD carry the universal badges — Packagist version, Total Downloads, License — each on its own line, shields.io with `?style=flat-square`. A skill-bundle ships **no `run-tests.yml`** (it has no test suite), so a run-tests CI-status badge is NOT required — do not flag its absence; a `pint-check.yml` workflow badge is optional EXTRA. Flag only the three universal badges when absent.
 
+## Package setup
+
+- [ ] Run `php "$REPO_INIT_HOME/checklists/package-setup.php" .` and report each line with its ID and severity. It finds options of the installed `sandermuller/*` and `hihaho/*` packages that the repo does not use, or uses in a way that does nothing. Open the file behind a finding first, and leave it out when the "Not when" column of `$REPO_INIT_HOME/references/package-setup.md` applies. Report an `ASK` line as a question, not as drift.
+
 ## EXTRA findings
 
 Informational only. A skill-bundle that also ships a small helper `bin/` or a `tests/` arch suite is fine — don't flag.

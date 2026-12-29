@@ -31,6 +31,10 @@ Run after every upgrade phase. If anything is red, stop and report to the user b
 - [ ] **Rector dry-run clean**: `vendor/bin/rector process --dry-run` reports 0 changes (or only changes the user explicitly opted in to). If new rector rules were added via the upgrade, this may report changes — surface and ask user whether to apply. It also prints no `[WARNING]`, which `rector-check.yml` fails on. An agent runs it as `PAO_DISABLE=1 vendor/bin/rector process --dry-run`, because laravel/pao switches Rector to JSON output, which prints no warnings.
 - [ ] **Tests pass**: `vendor/bin/pest --ci` (or `vendor/bin/phpunit`) returns 0. After a Pest 4 → 5 migration, read the output for PHPUnit 13 deprecation or removal errors — they need a hand pass, not a Pest downgrade. If pre-existing test failures, mention but don't block — the upgrade isn't responsible for those.
 
+## Package setup
+
+- [ ] `php "$REPO_INIT_HOME/checklists/package-setup.php" .` prints no `FIX` line, or the report names the reason for each one that stays. Each `ASK` line has an answer from the user, or is in the report as open.
+
 ## Per-category extras
 
 ### `laravel-project`

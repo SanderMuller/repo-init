@@ -10,16 +10,16 @@ on:
       - main
     paths:
       - '**.php'
-      - 'phpstan.neon.dist'
-      - 'phpstan-baseline.neon'
+      - 'phpstan*'
+      - '**.stub'
       - 'composer.json'
       - 'composer.lock'
       - '.github/workflows/phpstan.yml'
   pull_request:
     paths:
       - '**.php'
-      - 'phpstan.neon.dist'
-      - 'phpstan-baseline.neon'
+      - 'phpstan*'
+      - '**.stub'
       - 'composer.json'
       - 'composer.lock'
       - '.github/workflows/phpstan.yml'

@@ -1,0 +1,218 @@
+#!/usr/bin/env bash
+# Package-setup check, in four parts:
+# 1. checklists/package-setup.php and references/package-setup.md have the same IDs.
+# 2. The script reports each planted problem in a fixture repo.
+# 3. The script reports nothing of that kind in a clean fixture repo.
+# 4. A repo made from the stubs of each package category gets no FIX finding.
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SCRIPT="$REPO_ROOT/checklists/package-setup.php"
+DOC="$REPO_ROOT/references/package-setup.md"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+EXIT_CODE=0
+
+grep -oE "report\('[A-Z]+[0-9]+'" "$SCRIPT" | grep -oE '[A-Z]+[0-9]+' | sort -u > "$WORK/script-ids"
+grep -E '^\| `' "$DOC" | cut -d'|' -f2 | grep -oE '[A-Z]+[0-9]+' | sort -u > "$WORK/doc-ids"
+
+echo "[check-package-setup] the script and the reference have the same IDs..."
+if ! diff "$WORK/script-ids" "$WORK/doc-ids"; then
+    echo "FAIL: '<' is only in the script, '>' is only in the reference"
+    EXIT_CODE=1
+fi
+
+# new_repo <name> <fluent-validation version>
+new_repo() {
+    mkdir -p "$WORK/$1/"{.config,.github/workflows,app/Models,app/Http/Requests,app/Jobs,config,database/factories,routes,tests}
+    cd "$WORK/$1"
+    git init -q -b main .
+    git remote add origin https://example.com/fixture.git
+    git update-ref refs/remotes/origin/main "$(git -c user.name=ci -c user.email=ci@example.com -c commit.gpgsign=false commit-tree "$(git hash-object -t tree -w /dev/null)" -m fixture)"
+    git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+    cat > composer.json <<JSON
+{"name": "acme/fixture", "type": "project",
+ "require": {"laravel/framework": "^13.0", "sentry/sentry-laravel": "^4.20", "sandermuller/laravel-fluent-validation": "^1.0"},
+ "require-dev": {"hihaho/phpstan-rules": "^4.4", "hihaho/rector-rules": "^1.8", "larastan/larastan": "^3.12", "sandermuller/boost-core": "^1.16",
+  "sandermuller/boost-pipeline": "^0.24", "sandermuller/boost-skills": "^2.75", "sandermuller/phpstan-preset": "^2.4", "sandermuller/rector-preset": "^2.9", "sandermuller/richter": "^0.92", "tomasvotruba/type-coverage": "^2.4"}}
+JSON
+    cat > composer.lock <<JSON
+{"packages": [{"name": "laravel/framework", "version": "v13.40.0"}, {"name": "sentry/sentry-laravel", "version": "4.20.0"}, {"name": "sandermuller/laravel-fluent-validation", "version": "$2"}],
+ "packages-dev": [
+  {"name": "hihaho/phpstan-rules", "version": "4.4.0"}, {"name": "hihaho/rector-rules", "version": "1.8.0"},
+  {"name": "larastan/larastan", "version": "v3.16.0"}, {"name": "sandermuller/boost-core", "version": "1.16.0"},
+  {"name": "sandermuller/boost-pipeline", "version": "0.24.2"}, {"name": "sandermuller/boost-skills", "version": "2.75.0"},
+  {"name": "sandermuller/phpstan-preset", "version": "2.4.7"}, {"name": "sandermuller/rector-preset", "version": "2.9.6"},
+  {"name": "sandermuller/richter", "version": "0.92.13"}, {"name": "tomasvotruba/type-coverage", "version": "2.5.1"}]}
+JSON
+    printf '<?php\nclass A { protected function casts(): array { return []; } }\n' > app/Models/A.php
+    printf '<?php\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nclass J implements ShouldQueue {}\n' > app/Jobs/J.php
+    printf '<?php\n' | tee database/factories/F.php routes/web.php tests/T.php config/app.php > /dev/null
+    printf '@AGENTS.md\n' > CLAUDE.md
+    printf '# Agents\n' > AGENTS.md
+}
+
+# expect <repo> <present|absent> <ID>...
+expect() {
+    local repo="$1" mode="$2"
+    shift 2
+    git -C "$WORK/$repo" add -A
+    php "$SCRIPT" "$WORK/$repo" > "$WORK/$repo.out" 2>&1 || { echo "FAIL: the script failed on '$repo'"; EXIT_CODE=1; }
+
+    if grep -qE 'Warning|Notice|Deprecated|Fatal' "$WORK/$repo.out"; then
+        echo "FAIL: PHP reported a problem on '$repo'"
+        EXIT_CODE=1
+    fi
+
+    for id in "$@"; do
+        if grep -qE "(FIX|ASK) $id " "$WORK/$repo.out"; then
+            [[ "$mode" == present ]] || { echo "FAIL: $id must not fire in '$repo'"; EXIT_CODE=1; }
+        else
+            [[ "$mode" == absent ]] || { echo "FAIL: $id must fire in '$repo'"; EXIT_CODE=1; }
+        fi
+    done
+}
+
+IDS=(BOOST2 BOOST3 BOOST5 BOOST15 PIPE1 PIPE2 PIPE3 RICHTER2 RICHTER5 RICHTER12 RICHTER13 FLUENT1 FLUENT5 STAN1 STAN2 STAN3 STAN4 STAN5 STAN9 STAN10 STAN15 RECTOR1 RECTOR2 RECTOR5 RECTOR6 RECTOR7 RECTOR8)
+
+echo "[check-package-setup] each planted problem is reported..."
+new_repo bad 1.55.0
+cat > .config/boost.php <<'PHP'
+<?php
+// 'rector' => true in a comment does not count.
+return BoostConfig::configure()
+    ->withAllowedVendors(['sandermuller/boost-skills'])
+    ->withTags(['php', 'github', 'sentry'])
+    ->withConventions(['github' => ['default_base_branch' => 'develop']]);
+PHP
+cat > .config/pipeline.php <<'PHP'
+<?php
+function databaseName(): string { return 'x'; }
+return ['a' => Pipeline::configure(), 'b' => Pipeline::configure()->withPurpose('b')];
+PHP
+echo '{"mcpServers": {"pipeline": {"command": "php", "args": ["artisan", "mcp:start", "pipeline"]}}}' > .mcp.json
+cat > config/richter.php <<'PHP'
+<?php
+return ['default_base' => 'origin/master', 'risk_thresholds' => [], 'tests' => ['tooling_packages' => ['acme/gone']]];
+PHP
+cat > app/Http/Requests/R.php <<'PHP'
+<?php
+use Illuminate\Foundation\Http\FormRequest;
+class R extends FormRequest { public function rules(): array { return ['items.*' => 'string']; } }
+PHP
+cat > phpstan.neon.dist <<'NEON'
+parameters:
+    paths:
+        - app
+    reportUnmatchedIgnoredErrors: false
+    type_coverage:
+        declare: 100
+    ignoreErrors:
+        - '#Call to an undefined method .*#'
+NEON
+printf 'parameters:\n' > phpstan-extra.stub
+cat > .github/workflows/qa.yml <<'YML'
+on:
+  push:
+    paths:
+      - 'phpstan.neon.dist'
+jobs:
+  qa:
+    steps:
+      - with:
+          key: phpstan-${{ hashFiles('composer.lock') }}
+      - run: vendor/bin/phpstan analyse
+      - with:
+          key: rector-cache-${{ hashFiles('rector.php') }}
+      - run: vendor/bin/rector process --dry-run
+YML
+cat > rector.php <<'PHP'
+<?php
+return Preset::app()
+    ->withPaths([__DIR__ . '/app'])
+    ->withConfiguredRule(NativeFunctionFlagArgumentToNamedRector::class, [
+        NativeFunctionFlagArgumentToNamedRector::FUNCTION_FLAG_ARGUMENTS => [
+            'in_array' => [2 => 'strict'],
+            'array_search' => [2 => 'strict'],
+            'json_decode' => [1 => 'associative'],
+        ],
+    ])
+    ->withSkip([
+        RenameClassRector::class,
+        __DIR__ . '/bootstrap/cache',
+        SomeRector::class => [__DIR__ . '/app/Gone'],
+    ]);
+PHP
+expect bad present "${IDS[@]}"
+
+echo "[check-package-setup] a clean repo gets none of them..."
+new_repo good 1.61.1
+cat > .config/boost.php <<'PHP'
+<?php
+return BoostConfig::configure()
+    ->withAllowedVendors(['sandermuller/boost-skills', 'sandermuller/laravel-fluent-validation', 'sandermuller/richter'])
+    ->withTags(['php', Tag::Github])
+    ->withConventions(['quality' => ['rector' => true], 'sentry' => ['organization' => 'acme', 'project' => 'fixture']]);
+PHP
+cat > .config/pipeline.php <<'PHP'
+<?php
+use function base_path;
+$name = static fn (): string => 'a new class or function name, and one more require of the task';
+return ['a' => Pipeline::configure()->withPurpose('a'), 'b' => Pipeline::configure()->withPurpose('b')];
+PHP
+echo '{"mcpServers": {"pipeline": {"args": ["vendor/bin/boost-pipeline-mcp", "php", "artisan", "mcp:start", "pipeline"]}, "richter": {}}}' > .mcp.json
+cat > config/richter.php <<'PHP'
+<?php
+return ['default_base' => 'origin/main', 'tests' => ['tooling_packages' => ['sandermuller/rector-preset']]];
+PHP
+cat > app/Http/Requests/R.php <<'PHP'
+<?php
+use Illuminate\Foundation\Http\FormRequest;
+class R extends FormRequest { use HasFluentRules; public function rules(): array { return ['items.*' => 'string']; } }
+PHP
+printf 'includes:\n    - phpstan.php\n' > phpstan.neon.dist
+printf 'parameters:\n' > phpstan-extra.stub
+cp "$REPO_ROOT/stubs/laravel-project/phpstan.php" phpstan.php
+cp "$REPO_ROOT/stubs/shared/.github/workflows/phpstan.yml" "$REPO_ROOT/stubs/shared/.github/workflows/rector-check.yml" .github/workflows/
+sed 's/php__PHP_VERSION_NEON__/php85/' "$REPO_ROOT/stubs/laravel-project/rector.php" > rector.php
+expect good absent "${IDS[@]}"
+
+echo "[check-package-setup] a repo made from the stubs gets no FIX finding..."
+for category in php-package composer-plugin phpstan-extension rector-extension laravel-package laravel-package-spatie filament-plugin nova-tool; do
+    mkdir -p "$WORK/stub-$category"
+    cd "$WORK/stub-$category"
+    cp -R "$REPO_ROOT/stubs/shared/." .
+    cp -R "$REPO_ROOT/stubs/$category/." .
+    find . -type f -exec perl -pi -e "s/php__PHP_VERSION_NEON__/php84/g; s/__SKILL_TAGS__/, 'php'/g; s/__PHP_VERSION__/^8.4/g; s/__(VENDOR|PACKAGE|PACKAGE_STUDLY)__/acme/g" {} +
+
+    # The bootstrap phases add this line in a PHPUnit repo.
+    if ! grep -q '"pestphp/pest"' composer.json; then
+        perl -pi -e "s/^(\s*)'quality' => \[/\$1'testing' => ['backend_framework' => 'phpunit'],\n\$1'quality' => [/" .config/boost.php
+    fi
+
+    # A lock with the lowest version that each constraint accepts.
+    php -r '
+        $composer = json_decode(file_get_contents("composer.json"), true);
+        $lock = static fn (array $packages): array => array_map(
+            static fn (string $name, string $constraint): array => ["name" => $name, "version" => preg_match("/\d+(\.\d+)*/", $constraint, $match) === 1 ? implode(".", array_pad(explode(".", $match[0]), 3, "0")) : "dev-main"],
+            array_keys($packages),
+            $packages,
+        );
+        file_put_contents("composer.lock", json_encode(["packages" => $lock($composer["require"] ?? []), "packages-dev" => $lock($composer["require-dev"] ?? [])]));
+    '
+    git init -q -b main .
+    git add -A
+    php "$SCRIPT" . > "$WORK/$category.out" 2>&1 || { echo "FAIL: the script failed on the $category stubs"; EXIT_CODE=1; }
+
+    if grep -E ' FIX |Warning|Deprecated|Fatal' "$WORK/$category.out"; then
+        echo "FAIL: a new $category repo gets the lines above. Change the stub, the bootstrap phase or the check"
+        EXIT_CODE=1
+    fi
+done
+
+if [[ $EXIT_CODE -eq 0 ]]; then
+    echo "[check-package-setup] OK"
+fi
+
+exit $EXIT_CODE

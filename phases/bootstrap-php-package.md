@@ -62,6 +62,8 @@ The shipped stubs default to **Pest** for php-package. If the user picked PHPUni
 
 **(d) Test file**: delete `tests/Pest.php` (copied in step 2); use `phpunit.xml` (also from shared).
 
+**(e) `.config/boost.php`**: add `'testing' => ['backend_framework' => 'phpunit']` to `withConventions()`. The synced skills assume Pest.
+
 If keeping Pest (the default): no edits needed. `tests/Pest.php` already carries `pest()->tia()->locally()` — the Tia engine runs locally and stays out of CI.
 
 ### 5. Run `composer install`

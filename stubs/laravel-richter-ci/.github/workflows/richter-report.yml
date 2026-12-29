@@ -69,6 +69,9 @@ jobs:
         if: steps.scope.outputs.backend == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Without these, the report links each file to a path on the runner.
+          CODE_EDITOR: ''
+          IGNITION_EDITOR: ''
         run: php artisan richter:detect-changes --base="$BASE_SHA" --html=richter-report.html || true
 
       - name: Build the JSON report

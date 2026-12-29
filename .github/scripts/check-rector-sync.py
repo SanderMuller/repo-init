@@ -54,7 +54,6 @@ EXTRA_IMPORTS = {
     "laravel-project": [
         "use Hihaho\\RectorRules\\Rector\\CodeQuality\\FirstPartyFlagArgumentToNamedRector;",
         "use Hihaho\\RectorRules\\Rector\\CodeQuality\\NamedArgumentFromManifestRector;",
-        "use Hihaho\\RectorRules\\Rector\\CodeQuality\\NativeFunctionFlagArgumentToNamedRector;",
         "use Hihaho\\RectorRules\\Rector\\CodeQuality\\RemoveDefaultValuedArgumentRector;",
         "use Hihaho\\RectorRules\\Rector\\Routing\\MiddlewareStringToClassRector;",
         "use Hihaho\\RectorRules\\Rector\\Testing\\TestFieldStringToConstantRector;",

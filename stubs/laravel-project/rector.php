@@ -2,7 +2,6 @@
 
 use Hihaho\RectorRules\Rector\CodeQuality\FirstPartyFlagArgumentToNamedRector;
 use Hihaho\RectorRules\Rector\CodeQuality\NamedArgumentFromManifestRector;
-use Hihaho\RectorRules\Rector\CodeQuality\NativeFunctionFlagArgumentToNamedRector;
 use Hihaho\RectorRules\Rector\CodeQuality\RemoveDefaultValuedArgumentRector;
 use Hihaho\RectorRules\Rector\Routing\MiddlewareStringToClassRector;
 use Hihaho\RectorRules\Rector\Testing\TestFieldStringToConstantRector;
@@ -35,7 +34,7 @@ return Preset::app(
     privatization: true,
     typeDeclarationDocblocks: true,
 )
-    // HihahoSetList::ALL registers the next three rules unconfigured.
+    // HihahoSetList::ALL registers the next two rules unconfigured.
     ->withConfiguredRule(FirstPartyFlagArgumentToNamedRector::class, [
         FirstPartyFlagArgumentToNamedRector::FIRST_PARTY_NAMESPACES => $firstPartyNamespaces,
         FirstPartyFlagArgumentToNamedRector::CASCADE_TRAILING_ARGS => true,
@@ -47,13 +46,6 @@ return Preset::app(
         // an argument that equals its default changes that string.
         RemoveDefaultValuedArgumentRector::EXCLUDE_CALLS => [
             ThrottleRequests::class => ['with'],
-        ],
-    ])
-    ->withConfiguredRule(NativeFunctionFlagArgumentToNamedRector::class, [
-        NativeFunctionFlagArgumentToNamedRector::FUNCTION_FLAG_ARGUMENTS => [
-            'in_array' => [2 => 'strict'],
-            'array_search' => [2 => 'strict'],
-            'json_decode' => [1 => 'associative'],
         ],
     ])
     // The next three rules are in no hihaho set.

@@ -1,6 +1,6 @@
 # Contributing
 
-`sandermuller/repo-init` is a markdown-only package. The contribution surface is therefore writing markdown and YAML stubs, not PHP. If you write PHP source under `src/` you're doing it wrong — this project is intentionally code-free.
+`sandermuller/repo-init` is a markdown package. The contribution surface is therefore writing markdown and YAML stubs, not PHP. If you write PHP source under `src/` you're doing it wrong. The one script that ships is `checklists/package-setup.php`: a read-only audit of about 80 options, which an agent cannot check by hand in a reasonable time (SPEC.md, Resolved Question 42).
 
 ## Quick-start
 
@@ -23,6 +23,7 @@ composer install   # only needed for orchestra/testbench + package-boost (used b
 | Adjust the canonical baseline (add a shared dev dep, change a script) | `references/shared-dev-deps.md` + `references/per-category-deps.yml` + `references/composer-scripts.md` + corresponding edits across all affected `stubs/<cat>/composer.json` files. |
 | Add a placeholder | `references/placeholder-rules.md` + use it in at least one stub. The Phase 7 `check-placeholders` CI enforces both directions. |
 | Change the Rector baseline (a set, a skipped rule, a path) | `references/rector-config.md` + every affected `stubs/<cat>/rector.php` + the matching phase files. The Phase 7 `check-rector-sync` CI enforces that all three agree. |
+| Add a check for an option of a `sandermuller/*` or `hihaho/*` package | `checklists/package-setup.php` + a row in `references/package-setup.md` (see "Add a check" there) + the fixtures in `.github/scripts/check-package-setup.sh`. |
 | Add an opt-in to an existing category | `references/per-category-deps.md` MANDATORY vs OPTIONAL split + `references/per-category-deps.yml` + corresponding audit + upgrade phase changes. |
 | Update SPEC | `SPEC.md`. Add a new Resolved Question explaining the decision + rationale. Open a PR with rationale in the description. |
 
@@ -45,6 +46,7 @@ bash .github/scripts/check-placeholders.sh
 bash .github/scripts/check-merge-keys-coverage.sh
 bash .github/scripts/check-layout.sh
 python3 .github/scripts/check-rector-sync.py
+bash .github/scripts/check-package-setup.sh
 ```
 
 CI runs all of the above on every pull request and on a push to `main`, when a file they check changed.

@@ -67,7 +67,7 @@ categories:
     mandatory:
       require:
         - zae/strict-transport-security  # HSTS middleware for the security canon — see references/laravel-security-canon.md. The rest of `require` is the laravel new baseline + the user's app deps; not enumerated here.
-        - "sandermuller/laravel-fluent-validation: ^1.48.3"  # fluent validation rules; its PHPStan and Rector siblings below are require-dev
+        - "sandermuller/laravel-fluent-validation: ^1.60.0"  # fluent validation rules; its PHPStan and Rector siblings below are require-dev
       # IMPORTANT: CLI implementations MUST filter the require-dev list by
       # what `laravel new` already installed. Laravel 13+ ships some of these
       # in `require` (laravel/tinker moved from require-dev → require). The
@@ -82,7 +82,7 @@ categories:
         - "sandermuller/project-boost-laravel: ^1.5"  # Laravel-application boost-family member; pulls boost-core transitively. Takes over the agent-file fan-out from laravel/boost and reads .config/boost.php (remote skills — see references/remote-skills.md)
         - "hihaho/phpstan-rules: ^4.4"  # phpstan/extension-installer loads extension.neon; the preset sets the rule parameters (see phpstan-config.md "hihaho/phpstan-rules")
         - "sandermuller/richter: ^0.92"  # change-impact reports and affected tests for agents (see laravel-richter.md)
-        - "hihaho/rector-rules: ^1.7.3"  # 1.7.2 and older use webmozart/assert but do not require it. Preset::app() adds HihahoSetList::ALL; the stub configures six rules by hand (see rector-config.md "hihaho/rector-rules wiring")
+        - "hihaho/rector-rules: ^1.7.3"  # 1.7.2 and older use webmozart/assert but do not require it. Preset::app() adds HihahoSetList::ALL; the stub configures five rules by hand (see rector-config.md "hihaho/rector-rules wiring")
         - "sandermuller/laravel-fluent-validation-phpstan: ^0.5.1"  # phpstan/extension-installer loads it
         - "sandermuller/laravel-fluent-validation-rector: ^1.21.1"  # Preset::app() adds ALL, POLISH and SIMPLIFY; the stub adds RULE_SET, SCHEMA and VALIDATED_INPUT
     optional:

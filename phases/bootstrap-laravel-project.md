@@ -79,7 +79,7 @@ Build the list from `$REPO_INIT_HOME/references/per-category-deps.md#laravel-pro
 
 **MANDATORY:**
 
-- `larastan/larastan`. When the user asks for `calebdw/phpstan-laravel`, install that instead. The preset detects it, so the config does not change. See `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
+- `larastan/larastan`. When the user asks for `calebdw/phpstan-laravel`, install that instead. The preset detects it, but the parameters in the `phpstan.php` stub have other names there: see `$REPO_INIT_HOME/references/package-setup.md` "Queue rules". See also `$REPO_INIT_HOME/references/phpstan-config.md` "`calebdw/phpstan-laravel` in place of larastan".
 - `laravel/pail`
 - `laravel/tinker` (Laravel may already include this — check)
 - Do NOT install `driftingly/rector-laravel`: Rector 2.9.5 and later bundle it and conflict with it. See `$REPO_INIT_HOME/references/rector-config.md` "rector-laravel: standalone or bundled".
@@ -91,8 +91,8 @@ Build the list from `$REPO_INIT_HOME/references/per-category-deps.md#laravel-pro
 
 **Test framework** (default `phpunit` for laravel-project — Laravel ships PHPUnit by default; switching to Pest is a user opt-in):
 
-- For PHPUnit: nothing extra (Laravel includes `phpunit/phpunit`).
-- For Pest: no `rector.php` edit — `Preset::app()` turns on the PHPUnit composer-based set only when `pestphp/pest` is not installed. Add `pestphp/pest: ^5.0`, `pestphp/pest-plugin-arch: ^5.0`, `pestphp/pest-plugin-laravel: ^5.0`, `pestphp/pest-plugin-rector: ^5.0`, `pestphp/pest-plugin-phpstan: ^5.0`, `pestphp/pest-plugin-agent: ^5.0`. Pest 5 needs PHP `^8.4`, which the `^8.6` floor already exceeds. Note: switching from PHPUnit to Pest changes how `php artisan test` resolves; the user must `vendor/bin/pest --init` separately to migrate.
+- For PHPUnit: no extra package (Laravel includes `phpunit/phpunit`). In step 7, add `'testing' => ['backend_framework' => 'phpunit']` to `withConventions()` in `.config/boost.php`: the synced skills assume Pest.
+- For Pest: no `rector.php` edit — `Preset::app()` turns on the PHPUnit composer-based set only when `pestphp/pest` is not installed. Add `pestphp/pest: ^5.0`, `pestphp/pest-plugin-arch: ^5.0`, `pestphp/pest-plugin-laravel: ^5.0`, `pestphp/pest-plugin-rector: ^5.0`, `pestphp/pest-plugin-phpstan: ^5.0`, `pestphp/pest-plugin-agent: ^5.0`. Pest 5 needs PHP `^8.4`, which the `^8.6` floor already exceeds. Note: switching from PHPUnit to Pest changes how `php artisan test` resolves; the user must `vendor/bin/pest --init` separately to migrate. In step 7, add `'pestphp/pest-plugin-rector'` to `tests.tooling_packages` in `config/richter.php`.
 
 **Step 1 — raise `require.php`** (mandatory, and before any composer command). Hand-edit `composer.json`: `"require": { "php": "^8.6" }`. In the same edit, set `"license": "proprietary"`: `laravel new` writes `"MIT"`, and an application is not open source.
 
@@ -119,7 +119,7 @@ Skip packages already in `composer.json`. On failure, consult `$REPO_INIT_HOME/r
 **Runtime deps** (`require`, not `require-dev`):
 
 ```bash
-composer require zae/strict-transport-security "sandermuller/laravel-fluent-validation:^1.48.3"
+composer require zae/strict-transport-security "sandermuller/laravel-fluent-validation:^1.60.0"
 ```
 
 `zae/strict-transport-security` carries the HSTS middleware the security canon appends in step 7. `sandermuller/laravel-fluent-validation` is the runtime half of the fluent-validation trio; application code calls `FluentRule`. When the app also
@@ -156,12 +156,12 @@ Likely conflicts:
 For each file in `$REPO_INIT_HOME/stubs/laravel-project/`:
 
 - `boost.json` — handle it BEFORE `.config/boost.php` below. `laravel/boost` writes this on install. Copy ours only when `boost.json`, `.config/boost.php`, and `.config/boost/boost.json.retired` are ALL absent (the user opted out of Boost on a first run). Once the wrapper config exists, the wrapper owns the sync: a missing `boost.json` is the archived state — a clean checkout lacks the gitignored archive too — so never copy the file back. The first successful `project-boost:sync` (step 9) archives it to `.config/boost/boost.json.retired`. That is intended: it stops `php artisan boost:update` (which `herd link` runs on its own) from re-seeding files that `project-boost-laravel` now owns.
-- `.config/boost.php` — copy. **Skip if EITHER `.config/boost.php` OR a root `boost.php` already exists — never create both.** When one exists, apply the upgrade step in `$REPO_INIT_HOME/references/remote-skills.md` instead. Before the first sync, add to `withAgents()` every agent that `boost.json` lists and boost-core supports: the sync archives `boost.json` only when they are all adopted. Substitute `__SKILL_TAGS__` from the `skill-tags` knob per `$REPO_INIT_HOME/references/placeholder-rules.md`. When the app uses Pest, add `'pest'` to `withTags()`. `withAllowedVendors()` is explicit, where `laravel/boost` alone picked up every package that ships its own boost skills: add each such installed package (`ls -d vendor/*/*/resources/boost`) except `laravel/boost`, which the wrapper injects.
+- `.config/boost.php` — copy. **Skip if EITHER `.config/boost.php` OR a root `boost.php` already exists — never create both.** When one exists, apply the upgrade step in `$REPO_INIT_HOME/references/remote-skills.md` instead. Before the first sync, add to `withAgents()` every agent that `boost.json` lists and boost-core supports: the sync archives `boost.json` only when they are all adopted. Substitute `__SKILL_TAGS__` from the `skill-tags` knob per `$REPO_INIT_HOME/references/placeholder-rules.md`. When the app uses Pest, add `'pest'` to `withTags()`. For each of Livewire, Volt, Flux, Inertia and Wayfinder that the app does not install, exclude its skill (`BOOST11` in `$REPO_INIT_HOME/references/package-setup.md`; `php "$REPO_INIT_HOME/checklists/package-setup.php" .` prints the names). `withAllowedVendors()` is explicit, where `laravel/boost` alone picked up every package that ships its own boost skills: add each such installed package (`ls -d vendor/*/*/resources/boost`) except `laravel/boost`, which the wrapper injects.
 - `phpstan.neon.dist`, `phpstan.php` — copy. `phpstan.php` calls `Preset::app()` from `sandermuller/phpstan-preset`, which finds the paths, the route files and the providers itself. See `$REPO_INIT_HOME/references/phpstan-config.md`.
 - `config/richter.php` — copy. Set `default_base` to `origin/` plus the branch that pull requests will target (`git branch --show-current` on a fresh app), and empty `frontend.roots` when the app has no frontend source.
 - `.mcp.json` — add the `richter` server from `$REPO_INIT_HOME/references/laravel-richter.md` "MCP server" next to the server that `laravel/boost` wrote. Never overwrite the file.
 - The richter CI workflow is not part of this step. It is optional, and its stub lives outside this folder, in `$REPO_INIT_HOME/stubs/laravel-richter-ci/`. Offer it in "Print next steps".
-- `rector.php` — copy + substitute `__PHP_VERSION_NEON__`. The stub calls `Preset::app(codingStyle: true, privatization: true, typeDeclarationDocblocks: true)`. The preset scans the folders that exist (never `database/migrations`) and adds `HihahoSetList::ALL` and the fluent-validation `ALL`, `POLISH` and `SIMPLIFY` sets. The stub configures six `hihaho/rector-rules` rules and adds `FluentValidationSetList::RULE_SET`, `SCHEMA` and `VALIDATED_INPUT`. See `references/rector-config.md` "`hihaho/rector-rules` wiring".
+- `rector.php` — copy + substitute `__PHP_VERSION_NEON__`. The stub calls `Preset::app(codingStyle: true, privatization: true, typeDeclarationDocblocks: true)`. The preset scans the folders that exist (never `database/migrations`) and adds `HihahoSetList::ALL` and the fluent-validation `ALL`, `POLISH` and `SIMPLIFY` sets. The stub configures five `hihaho/rector-rules` rules and adds `FluentValidationSetList::RULE_SET`, `SCHEMA` and `VALIDATED_INPUT`. See `references/rector-config.md` "`hihaho/rector-rules` wiring".
 - `README.append.md` — append its content to the existing `README.md` (Laravel ships a README); never overwrite.
 - `config/hsts.php` — copy. Byte-identical in all three reference apps; no substitution.
 - `app/Http/Middleware/SecurityHeaders.php` — copy. The baseline header set.

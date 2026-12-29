@@ -24,7 +24,7 @@ return Preset::package()
 
 | Category | Profile | Paths (each one that exists) |
 |---|---|---|
-| `laravel-project` | `Preset::app()` | `app`, `config`, `database`, `routes`, `tests` |
+| `laravel-project` | `Preset::app()` | `.config`, `app`, `bootstrap`, `config`, `database`, `routes`, `tests` |
 | every package category | `Preset::package()` | `src`, `tests`, `workbench` |
 
 The preset has no special profile for `phpstan-extension`, `rector-extension` or `composer-plugin`. A package that keeps broken code as test fixtures adds `withExcludePaths()`.
@@ -43,7 +43,7 @@ What it sets is in `vendor/sandermuller/phpstan-preset/README.md`. Do not repeat
 
 Write a call that takes a list with one item per line. Add a one-line comment to each ignore that says why it is there.
 
-- `withPaths([...])` replaces the default paths. `withExcludePaths([...])` adds to them.
+- `withPaths([...])` replaces the default paths, so a folder that a later version of the preset adds is missed. `withAdditionalPaths([...])` adds to them. `withExcludePaths([...])` adds an exclude.
 - `withParameters([...])` appends to a list and merges a map. Pass `replace: true` to replace the value.
 - `withIncludes([...])` adds a NEON file, for example an extra baseline. The preset includes `phpstan-baseline.neon` itself when the file exists.
 - `withIgnoredError(identifier: ..., paths: [...])` adds an ignore.
@@ -53,8 +53,8 @@ Write a call that takes a list with one item per line. Add a one-line comment to
 
 | File in `vendor/hihaho/phpstan-rules/presets/` | Condition |
 |---|---|
-| `artisan-pending-command.neon` | PHPStan analyses the tests |
-| `final-class-mocks.neon` | the repo has `dg/bypass-finals` |
+| `artisan-pending-command.neon` | PHPStan analyses the tests, and they call `artisan()` |
+| `final-class-mocks.neon` | the test run turns on `BypassFinals`; `dg/bypass-finals` in the lock file is not enough |
 | `disallowed-file-responses.neon` | the app runs on Vapor or Lambda; set `fileResponsePaths` too |
 | `disallowed-str-limit.neon` | the user asks for it |
 
@@ -86,7 +86,7 @@ For the audit findings on a repo that already uses the preset. Show the diff fir
 - **A tracked `phpstan.neon` next to `phpstan.neon.dist`**: PHPStan reads only the first. Move the project settings that it holds to `phpstan.php`, then `git rm phpstan.neon`. Handle new findings as in step 8.
 - **No `->build()` at the end, or a repeated preset default**: fix `phpstan.php`.
 - **A direct `require-dev` entry for one of the nine packages**: `composer remove --dev` it, unless the repo pins it on purpose. Never remove `phpstan/phpstan` from the `require` of a `phpstan-extension`.
-- **The cache key in `phpstan.yml` does not name `phpstan.php`**: add it, as in the shared stub.
+- **The cache key in `phpstan.yml` does not name `phpstan.php`**: add it, as in the shared stub. Skip this when `restore-keys` has a last entry without a hash: PHPStan then checks the config itself.
 
 ## Hand-written config
 
@@ -143,7 +143,6 @@ parameters:
     type_perfect:
         null_over_false: true
         narrow_return: true
-        narrow_param: true
 
     cognitive_complexity:
         class: 80
@@ -284,9 +283,9 @@ that is not a file is skipped.
 Rules that are on with the package defaults: `noUnsafeRequestData` (namespace
 `App`, minus `App\Providers` and `App\Http\Responses`),
 `unvalidatedFormRequestField`, `positionalFlagArgument` and the Eloquent `$with`
-rule. `stubbedMethods`, `traitRequiresInterface`, `outlierTables`,
-`unlockedLivewireIdProperty` and `inheritableSettings` are project-specific and
-stay out of the stub. `mijntp` sets `stubbedMethods` for its Faker provider.
+rule. `Preset::app()` also sets `unlockedLivewireIdProperty` when Livewire is
+installed. `stubbedMethods`, `traitRequiresInterface`, `outlierTables` and
+`inheritableSettings` are project-specific and stay out of the stub. `mijntp` sets `stubbedMethods` for its Faker provider.
 
 When the rules are turned on in an existing app, put the findings in a separate
 baseline file (`mijntp` uses `phpstan-baseline-hihaho-rules.neon`), per "Baseline"
@@ -351,8 +350,8 @@ Phase files spell this out — never `composer require` two of them in the same 
 - `level: max` — strictest type-checking.
 - `bleedingEdge` — opt into upcoming-default behaviour.
 - `strictRules.allRules: true` — enables all strict-rules extension checks.
-- `type_coverage` at 100% everywhere, constants included. Both reference apps run `constant: 100`; the earlier `constant: 0` in this canon was looser than either of them. No `declare` key: type-coverage 2.5.1 deprecates it with no effect, and Pint's `declare_strict_types` rule enforces `declare(strict_types=1)` instead.
-- `type_perfect` — `null_over_false`, `narrow_return` and `narrow_param`. `no_mixed` stays OFF: it rejects every `mixed`, including the ones a framework or PSR interface forces on an implementer, which is the workability line. Both reference apps run all three narrowing flags off, but they are large legacy codebases; a repo starting clean holds the stricter line.
+- `type_coverage` at 100% everywhere, constants included. Both reference apps run `constant: 100`; the earlier `constant: 0` in this canon was looser than either of them. No `declare` key: it does nothing from type-coverage 2.4.1, and Pint's `declare_strict_types` rule enforces `declare(strict_types=1)` instead.
+- `type_perfect` — `null_over_false` and `narrow_return`. `narrow_param` is off on purpose, as in the preset since 2.4.6. `no_mixed` stays OFF: it rejects every `mixed`, including the ones a framework or PSR interface forces on an implementer, which is the workability line. Both reference apps run the narrowing flags off, but they are large legacy codebases; a repo starting clean holds the stricter line.
 - `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkTooWideParameterOutInProtectedAndPublicMethods`, `checkTooWideThrowTypesInProtectedAndPublicMethods`, `reportAlwaysTrueInLastCondition`, `reportAnyTypeWideningInVarTag` — PHPStan sets all five `false` in `conf/config.neon`, no level turns them on, and `phpstan-strict-rules` does not set them (traced in PHPStan 2.3.3 and strict-rules `rules.neon`). All five are in the schema from PHPStan 2.2.0. `hihaho/phpstan.neon` turned them on in Oct 2026; the too-wide-return check found 0 hits there, so it is cheap to start with. `reportMaybesInPropertyPhpDocTypes` is not listed: `phpstan-strict-rules` already sets it `true`.
 - `type_perfect.narrow_return` — PHPStan 2.3.2 crashes in this rule on `return once(fn ...)`. The fix (phpstan/phpstan-src#6852) shipped in 2.3.3. If a repo resolves a version below 2.3.3, run `composer update phpstan/phpstan`; do not turn the flag off.
 - `cognitive_complexity` — defaults are loose (`class: 80, function: 20`); tighten per repo as the codebase tolerates.
@@ -395,6 +394,17 @@ them to the canon, and do not report their absence as drift:
 
 The counts come from one large application. A small new repo can hit fewer, but
 the decision is the user's, not drift.
+
+## larastan options that the preset leaves off
+
+The `laravel-project` stub turns these on. On `calebdw/phpstan-laravel`, leave out the
+first one and use the names in `package-setup.md` "Queue rules".
+
+- `parseModelCastsMethod`. Without it larastan ignores a `casts()` method with the
+  docblock `@return array<string, string>`. A cast date is then a `string`. Traced in
+  larastan 3.16.0 (`ModelCastHelper.php`).
+- Six queue rules, for example `checkUniqueJobUniqueFor`: a unique job without
+  `uniqueFor` keeps its lock when the worker dies.
 
 ## Baseline
 
