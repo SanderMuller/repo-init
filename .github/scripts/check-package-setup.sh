@@ -74,7 +74,7 @@ expect() {
     done
 }
 
-IDS=(BOOST2 BOOST3 BOOST5 BOOST15 PIPE1 PIPE2 PIPE3 RICHTER2 RICHTER5 RICHTER12 RICHTER13 FLUENT1 FLUENT5 STAN1 STAN2 STAN3 STAN4 STAN5 STAN9 STAN10 STAN15 RECTOR1 RECTOR2 RECTOR5 RECTOR6 RECTOR7 RECTOR8)
+IDS=(BOOST2 BOOST3 BOOST5 BOOST15 PIPE1 PIPE2 PIPE3 RICHTER2 RICHTER5 RICHTER12 RICHTER13 FLUENT1 FLUENT5 STAN1 STAN2 STAN3 STAN4 STAN5 STAN9 STAN10 STAN15 RECTOR1 RECTOR2 RECTOR5 RECTOR6 RECTOR7 RECTOR8 BLADE1 BLADE2 BLADE3)
 
 echo "[check-package-setup] each planted problem is reported..."
 new_repo bad 1.55.0
@@ -144,7 +144,18 @@ return Preset::app()
         SomeRector::class => [__DIR__ . '/app/Gone'],
     ]);
 PHP
+# The rule file is there, but the index names only another file. A test with a @phpstan tag is no guard.
+mkdir -p resources/views .ai/rules
+printf '@php($a = 1)\n@php ($b = 2)\n@php\n    $c = 3;\n@endphp\n' > resources/views/a.blade.php
+cp "$REPO_ROOT/stubs/laravel-project/.ai/rules/views.md" .ai/rules/views.md
+printf '| app/** | .ai/rules/reviews.md |\n' > .ai/rules/index.md
+printf "<?php\n/** @phpstan-type A array{} */\n\$view = 'a.blade.php';\n" > tests/T.php
 expect bad present "${IDS[@]}"
+
+if ! grep -q 'BLADE1 .* 2 inline .* in 1 views' "$WORK/bad.out"; then
+    echo "FAIL: BLADE1 must count 2 directives in 1 view"
+    EXIT_CODE=1
+fi
 
 echo "[check-package-setup] a clean repo gets none of them..."
 new_repo good 1.61.1
@@ -176,7 +187,14 @@ printf 'parameters:\n' > phpstan-extra.stub
 cp "$REPO_ROOT/stubs/laravel-project/phpstan.php" phpstan.php
 cp "$REPO_ROOT/stubs/shared/.github/workflows/phpstan.yml" "$REPO_ROOT/stubs/shared/.github/workflows/rector-check.yml" .github/workflows/
 sed 's/php__PHP_VERSION_NEON__/php85/' "$REPO_ROOT/stubs/laravel-project/rector.php" > rector.php
+mkdir -p resources/views .ai/rules tests/Unit/Blade
+printf '@php\n    $a = 1;\n@endphp\n' > resources/views/a.blade.php
+cp "$REPO_ROOT/stubs/laravel-project/.ai/rules/views.md" .ai/rules/views.md
+cp "$REPO_ROOT/stubs/laravel-project/tests/Unit/Blade/InlinePhpDirectiveTest.php" tests/Unit/Blade/
+printf '| resources/views/**/*.blade.php | .ai/rules/views.md |\n' > .ai/rules/index.md
 expect good absent "${IDS[@]}"
+printf -- '- [Blade views](views.md)\n' > .ai/rules/index.md
+expect good absent BLADE3
 
 echo "[check-package-setup] a repo made from the stubs gets no FIX finding..."
 for category in php-package composer-plugin phpstan-extension rector-extension laravel-package laravel-package-spatie filament-plugin nova-tool; do

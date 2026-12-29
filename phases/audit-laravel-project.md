@@ -193,7 +193,7 @@ Same logic as `audit-laravel-package.md` §OUTDATED — apply each file's mode f
 - [ ] **`sandermuller/boost-skills` installed but not in `withAllowedVendors()`** (MEDIUM severity, DRIFT): the allowlist is explicit, so none of its skills or guidelines sync. Fix = add `'sandermuller/boost-skills'` to the array.
 - [ ] **Canonical remote skills** (only when the app carries `sandermuller/project-boost-laravel`): apply the "Audit findings" rows in `$REPO_INIT_HOME/references/remote-skills.md` to the boost config.
 - [ ] **`php artisan boost:update` in a composer script** (MEDIUM severity, with the wrapper only): it re-seeds the guidance and skill directories the wrapper owns, so the next sync reports a takeover. Flag NON-CANONICAL; fix = remove that entry, leave the array's other handlers.
-- [ ] **Inline `@php(...)` directive in Blade** (LOW severity): `grep -rnE '@php[[:blank:]]*\(' resources/views`. Canonical Blade PHP is a multi-line `@php ... @endphp` block. Pint does not format Blade, so nothing catches this except `InlinePhpDirectiveTest`. Report each hit as `file:line`. Flag NON-CANONICAL.
+- [ ] **Inline `@php(...)` directive in Blade** (LOW severity): `grep -rnE '@php[[:blank:]]*\(' resources/views`. Canonical Blade PHP is a multi-line `@php ... @endphp` block. Pint does not format Blade, so nothing catches this except `InlinePhpDirectiveTest`. Report each hit as `file:line`. Flag NON-CANONICAL. The package setup script reports the same as `BLADE1`; report it once.
 
 ### Security canon (see `$REPO_INIT_HOME/references/laravel-security-canon.md`)
 
