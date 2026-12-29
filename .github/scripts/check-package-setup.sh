@@ -188,7 +188,7 @@ for category in php-package composer-plugin phpstan-extension rector-extension l
 
     # The bootstrap phases add this line in a PHPUnit repo.
     if ! grep -q '"pestphp/pest"' composer.json; then
-        perl -pi -e "s/^(\s*)'schema-version' => 1,/\$1'schema-version' => 1,\n\$1'testing' => ['backend_framework' => 'phpunit'],/" .config/boost.php
+        perl -pi -e "s/^(\s*)'quality' => \[/\$1'testing' => ['backend_framework' => 'phpunit'],\n\$1'quality' => [/" .config/boost.php
     fi
 
     # A lock with the lowest version that each constraint accepts.

@@ -59,7 +59,6 @@ return BoostConfig::configure()
         ]),
     ])
     ->withConventions([
-        'schema-version' => 1,
         'quality' => [
             // The synced skills run Rector only when this is true.
             'rector' => true,
