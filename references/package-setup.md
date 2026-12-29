@@ -198,6 +198,25 @@ after each change.
 | `JSON1` | Replace by `Json::encode()`, which throws on invalid UTF-8. Check that the caller can handle that | |
 | `STORE1` | Add `PrepareStoreForNextOperation::class` to `RequestReceived`, `TaskReceived` and `TickReceived` in `config/octane.php` | |
 
+### Blade rule
+
+Only for an app with Blade views. repo-init has shipped this rule since 1.16.0, so an app
+that was set up earlier, or never by repo-init, does not have it.
+
+| ID | Fix | Not when |
+|---|---|---|
+| `BLADE1` | Rewrite each hit as a `@php ... @endphp` block, one statement per line, each ending in `;`. Do it together with `BLADE2`, or the suite goes red | |
+| `BLADE2` | Copy `stubs/laravel-project/tests/Unit/Blade/InlinePhpDirectiveTest.php`. On a Pest repo, write the Pest equivalent | A linter in CI already stops the directive |
+| `BLADE3` | Copy `stubs/laravel-project/.ai/rules/views.md` and add its row to `.ai/rules/index.md`. Agents read the index only with `laravel/boost` 2.5 or later | |
+
+To find the apps that miss it, run the script over a folder of checkouts:
+
+```bash
+for repo in ~/code/*/; do
+    php "$REPO_INIT_HOME/checklists/package-setup.php" "$repo" 2>/dev/null | grep -E '^#| BLADE'
+done
+```
+
 ## Correct at the default
 
 Do not report these as missing. Each one was measured in `hihaho` or `mijntp`, or

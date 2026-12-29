@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Finds setup gaps in the sandermuller/* and hihaho/* packages that a repo uses.
+ * Finds setup gaps in the sandermuller/* and hihaho/* packages that a repo uses, and
+ * in an app also the Blade rule that repo-init added after the app was set up.
  *
  * Usage: php package-setup.php [repo]     (default: the current directory)
  *
@@ -745,6 +746,36 @@ if (isset($direct['sandermuller/json'])) {
 
 if ($has('hihaho/laravel-js-store') && is_file('config/octane.php') && ! str_contains($code('config/octane.php'), 'PrepareStoreForNextOperation')) {
     $report('STORE1', 'FIX', 'HIGH', 'Octane runs without the PrepareStoreForNextOperation listener: js-store data can reach the next request.');
+}
+
+// ── Blade rule (repo-init 1.16) ────────────────────────────────────────────
+
+if ($isApp && $trackedIn('resources/views/', '.blade.php') !== []) {
+    $inline = $git('grep', '-nE', '-e', '@php[[:blank:]]*\\(', '--', 'resources/views/*.blade.php');
+
+    if ($inline !== []) {
+        $files = array_values(array_unique(array_map(static fn (string $line): string => explode(':', $line)[0], $inline)));
+        $report('BLADE1', 'FIX', 'LOW', count($inline) . ' inline @php(...) directives in ' . count($files) . ' views. Use a @php ... @endphp block: ' . $some($files));
+    }
+
+    // A repo may name the test differently, so look for one that reads Blade files and matches the directive.
+    $guards = array_filter($grep('@php[^[:alnum:]_-]', 'tests/*.php'), static fn (string $file): bool => str_contains($code($file), '.blade.php') && str_contains($code($file), '@php'));
+
+    if ($guards === []) {
+        $report('BLADE2', 'FIX', 'LOW', 'No test stops an inline @php(...) directive, and Pint does not format Blade.');
+    }
+
+    $rules = $grep('@endphp', '.ai/rules/*.md', '.ai/guidelines/*.md');
+    $index = is_file('.ai/rules/index.md') ? (string) file_get_contents('.ai/rules/index.md') : '';
+    // Agents read a guideline always, but a rule file only through the index. The index names it by its full path or relative to itself.
+    $indexed = static fn (string $file): bool => preg_match('#(?<![\\w-])' . preg_quote(substr($file, strlen('.ai/rules/')), '#') . '#', $index) === 1;
+    $reachable = array_filter($rules, static fn (string $file): bool => str_starts_with($file, '.ai/guidelines/') || $indexed($file));
+
+    if ($reachable === []) {
+        $report('BLADE3', 'FIX', 'LOW', $rules === []
+            ? 'No rule tells agents to use a @php ... @endphp block in Blade.'
+            : "{$some($rules)} is not in .ai/rules/index.md, so agents do not read it.");
+    }
 }
 
 // ── Output ─────────────────────────────────────────────────────────────────
