@@ -72,6 +72,7 @@ sandermuller/repo-init/
 │   ├── upgrade-phpstan-extension.md
 │   └── upgrade-rector-extension.md
 ├── checklists/
+│   ├── package-setup.php                         # Read-only: options of our own packages that are missed or misused (RQ42)
 │   ├── preflight.md                              # Run before any phase: git clean? on a branch? composer installed?
 │   ├── per-category-never-touch.md               # Files agent must never write
 │   ├── post-bootstrap-verification.md            # After bootstrap: composer install ok? tests run?
@@ -818,6 +819,7 @@ Brief summary of each reference file's purpose. Each is a flat markdown doc the 
 - `references/per-category-deps.md` — §5.2 of this spec
 - `references/composer-scripts.md` — §5.4
 - `references/phpstan-config.md` — §5.5
+- `references/package-setup.md` — RQ42
 - `references/rector-config.md` — §5.6
 - `references/canonical-repos.md` — links to the reference repos per category: `SanderMuller/laravel-queue-insights`, `SanderMuller/solana-pubkey`, `SanderMuller/laravel-fluent-validation-phpstan`, `SanderMuller/laravel-fluent-validation-rector`, `hihaho/pipedrive-migration-tool`. Includes "what to look at" notes per file.
 - `references/version-defaults.md` — PHP floors (`^8.4` packages, `^8.6` laravel-project), Laravel range (`^11||^12||^13`), Pest (`^5.0`), test-framework defaults per vendor.
@@ -1026,6 +1028,8 @@ The "dogfood" property therefore reduces to: every stub in `stubs/` was generate
 40. **Distribution model — global install (v7).** **Decision:** Default is `composer global require sandermuller/repo-init` (one per machine). Project-local install remains as an escape hatch (§3.4). Skill propagates to `~/.claude/skills/repo-init/` via a new package-boost feature: `vendor/bin/boost sync --scope=user`. Phase/stub/reference paths use absolute `REPO_INIT_HOME = $(composer global config home)/vendor/sandermuller/repo-init`. **Rationale:** Matches `laravel new` mental model. Eliminates per-target install (no `composer init` prelude on greenfield; no per-target vendor pollution; no per-target self-removal). One-time setup, everywhere availability. Requires a small (~30 LOC) feature addition to package-boost (we maintain it). Closes audit-without-install open question (#3 was "audit-without-install" — global install IS audit-without-per-project-install).
 
 41. **Bootstrap phase idempotency (v0.2).** **Decision:** All 5 `bootstrap-<category>.md` phase files are idempotent — each mutating step has a `Skip if:` precondition that makes re-runs a no-op when the post-condition is already met. Read-only steps (pre-flight, verification, print-next-steps) always run. **Rationale:** Enables the `sandermuller/repo-new` CLI (see `specs/repo-new-cli.md`) to do mechanical scaffolding via PHP code, then the agent reads the corresponding bootstrap phase file end-to-end and idempotency guards mean CLI-completed steps are silently skipped. No mid-phase resume contract needed; single-entry-point + self-contained-phase model preserved. Eliminates codex v8 finding #1 (mid-phase handoff was fragile). CI conformance test (`check-bootstrap-idempotency.sh`) guards the contract. **Impact:** repo-init bumps to 0.2.0; `sandermuller/repo-new` requires `^0.2`.
+
+42. **One read-only script for the package setup check.** **Decision:** `checklists/package-setup.php` prints findings with an ID, and `references/package-setup.md` explains each ID. Every audit and upgrade phase runs it. It runs no code of the target repo, boots no app and reads no environment file. A finding is `FIX` (the rule holds in every repo) or `ASK` (a person decides), and an upgrade never picks a value for an `ASK`. CI checks that both files have the same IDs and runs the script on a clean and a broken fixture. **Rationale:** An audit of the 13 packages in `hihaho` and `mijntp` gave about 80 checks. As prose in seven phase files, an agent would skip some, and the greps would drift. This is an exception to "markdown only": an audit has to give the same answer twice.
 
 ---
 

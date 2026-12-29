@@ -187,6 +187,15 @@ Same logic as upgrade-laravel-package.md — apply each file's mode from `$REPO_
 - **`.gitattributes` missing `.ai/ export-ignore`**: insert `.ai/ export-ignore` line after `.agents/ export-ignore` inside the `# >>> package-boost (managed) >>>` block.
 - **`minimum-stability` / `prefer-stable`**: add `"minimum-stability": "stable"` + `"prefer-stable": true` to `composer.json` if absent or if `prefer-stable` isn't `true`. If `minimum-stability` is looser than `stable`, **default to tightening it to `stable`** — keep `dev` only when the author confirms the package is actively co-developed against unreleased sibling packages (being on `0.x`, or having downstream / production dependents, is a reason to tighten, NOT to keep `dev`; see `references/version-defaults.md`). Never loosen a passing `stable` baseline.
 
+## Apply package setup fixes (each prompted)
+
+Run `php "$REPO_INIT_HOME/checklists/package-setup.php" .` again: the dependency steps above change the result. For each line, follow the row of its ID in `$REPO_INIT_HOME/references/package-setup.md`.
+
+- `FIX`: show the diff and apply it after a yes. Start with HIGH.
+- `ASK`: ask the question first. Never pick a value for the user, such as a maximum, a list of safe keys or a threshold.
+- After each PHPStan or Rector change, run that tool and show what is new. Do not fix new findings in the same step; use a baseline as in `$REPO_INIT_HOME/references/phpstan-config.md`.
+- Run the script once more at the end. Name each line that stays, with the reason.
+
 ## Migrate boost config to `.config/` (canonical layout)
 
 **Skip if:** `.config/boost.php` exists AND no root `boost.php` exists (already on the canonical layout).

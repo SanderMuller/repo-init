@@ -19,7 +19,10 @@ return [
         'tooling_packages' => [
             'hihaho/rector-rules',
             'laravel/pint',
+            'sandermuller/boost-skills',
             'sandermuller/laravel-fluent-validation-rector',
+            'sandermuller/phpstan-php-config',
+            'sandermuller/phpstan-preset',
             'sandermuller/rector-preset',
             'sandermuller/richter',
         ],

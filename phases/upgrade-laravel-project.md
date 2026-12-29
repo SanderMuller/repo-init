@@ -67,7 +67,7 @@ The user owns their application's `require` block. The security canon is the one
 
 One more runtime dep is canon. It is not part of the security canon:
 
-- `sandermuller/laravel-fluent-validation` (`^1.48.3`) — `composer require "sandermuller/laravel-fluent-validation:^1.48.3"`. When it is in `require-dev`, move it to `require` (`composer remove --dev` with `--no-update`, then `composer require`). It is safe to add to an app that does not use it yet: nothing changes until code calls `FluentRule`. The Rector sets below then convert the app's array rules, so review that diff on its own.
+- `sandermuller/laravel-fluent-validation` (`^1.60.0`) — `composer require "sandermuller/laravel-fluent-validation:^1.60.0"`. When it is in `require-dev`, move it to `require` (`composer remove --dev` with `--no-update`, then `composer require`). It is safe to add to an app that does not use it yet: nothing changes until code calls `FluentRule`. The Rector sets below then convert the app's array rules, so review that diff on its own.
 
 ## Migrate Pest 4 → 5 (ATOMIC)
 
@@ -202,7 +202,7 @@ Runs after "Migrate `rector.php` to the preset". `phpstan.neon.dist` and `rector
 
 1. **PHPStan parameters.** Skip this step on the preset, which sets them; add only a route file or a provider that lies outside `routes/` and `app/Providers/`. In a hand-written config, add `unescapedHtml`, `swallowedException`, `routeBindingProviders` and `routeFiles` from `$REPO_INIT_HOME/references/phpstan-config.md`. Set `routeBindingProviders` to the providers that call `Route::model()` or `Route::bind()`, and `routeFiles` to every route file the app loads. Then run PHPStan. When the new rules report findings, put them in a separate baseline: `vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline-hihaho-rules.neon`, include that file in `phpstan.neon.dist` with a one-line comment, and tell the user how many findings it holds. Never fix those findings in this pass: each one is a code change to review.
 2. **Named-argument manifest.** Add the `NamedArgumentFromManifestRector` rule to `rector.php`. In a hand-written config, also add the `vendor/hihaho/phpstan-rules/named-argument-manifest.neon` include and `parameters.namedArgumentManifest`; the preset sets both. Both point at `.config/named-arguments-manifest.json`. Run PHPStan once to write the file, and commit it. Delete a `singleton()` / `tag()` binding of `ManifestCacheMetaExtension`, or the separate config file that holds it: `hihaho/rector-rules` 1.0.0 removed the class.
-3. **Rector rules.** Compare `rector.php` with the stub, and add each of its six `withConfiguredRule()` calls that is missing. Do not rely on the audit for this list: it skips the rule checks while `hihaho/rector-rules` is not installed, and the earlier step installed it. Before you copy `MiddlewareStringToClassRector`, read `bootstrap/app.php` (or `app/Http/Kernel.php`): when it calls `throttleWithRedis()` or maps `throttle` to its own class, set `THROTTLE_CLASS` to that class. Before you copy `TestFieldStringToConstantRector`, grep `routes/` for the middleware that guards internal routes and list every form in `INTERNAL_MIDDLEWARE`, for example `'auth:sanctum'` next to `'auth'`.
+3. **Rector rules.** Compare `rector.php` with the stub, and add each of its five `withConfiguredRule()` calls that is missing. Do not rely on the audit for this list: it skips the rule checks while `hihaho/rector-rules` is not installed, and the earlier step installed it. Before you copy `MiddlewareStringToClassRector`, read `bootstrap/app.php` (or `app/Http/Kernel.php`): when it calls `throttleWithRedis()` or maps `throttle` to its own class, set `THROTTLE_CLASS` to that class. Before you copy `TestFieldStringToConstantRector`, grep `routes/` for the middleware that guards internal routes and list every form in `INTERNAL_MIDDLEWARE`, for example `'auth:sanctum'` next to `'auth'`.
 4. **Fluent-validation sets.** Add `FluentValidationSetList::RULE_SET`, `FluentValidationSetList::SCHEMA` and `FluentValidationSetList::VALIDATED_INPUT` to `withSets()`. `RULE_SET` does not exist before `sandermuller/laravel-fluent-validation-rector` 1.21.0, so check that the installed version meets the floor first.
 
 Then run `vendor/bin/rector process --dry-run --clear-cache` and show the user the size of the diff. On an existing app the sets can touch many files. Offer to apply it as its own commit, or to add a path skip per set and burn it down later.
@@ -299,6 +299,15 @@ Only when `sentry/sentry-laravel` is in `require`, and only when the version flo
 - **Skill tag**: with `sandermuller/project-boost-laravel`, raise `sandermuller/boost-skills` to `^2.71` when it is lower, add `'sentry-local'` to `withTags()` and run `php artisan project-boost:sync`.
 
 Then run the app's PHPStan, Rector and Pint on the changed files. To check the whole path, run `composer sentry` in a terminal tab (it starts a receiver, or shows the events of the one that runs), report one exception locally (for example `php artisan tinker --execute 'report(new RuntimeException("local sentry check"));'`) and run `node tools/verify/sentry-events.mjs --since 5m`. When the user does not want a receiver started now, skip this check.
+
+## Apply package setup fixes (each prompted)
+
+Run `php "$REPO_INIT_HOME/checklists/package-setup.php" .` again: the dependency steps above change the result. For each line, follow the row of its ID in `$REPO_INIT_HOME/references/package-setup.md`.
+
+- `FIX`: show the diff and apply it after a yes. Start with HIGH.
+- `ASK`: ask the question first. Never pick a value for the user, such as a maximum, a list of safe keys or a threshold.
+- After each PHPStan or Rector change, run that tool and show what is new. Do not fix new findings in the same step; use a baseline as in `$REPO_INIT_HOME/references/phpstan-config.md`.
+- Run the script once more at the end. Name each line that stays, with the reason.
 
 ## Apply `.gitignore` append-only
 

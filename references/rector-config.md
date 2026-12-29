@@ -22,7 +22,7 @@ records what repo-init relies on.
 | every other category | `Preset::package()` |
 
 Each stub then adds `->withPhpSets(php__PHP_VERSION_NEON__: true)`. The
-`laravel-project` stub also configures six `hihaho/rector-rules` rules and adds
+`laravel-project` stub also configures five `hihaho/rector-rules` rules and adds
 three laravel-fluent-validation sets (see "hihaho/rector-rules wiring" and
 "laravel-fluent-validation sets" below). The package stubs add nothing else. A
 project adds its configured rules and its own skips to the result.
@@ -214,11 +214,9 @@ ContainerBindConcreteWithClosureOnlyRector::class,
 DispatchNonShouldQueueToDispatchSyncRector::class,
 EnvVariableToEnvHelperRector::class,
 InlineIsAInstanceOfRector::class,
-LocallyCalledStaticMethodToNonStaticRector::class,
 MigrateToSimplifiedAttributeRector::class,
 PreferPHPUnitThisCallRector::class, // in Preset::app()
 RedirectRouteToToRouteHelperRector::class,
-RenameClassRector::class,
 ReplaceServiceContainerCallArgRector::class, // in Preset::app()
 RestoreDefaultNullToNullableTypePropertyRector::class, // in Preset::app()
 ScopeNamedClassMethodToScopeAttributedClassMethodRector::class,
@@ -249,12 +247,18 @@ they carry over as a prompt rather than a default:
 `ArrayToFirstClassCallableRector`, `ReadOnlyClassRector`, `ReadOnlyPropertyRector`,
 `RemoveNullPropertyInitializationRector`, `RequestVariablesToRequestFacadeRector`.
 
+`RenameClassRector` is skipped in both apps but is NOT in the list: remove the skip.
+`HihahoSetList::NAMING` renames a new class to its suffix (`SyncThings` to
+`SyncThingsCommand`) and leaves the references to `RenameClassRector`. With the skip,
+the imports, types and `new` calls keep the old name. Seen on a fixture with
+rector-rules 1.8.0. Both skips are from 2025, before those rules.
+
 ## `hihaho/rector-rules` wiring (laravel-project)
 
 `laravel-project` always carries `hihaho/rector-rules`. The package does NOT
 self-register its rules. Its `composer.json` sets `type: rector-extension` and
-`extra.rector.includes: ["config/config.php"]`, but that file is an empty closure
-by design, and the mechanism needs `rector/extension-installer`, which neither
+`extra.rector.includes: ["config/config.php"]`, but that file only wires the class
+renames, and the mechanism needs `rector/extension-installer`, which neither
 reference app installs.
 
 Both presets add `HihahoSetList::ALL` when `hihaho/rector-rules` is installed,
@@ -264,13 +268,15 @@ so the stub needs no set line.
 naming, routing and testing sets. It registers
 `FirstPartyFlagArgumentToNamedRector`, `NativeFunctionFlagArgumentToNamedRector`
 and `RemoveDefaultValuedArgumentRector` unconfigured. Three more rules belong to
-no set. The stub configures all six the way `mijntp/rector.php` does:
+no set. The stub configures five of the six the way `mijntp/rector.php` does. It leaves out
+`NativeFunctionFlagArgumentToNamedRector`: its default names `strict:` for `in_array` and
+`array_search`, and `associative:` for `json_decode`. Configure it only to add a function,
+and then repeat the default, because the value replaces it.
 
 | Rule | Configuration |
 |---|---|
 | `FirstPartyFlagArgumentToNamedRector` | first-party namespaces `App\`, `Database\Factories\`, `Tests\`; `CASCADE_TRAILING_ARGS` on |
 | `RemoveDefaultValuedArgumentRector` | the same namespaces; `CASCADE_DROP` on; `EXCLUDE_CALLS` keeps `ThrottleRequests::with()`, because it turns its arguments into the `throttle:60,1` string |
-| `NativeFunctionFlagArgumentToNamedRector` | `in_array` and `array_search` → `strict:`, `json_decode` → `associative:` |
 | `MiddlewareStringToClassRector` | `CONVERT_BARE_ALIASES` on; `throttle` converts to `ThrottleRequests` |
 | `NamedArgumentFromManifestRector` | reads `.config/named-arguments-manifest.json`, which PHPStan writes |
 | `TestFieldStringToConstantRector` | every PHP file under `routes/`; internal middleware `'auth'` and `Authenticate::class`; prefix `App\` |
@@ -280,7 +286,7 @@ Two values depend on the app. Check them when the stub goes into an existing app
 - **The throttle class.** `MiddlewareStringToClassRector` cannot see which class
   the `throttle` alias resolves to. An app whose `bootstrap/app.php` calls
   `throttleWithRedis()`, or that maps the alias to its own class, sets
-  `THROTTLE_CLASS` to that class. `mijntp` uses `ThrottleRequestsWithRedis`. A
+  `THROTTLE_CLASS` to that class. `hihaho` uses `ThrottleRequestsWithRedis`. A
   wrong class silently moves the app to another rate limiter.
 - **The internal middleware.** `TestFieldStringToConstantRector` matches each
   token as written in the route files, so `'auth:sanctum'` is a different token

@@ -46,7 +46,11 @@ Keep the file short, and set only what differs:
 | `default_base` | always, to the branch that pull requests target: `git symbolic-ref --short refs/remotes/origin/HEAD` |
 | `frontend.roots` | the app has a frontend; name the folder that holds the source |
 | `dispatch_helpers` | a global helper wraps `dispatch()` |
-| `feature_gate_methods` | a method wraps Pennant |
+| `frontend.pages_path` | the Inertia pages are not in `resources/js/Pages`, in that exact case |
+| `feature_gate_methods` | a method wraps Pennant and code calls it on an enum case |
+| `task_slice` | agents run `richter:task-slice`: list the hubs, the models and traits that most of the app touches |
+| `cache.directory` | the app reads the graph at runtime; also run `php artisan richter:warm` in the build |
+| `editor` | the report leaves the machine that made it: `null` removes the editor links |
 | `entry_point_roots` | a report shows `UNRESOLVED` for a folder in `app/`. The value replaces the default list, so repeat the defaults |
 | `tests.unrunnable_paths` | the app has Dusk tests: `tests/Browser/*`. Do not copy the excludes from `phpunit.xml` |
 | `tests.tooling_packages` | always; list the dev tools that no test loads |
@@ -71,7 +75,9 @@ existing `richter` entry as it is:
 }
 ```
 
-`laravel/boost` brings `laravel/mcp`, which the server needs.
+`laravel/boost` brings `laravel/mcp`, which the server needs. A large app can need more
+than the default memory to load the graph: put `-d` and `memory_limit=512M` before
+`artisan` in `args`. In `hihaho` the stored graph is 25 MB and fails at 128M.
 
 ## CI workflow (optional)
 

@@ -48,6 +48,8 @@ return BoostConfig::configure()
     ])
     ->withAllowedVendors([
         'sandermuller/boost-skills',
+        'sandermuller/laravel-fluent-validation',
+        'sandermuller/laravel-fluent-validation-rector',
         'sandermuller/richter',
     ])
     ->withTags(['voice', Tag::Laravel__SKILL_TAGS__])
@@ -55,5 +57,12 @@ return BoostConfig::configure()
         RemoteSkillSource::githubPath('cloudflare/security-audit-skill', 'c1c8a8c1471069fb0e188eeaff69b8e8db6564a8', [
             'security-audit' => 'skills/security-audit',
         ]),
+    ])
+    ->withConventions([
+        'schema-version' => 1,
+        'quality' => [
+            // The synced skills run Rector only when this is true.
+            'rector' => true,
+        ],
     ])
     ->withDisabledEmitters([]);

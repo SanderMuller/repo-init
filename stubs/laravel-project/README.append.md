@@ -4,7 +4,7 @@
 This project uses the hihaho rule packs and laravel-fluent-validation:
 
 - `hihaho/phpstan-rules` — Hihaho-flavoured PHPStan rules. Auto-loaded via `phpstan/extension-installer`; `sandermuller/phpstan-preset` sets the namespaces, providers and route files they check.
-- `hihaho/rector-rules` — Hihaho-flavoured Rector rules. `rector.php` gets their set from `sandermuller/rector-preset` and configures six rules by hand.
+- `hihaho/rector-rules` — Hihaho-flavoured Rector rules. `rector.php` gets their set from `sandermuller/rector-preset` and configures five rules by hand.
 - `sandermuller/laravel-fluent-validation` — fluent validation rules. Its PHPStan extension loads automatically, and its Rector sets convert array rules to `FluentRule` and FormRequests to `schema()`.
 
 PHPStan writes `.config/named-arguments-manifest.json`, and Rector reads it to name flag arguments. Run `composer phpstan` before `composer rector` after a change, and commit the manifest.

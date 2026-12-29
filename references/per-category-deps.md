@@ -8,7 +8,7 @@ What each category adds on top of the shared list (`shared-dev-deps.md`). Split 
 
 | Category | Adds to `require-dev` | Adds to `require` |
 |---|---|---|
-| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `sandermuller/project-boost-laravel`, `sandermuller/richter: ^0.92`, `hihaho/phpstan-rules: ^4.4`, `hihaho/rector-rules: ^1.7.3`, `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1`, `sandermuller/laravel-fluent-validation-rector: ^1.21.1` | `zae/strict-transport-security` (security canon), `sandermuller/laravel-fluent-validation: ^1.48.3`, plus the `laravel new` baseline |
+| `laravel-project` | `larastan/larastan`, `laravel/boost`, `laravel/pail`, `laravel/tinker`, `sandermuller/project-boost-laravel`, `sandermuller/richter: ^0.92`, `hihaho/phpstan-rules: ^4.4`, `hihaho/rector-rules: ^1.7.3`, `sandermuller/laravel-fluent-validation-phpstan: ^0.5.1`, `sandermuller/laravel-fluent-validation-rector: ^1.21.1` | `zae/strict-transport-security` (security canon), `sandermuller/laravel-fluent-validation: ^1.60.0`, plus the `laravel new` baseline |
 | `laravel-package` | `larastan/larastan`, `laravel/boost`, `sandermuller/package-boost-laravel` | `illuminate/contracts`, `illuminate/support` at `__LARAVEL_VERSIONS__` |
 | `php-package` | `stolt/php-lean: ^0.9.3`, `sandermuller/package-boost-php` | (no `illuminate/*`) |
 | `phpstan-extension` | `sandermuller/package-boost-php` | `phpstan/phpstan: ^2` |
@@ -100,7 +100,7 @@ When this opt-in fires:
 `laravel-project` always carries the hihaho rule packs and laravel-fluent-validation with its two siblings. All five are public on Packagist. The stubs set them up the way `mijntp` does:
 
 - `hihaho/phpstan-rules` — `phpstan/extension-installer` loads its `extension.neon`. `Preset::app()` from `sandermuller/phpstan-preset` sets `unescapedHtml`, `swallowedException`, `routeBindingProviders`, `routeFiles` and the named-argument manifest. The floor is `^4.4`: it ships the `str()` and Carbon strict-mode extensions that apps kept as local copies. Package categories do not take this package. See `phpstan-config.md` "hihaho/phpstan-rules".
-- `hihaho/rector-rules` — `Preset::app()` adds `HihahoSetList::ALL`. The stub `rector.php` configures six rules. See `rector-config.md` "hihaho/rector-rules wiring".
+- `hihaho/rector-rules` — `Preset::app()` adds `HihahoSetList::ALL`. The stub `rector.php` configures five rules. See `rector-config.md` "hihaho/rector-rules wiring".
 - `sandermuller/laravel-fluent-validation` — a runtime dependency (`require`), because application code calls `FluentRule`.
 - `sandermuller/laravel-fluent-validation-phpstan` — `phpstan/extension-installer` loads it. No configuration.
 - `sandermuller/laravel-fluent-validation-rector` — `Preset::app()` adds `ALL`, `POLISH` and `SIMPLIFY`. The stub `rector.php` adds the opt-in `RULE_SET`, `SCHEMA` and `VALIDATED_INPUT` sets.

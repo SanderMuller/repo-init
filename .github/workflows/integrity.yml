@@ -168,6 +168,24 @@ jobs:
 
       - run: python3 .github/scripts/check-rector-sync.py
 
+  package-setup:
+    name: Package setup script
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The lowest PHP version that composer.json allows.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - run: bash .github/scripts/check-package-setup.sh
+
   bootstrap-idempotency:
     name: Bootstrap phase idempotency (RQ41)
     runs-on: ubuntu-latest
