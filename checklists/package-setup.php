@@ -31,9 +31,15 @@ $report = static function (string $id, string $kind, string $severity, string $m
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
-$json = static fn (string $file): array => is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
+$json = static function (string $file): array {
+    $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+
+    return is_array($data) ? $data : [];
+};
 $git = static function (string ...$args): array {
-    $command = 'git ' . implode(' ', array_map(escapeshellarg(...), $args)) . ' 2>/dev/null';
+    // A search never opens an environment file, also not a tracked one.
+    $args = $args[0] === 'grep' ? [...$args, ':(exclude,glob)**/.env*'] : $args;
+    $command = 'git -c core.quotePath=false ' . implode(' ', array_map(escapeshellarg(...), $args)) . ' 2>/dev/null';
 
     return array_values(array_filter(explode("\n", (string) shell_exec($command)), static fn (string $line): bool => $line !== ''));
 };
@@ -90,6 +96,16 @@ $strings = static function (?string $source): array {
 
     return array_values(array_map(stripslashes(...), array_filter(array_map(static fn (string $a, string $b): string => $a . $b, $matches[1], $matches[2]))));
 };
+// The string value of a key, also as the default of env(). Null when the key is there, but holds something else.
+$value = static function (string $source, string $key, string $default): ?string {
+    $name = '[\'"]' . preg_quote($key, '/') . '[\'"]\s*=>\s*';
+
+    if (preg_match("/{$name}(?:env\(\s*['\"]\w+['\"]\s*,\s*)?['\"]([^'\"]+)['\"]\s*[,)\]]/", $source, $match) === 1) {
+        return $match[1];
+    }
+
+    return preg_match("/{$name}/", $source) === 1 ? null : $default;
+};
 $some = static fn (array $items, int $max = 3): string => implode(', ', array_slice($items, 0, $max)) . (count($items) > $max ? ', …' : '');
 
 $composer = $json('composer.json');
@@ -105,7 +121,7 @@ foreach ([...$lock['packages'] ?? [], ...$lock['packages-dev'] ?? []] as $packag
 $has = static fn (string $package): bool => isset($versions[$package]) || isset($direct[$package]);
 // Unknown and dev-* versions count as new enough: the check then asks for a look instead of staying silent.
 $atLeast = static fn (string $package, string $version): bool => $has($package)
-    && (! isset($versions[$package]) || str_starts_with($versions[$package], 'dev-') || version_compare($versions[$package], $version, '>='));
+    && (! isset($versions[$package]) || str_starts_with($versions[$package], 'dev-') || str_ends_with($versions[$package], '-dev') || version_compare($versions[$package], $version, '>='));
 $tracked = $git('ls-files');
 $trackedIn = static fn (string $prefix, string $suffix = ''): array => array_values(array_filter(
     $tracked,
@@ -117,6 +133,10 @@ $workflows = $trackedIn('.github/workflows/');
 
 if ($versions === []) {
     $report('GEN1', 'ASK', 'LOW', 'No composer.lock and no vendor/: version checks used the constraints only. Install first for a full result.');
+}
+
+if ($tracked === []) {
+    $report('GEN2', 'ASK', 'HIGH', 'Git lists no tracked files here, so every check that searches the source is wrong. Run `git status` first.');
 }
 
 // ── Boost: boost-core, boost-skills, project-boost-laravel, boost-pipeline ─
@@ -148,9 +168,9 @@ if ($boostFiles !== []) {
     }
 
     $baseReaders = array_filter(['codex-review', 'final-verification-review', 'pull-requests', 'prune-tests'], static fn (string $skill): bool => ! $hostSkill($skill));
-    $base = preg_match('/[\'"]default_base_branch[\'"]\s*=>\s*[\'"]([^\'"]+)/', $boost, $match) === 1 ? $match[1] : 'main';
+    $base = $value($boost, 'default_base_branch', 'main');
 
-    if ($boostSkills && in_array('github', $tags, true) && $baseReaders !== [] && $originHead !== '' && $base !== $originHead) {
+    if ($boostSkills && in_array('github', $tags, true) && $baseReaders !== [] && $originHead !== '' && $base !== null && $base !== $originHead) {
         $report('BOOST3', 'FIX', 'MEDIUM', "Skills use the base branch '{$base}', but the default branch is '{$originHead}': set the convention github.default_base_branch.");
     }
 
@@ -223,7 +243,7 @@ if ($boostFiles !== []) {
     }
 
     if (! str_contains($boost, 'withGitignoreManagement(false)')) {
-        $generated = $git('ls-files', '-ci', '--exclude-standard', '--', '.claude/skills', '.claude/commands', '.claude/agents/boost', '.agents', '.github/skills', '.github/prompts', '.cursor', '.junie', '.codex', '.boost', '.config/boost');
+        $generated = $git('-c', 'core.excludesFile=/dev/null', 'ls-files', '-ci', '--exclude-standard', '--', '.claude/skills', '.claude/commands', '.claude/agents/boost', '.agents', '.github/skills', '.github/prompts', '.cursor', '.junie', '.codex', '.boost', '.config/boost');
 
         if ($generated !== []) {
             $report('BOOST13', 'FIX', 'MEDIUM', count($generated) . ' generated agent files are tracked although .gitignore lists them: ' . $some($generated));
@@ -231,7 +251,7 @@ if ($boostFiles !== []) {
     }
 
     if ($atLeast('sandermuller/boost-core', '1.12.0') && isset($versions['sandermuller/boost-core']) && preg_match('/CLAUDE_CODE|claude-code/', $boost) === 1
-        && is_file('CLAUDE.md') && is_file('AGENTS.md') && preg_match('/^@AGENTS\.md/m', (string) file_get_contents('CLAUDE.md')) !== 1) {
+        && is_file('CLAUDE.md') && is_file('AGENTS.md') && realpath('CLAUDE.md') !== realpath('AGENTS.md') && preg_match('/(^|\s)@(\.\/)?AGENTS\.md/m', (string) file_get_contents('CLAUDE.md')) !== 1) {
         $report('BOOST14', 'FIX', 'MEDIUM', 'CLAUDE.md has no @AGENTS.md import, so Claude Code does not read the synced guidelines.');
     }
 
@@ -244,7 +264,7 @@ if (is_file('.config/pipeline.php') && $has('sandermuller/boost-pipeline')) {
     $pipeline = $code('.config/pipeline.php');
     $server = $json('.mcp.json')['mcpServers']['pipeline'] ?? null;
 
-    if ($server !== null && $atLeast('sandermuller/boost-pipeline', '0.24.0') && ! in_array('vendor/bin/boost-pipeline-mcp', [$server['command'] ?? '', ...$server['args'] ?? []], true)) {
+    if ($server !== null && $atLeast('sandermuller/boost-pipeline', '0.24.0') && ! str_contains((string) json_encode($server, JSON_UNESCAPED_SLASHES), 'vendor/bin/boost-pipeline-mcp')) {
         $report('PIPE1', 'FIX', 'MEDIUM', 'The pipeline server in .mcp.json runs without the vendor/bin/boost-pipeline-mcp supervisor, so it keeps old code after a Composer change.');
     }
 
@@ -281,9 +301,9 @@ if ($has('sandermuller/richter') && $isApp) {
         $report('RICHTER1', 'FIX', 'MEDIUM', 'config/richter.php is missing: every key has its default, origin/main included.');
     }
 
-    $richterBase = preg_match('/[\'"]default_base[\'"]\s*=>\s*[\'"]([^\'"]+)/', $richter, $match) === 1 ? $match[1] : 'origin/main';
+    $richterBase = $value($richter, 'default_base', 'origin/main');
 
-    if ($originHead !== '' && $richterBase !== "origin/{$originHead}") {
+    if ($originHead !== '' && $richterBase !== null && $richterBase !== "origin/{$originHead}") {
         $report('RICHTER2', 'FIX', 'HIGH', "default_base is '{$richterBase}', but the default branch is 'origin/{$originHead}': reports use the wrong diff.");
     }
 
@@ -321,10 +341,10 @@ if ($has('sandermuller/richter') && $isApp) {
     }
 
     if (isset($direct['inertiajs/inertia-laravel'])) {
-        $pages = preg_match('/[\'"]pages_path[\'"]\s*=>\s*[\'"]([^\'"]+)/', $richter, $match) === 1 ? trim($match[1], '/') : 'resources/js/Pages';
+        $pages = $value($richter, 'pages_path', 'resources/js/Pages');
 
         // git, not is_dir(): macOS hides a wrong upper or lower case.
-        if ($trackedIn("{$pages}/") === []) {
+        if ($pages !== null && $trackedIn(trim($pages, '/') . '/') === []) {
             $report('RICHTER7', 'FIX', 'MEDIUM', "No tracked Inertia page below frontend.pages_path '{$pages}' (case-sensitive).");
         }
     }
@@ -347,12 +367,12 @@ if ($has('sandermuller/richter') && $isApp) {
     }
 
     if (isset($composer['require']['sandermuller/richter'])) {
-        $use = $git('grep', '-lF', 'SanderMuller\\Richter', '--', 'app');
+        $use = $git('grep', '-lF', 'SanderMuller\\Richter', '--', 'app', 'bootstrap', 'config', 'database', 'routes', ':!config/richter.php');
 
         if ($use === []) {
-            $report('RICHTER10', 'FIX', 'MEDIUM', 'richter is in require, but no code in app/ uses it: move it to require-dev.');
+            $report('RICHTER10', 'FIX', 'MEDIUM', 'richter is in require, but no code of the app uses it: move it to require-dev.');
         } elseif ($grep('richter:warm', '.', ':!*.md') === []) {
-            $report('RICHTER11', 'ASK', 'HIGH', 'app/ uses richter at runtime, but no deploy step runs richter:warm: the first call builds the whole graph (' . $some($use) . ').');
+            $report('RICHTER11', 'ASK', 'HIGH', 'The app uses richter at runtime, but no deploy step runs richter:warm: the first call builds the whole graph (' . $some($use) . ').');
         }
     }
 
@@ -408,7 +428,8 @@ if ($has('sandermuller/laravel-fluent-validation') && $isApp) {
 
         if (preg_match('/class \w+ extends /', $source) === 1 && preg_match('/function (rules|schema)\(/', $source) === 1 && preg_match('/\{[^{}]*?\buse [^;]*HasFluentRules/', $source) !== 1
             && preg_match('/function rules\([^)]*\)[^{]*\{\s*return \[\s*\];/', $source) !== 1) {
-            $arrays = preg_match('/\.\*|->each\(/', $source) === 1;
+            // A `*` in an array key, not in a regex rule.
+            $arrays = preg_match('/[\'"][\w.*-]*\*[\w.*-]*[\'"]\s*=>/', $source) === 1 || (str_contains($source, 'FluentRule') && str_contains($source, '->each('));
 
             // Plain rules without an array gain nothing from the trait.
             if ($arrays || str_contains($source, 'FluentRule')) {
@@ -425,7 +446,7 @@ if ($has('sandermuller/laravel-fluent-validation') && $isApp) {
 
 // ── PHPStan: phpstan-rules, phpstan-preset, phpstan-php-config ─────────────
 
-$phpstanFiles = array_values(array_filter(['phpstan.php', 'phpstan.neon', 'phpstan.neon.dist'], is_file(...)));
+$phpstanFiles = array_values(array_filter(['phpstan.php', 'phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon'], is_file(...)));
 
 if ($phpstanFiles !== []) {
     $phpstan = implode("\n", array_map($code(...), $phpstanFiles));
@@ -537,14 +558,17 @@ if ($phpstanFiles !== []) {
     foreach ($stanWorkflows as $workflow) {
         $source = (string) file_get_contents($workflow);
         preg_match_all('/^\s+key:.*phpstan.*$/mi', $source, $keys);
-        $frozen = array_filter($keys[0], static fn (string $key): bool => preg_match('/github\.(sha|run_id)/', $key) !== 1);
+        // A vendor cache in the same job is another cache.
+        $resultKeys = array_filter($keys[0], static fn (string $key): bool => preg_match('/vendor|composer-/', (string) preg_replace('/hashFiles\([^)]*\)/', '', $key)) !== 1);
+        // A hash of the source files changes with each commit as well.
+        $frozen = array_filter($resultKeys, static fn (string $key): bool => preg_match('/github\.(sha|run_id)|\*\.php/', $key) !== 1);
 
-        if ($frozen !== [] && count($frozen) === count($keys[0])) {
+        if ($frozen !== [] && count($frozen) === count($resultKeys)) {
             $report('STAN9', 'FIX', 'MEDIUM', "{$workflow}: the PHPStan cache key has no commit, so the cache stays as it was at the last change of the lock file or config.");
         }
 
         // One workflow file with a paths filter that names PHPStan files, but not all of them.
-        if (preg_match('/^\s+(paths|filters):/m', $source) === 1 && preg_match('/phpstan(-baseline)?\.neon/', $source) === 1) {
+        if (preg_match('/^\s+(paths|filters):/m', $source) === 1 && preg_match('/[\'"]\*\*?[\'"]/', $source) !== 1 && preg_match('/phpstan(-baseline)?\.neon/', $source) === 1) {
             $uncovered = array_values(array_filter($trackedIn('phpstan'), static fn (string $file): bool => preg_match('/\.(neon|dist|stub)$/', $file) === 1 && ! str_contains($file, '/')
                 && ! str_contains($source, $file) && preg_match('/[\'"\s](\*\*\/?)?phpstan(-baseline)?-?\*/', $source) !== 1 && ! (str_ends_with($file, '.stub') && str_contains($source, '.stub')) && ! (str_ends_with($file, '.neon') && preg_match('/\*\.neon/', $source) === 1)));
 
@@ -632,8 +656,11 @@ if (is_file('rector.php')) {
         $report('RECTOR4', 'FIX', 'MEDIUM', ".gitignore lists {$match[1]}, so NamedArgumentFromManifestRector finds nothing in CI.");
     }
 
-    preg_match_all('/__DIR__\s*\.\s*\'\/([^\']+)\'/', $rector, $matches);
-    $absent = array_values(array_filter(array_unique($matches[1]), static fn (string $path): bool => ! file_exists($path) && (glob($path) ?: []) === [] && preg_match('/cache|manifest|^vendor/', $path) !== 1));
+    // Only rector.php: in rector/*.php, __DIR__ is another folder. A fresh clone has no ignored folder, such as node_modules.
+    // Of a pattern, only the folder before the first `*` has to exist.
+    preg_match_all('/__DIR__\s*\.\s*\'\/([^\']+)\'/', $code('rector.php'), $matches);
+    $absent = array_values(array_filter(array_unique($matches[1]), static fn (string $path): bool => ! file_exists(str_contains($path, '*') ? dirname(strstr($path, '*', true) . 'x') : $path) && preg_match('/cache|manifest|^vendor/', $path) !== 1
+        && $git('check-ignore', $path, rtrim($path, '/') . '/') === []));
 
     if ($absent !== []) {
         $report('RECTOR5', 'FIX', 'LOW', 'rector.php names paths that do not exist: ' . $some($absent, 6));
@@ -651,8 +678,10 @@ if (is_file('rector.php')) {
             $report('RECTOR6', 'FIX', 'LOW', 'rector.php skips what the preset already handles: ' . implode(', ', [...$repeated, ...$repeatedPaths]));
         }
 
-        if ($profile === 'app' && preg_match('/->withPaths\(\s*(\[.*?\])/s', $rector, $match) === 1) {
-            $left = array_values(array_filter(['app', 'bootstrap', 'config', 'database/factories', 'database/seeders', 'routes', 'tests'], static fn (string $path): bool => $trackedIn("{$path}/", '.php') !== [] && ! str_contains($match[1], "'/{$path}'") && ! str_contains($match[1], "'/" . dirname($path) . "'")));
+        // A bare __DIR__ covers the whole repo, and a list without strings cannot be read here.
+        if ($profile === 'app' && preg_match('/->withPaths\(\s*(\[.*?\])/s', $rector, $match) === 1 && preg_match('/__DIR__\s*[,\]]/', $match[1]) !== 1 && $strings($match[1]) !== []) {
+            $scanned = array_map(static fn (string $path): string => trim($path, './'), $strings($match[1]));
+            $left = array_values(array_filter(['app', 'bootstrap', 'config', 'database/factories', 'database/seeders', 'routes', 'tests'], static fn (string $path): bool => $trackedIn("{$path}/", '.php') !== [] && array_intersect([$path, dirname($path)], $scanned) === []));
 
             if ($left !== []) {
                 $report('RECTOR7', 'FIX', 'MEDIUM', 'withPaths() replaces the paths of the preset and leaves out: ' . implode(', ', $left));
@@ -680,7 +709,7 @@ if ($has('sandermuller/laravel-queue-insights') && $isApp) {
         $report('QUEUE1', 'FIX', 'MEDIUM', 'capture.redact_keys is the old list: whole-name patterns let access_token, client_secret and db_password through. Copy the package default.');
     }
 
-    if (preg_match('/[\'"]payloads[\'"]\s*=>[^\n]*?(CaptureMode::Full|[\'"]full[\'"])/', $queue) === 1 && $grep('PayloadSanitizer', 'app') === []) {
+    if (preg_match('/[\'"]payloads[\'"]\s*=>(?:[^,]*?env\([^,]*,)?[^,]*?(CaptureMode::Full|[\'"]full[\'"])/', $queue) === 1 && $grep('PayloadSanitizer', 'app') === []) {
         $report('QUEUE2', 'ASK', 'MEDIUM', 'Full payload capture without a PayloadSanitizer: the serialized command passes the key redaction.');
     }
 
@@ -708,7 +737,9 @@ if ($has('sandermuller/laravel-queue-insights') && $isApp) {
         $report('QUEUE7', 'FIX', 'LOW', "failure_context.release_resolver is not set: use 'sentry.release', so a failed job shows its release.");
     }
 
-    if ($grep('queue-insights:(snapshot|schedule:sweep)', 'routes', 'app/Console', 'bootstrap') !== [] && preg_match('/[\'"]enabled[\'"]\s*=>\s*false/', (string) $block($queue, 'schedule')) !== 1) {
+    $scheduled = array_filter($grep('queue-insights:(snapshot|schedule:sweep)', 'routes', 'app/Console', 'bootstrap'), static fn (string $file): bool => preg_match('/queue-insights:(snapshot|schedule:sweep)/', $code($file)) === 1);
+
+    if ($scheduled !== [] && preg_match('/[\'"]enabled[\'"]\s*=>\s*false/', (string) $block($queue, 'schedule')) !== 1) {
         $report('QUEUE8', 'FIX', 'MEDIUM', 'The app schedules a queue-insights command that the package already schedules itself.');
     }
 
@@ -734,7 +765,7 @@ if (isset($direct['sandermuller/json'])) {
     $castFiles = [];
 
     foreach ($grep('json_encode', 'app/*.php', 'src/*.php') as $file) {
-        $count = preg_match_all('/\(string\) ?\\\\?json_encode\((?:(?!JSON_THROW_ON_ERROR)[^;])*;/', $code($file));
+        $count = preg_match_all('/\(string\) ?\\\\?json_encode\((?:(?!JSON_THROW_ON_ERROR|JSON_INVALID_UTF8)[^;])*;/', $code($file));
         $casts += $count;
         $castFiles = $count > 0 ? [...$castFiles, $file] : $castFiles;
     }

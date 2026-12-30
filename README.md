@@ -27,6 +27,7 @@ Walks an AI agent (Claude Code, Cursor, GitHub Copilot, …) through **bootstrap
 - `laravel-project` also gets the hihaho rule packs (`hihaho/phpstan-rules`, `hihaho/rector-rules`) and `sandermuller/laravel-fluent-validation` with its PHPStan and Rector packages, configured by the two presets and the stub `rector.php`. PHPStan writes `.config/named-arguments-manifest.json`, which Rector reads
 - `laravel-project` also gets [`sandermuller/richter`](https://github.com/SanderMuller/richter), which reports what a change can break and which tests cover it: the dependency, `config/richter.php` and the MCP server, plus an optional CI workflow. See [`references/laravel-richter.md`](references/laravel-richter.md)
 - `laravel-project` apps that require `sentry/sentry-laravel` also get the app side of the local Sentry receiver — events go to `http://localhost:8979` in local development, `composer sentry` starts the receiver, and `tools/verify/sentry-events.mjs` reads the events per checkout. See [`references/laravel-local-sentry.md`](references/laravel-local-sentry.md)
+- Audit and upgrade also check how a repo uses the `sandermuller/*` and `hihaho/*` packages it has: options that are missing, or that do nothing. See [`references/package-setup.md`](references/package-setup.md)
 - Per-category extras (testbench.yaml, workbench/, ServiceProvider, extension.neon, src/Plugin.{shape}.php for composer-plugin, etc.)
 
 ## Install (one-time per machine)

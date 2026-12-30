@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Package-setup check, in four parts:
+# Package-setup check, in five parts:
 # 1. checklists/package-setup.php and references/package-setup.md have the same IDs.
 # 2. The script reports each planted problem in a fixture repo.
 # 3. The script reports nothing of that kind in a clean fixture repo.
-# 4. A repo made from the stubs of each package category gets no FIX finding.
+# 4. The script accepts valid config that is written in an unusual way.
+# 5. A repo made from the stubs of each package category gets no FIX finding.
 
 set -euo pipefail
 
@@ -141,7 +142,7 @@ return Preset::app()
     ->withSkip([
         RenameClassRector::class,
         __DIR__ . '/bootstrap/cache',
-        SomeRector::class => [__DIR__ . '/app/Gone'],
+        SomeRector::class => [__DIR__ . '/app/Gone', __DIR__ . '/app/Lost/*'],
     ]);
 PHP
 # The rule file is there, but the index names only another file. A test with a @phpstan tag is no guard.
@@ -154,6 +155,11 @@ expect bad present "${IDS[@]}"
 
 if ! grep -q 'BLADE1 .* 2 inline .* in 1 views' "$WORK/bad.out"; then
     echo "FAIL: BLADE1 must count 2 directives in 1 view"
+    EXIT_CODE=1
+fi
+
+if ! grep -q 'RECTOR5 .* app/Gone, app/Lost/\*' "$WORK/bad.out"; then
+    echo "FAIL: RECTOR5 must name the lost folder and the pattern in a lost folder"
     EXIT_CODE=1
 fi
 
@@ -195,6 +201,78 @@ printf '| resources/views/**/*.blade.php | .ai/rules/views.md |\n' > .ai/rules/i
 expect good absent "${IDS[@]}"
 printf -- '- [Blade views](views.md)\n' > .ai/rules/index.md
 expect good absent BLADE3
+
+echo "[check-package-setup] valid but unusual config gets none of them..."
+new_repo odd 1.x-dev
+# Another default branch, that the config reads from the environment.
+git update-ref refs/remotes/origin/develop refs/remotes/origin/main
+git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/develop
+perl -pi -e 's/"require": \{/"require": {"sandermuller\/laravel-queue-insights": "^0.25", "sandermuller\/json": "^1.0", /' composer.json
+cat > .config/boost.php <<'PHP'
+<?php
+return BoostConfig::configure()
+    ->withAgents([Agent::CLAUDE_CODE])
+    ->withAllowedVendors(['sandermuller/boost-skills', 'sandermuller/laravel-fluent-validation', 'sandermuller/richter'])
+    ->withTags(['php', 'github'])
+    ->withConventions(['quality' => ['rector' => true], 'github' => ['default_base_branch' => $base]]);
+PHP
+rm CLAUDE.md
+ln -s AGENTS.md CLAUDE.md
+printf "<?php\nreturn ['a' => Pipeline::configure()];\n" > .config/pipeline.php
+echo '{"mcpServers": {"pipeline": {"command": "php", "args": "./vendor/bin/boost-pipeline-mcp php artisan mcp:start pipeline"}}}' > .mcp.json
+printf "<?php\nreturn ['default_base' => env('RICHTER_BASE', 'origin/develop')];\n" > config/richter.php
+cat > config/queue-insights.php <<'PHP'
+<?php
+return ['capture' => ['payloads' => 'metadata', 'other' => 'full']];
+PHP
+cat > routes/web.php <<'PHP'
+<?php
+// Schedule::command('queue-insights:snapshot');
+Gate::define('viewQueueInsights', fn () => true);
+PHP
+printf "<?php\n\$json = (string) json_encode(\$data, JSON_INVALID_UTF8_SUBSTITUTE);\n" > app/Export.php
+cat > app/Http/Requests/R.php <<'PHP'
+<?php
+use Illuminate\Foundation\Http\FormRequest;
+class R extends FormRequest { public function rules(): array { return ['name' => ['regex:/^[a-z].*$/']]; } }
+PHP
+printf 'parameters:\n    paths:\n        - app\n        - tests\n' > phpstan.dist.neon
+cat > .github/workflows/qa.yml <<'YML'
+on:
+  push:
+    paths: ['**', '!docs/**', '!phpstan.neon']
+jobs:
+  qa:
+    steps:
+      - with:
+          key: phpstan-vendor-${{ hashFiles('composer.lock') }}
+      - with:
+          key: phpstan-${{ hashFiles('composer.lock', 'app/**/*.php') }}
+      - run: vendor/bin/phpstan analyse
+YML
+printf '/node_modules/\n' > .gitignore
+mkdir -p rector
+printf "<?php\nreturn __DIR__ . '/names.php';\n" > rector/extra.php
+cat > rector.php <<'PHP'
+<?php
+return Preset::app()
+    ->withPaths(['app', 'config/', './database', 'routes', 'tests'])
+    ->withSkip([__DIR__ . '/node_modules', __DIR__ . '/app/**/Generated/*']);
+PHP
+expect odd absent BOOST3 BOOST14 PIPE1 RICHTER2 FLUENT1 FLUENT5 STAN9 STAN10 RECTOR5 RECTOR7 QUEUE2 QUEUE8 JSON1 GEN2
+perl -pi -e 's/\[\x27app\x27.*tests\x27\]/[__DIR__]/' rector.php
+expect odd absent RECTOR7
+
+# A search does not open an environment file, also not a tracked example.
+printf "<?php\nuse SanderMuller\\\\Richter\\\\Graph;\n" | perl -pe 's/\\\\/\\/g' > app/Impact.php
+perl -pi -e 's/"require": \{/"require": {"sandermuller\/richter": "^0.92", /' composer.json
+expect odd present RICHTER11
+printf 'X=richter:warm\n' > .env.example
+expect odd present RICHTER11
+
+rm -rf .git
+php "$SCRIPT" . > "$WORK/nogit.out" 2>&1 || true
+grep -q ' GEN2 ' "$WORK/nogit.out" || { echo "FAIL: GEN2 must fire without git"; EXIT_CODE=1; }
 
 echo "[check-package-setup] a repo made from the stubs gets no FIX finding..."
 for category in php-package composer-plugin phpstan-extension rector-extension laravel-package laravel-package-spatie filament-plugin nova-tool; do

@@ -178,7 +178,7 @@ On failure, consult `references/composer-failure-modes.md`.
 
 When `phpstan.php` already returns `Preset::app()...->build()` and `phpstan.neon.dist` includes it, only fix what the audit flagged: see `$REPO_INIT_HOME/references/phpstan-config.md` "Clean up a repo on the preset". Otherwise this runs after "Apply MISSING dev deps", and before the `rector.php` steps.
 
-Ask first, and show the diff: `phpstan.neon.dist` is notify-only. Then follow `$REPO_INIT_HOME/references/phpstan-config.md` "Move to the preset", with `Preset::app()` and the stub `stubs/laravel-project/phpstan.php`. That procedure also adds `sandermuller/phpstan-preset` and removes the packages that it brings.
+Ask first, and show the diff: `phpstan.neon.dist` is notify-only. Then follow `$REPO_INIT_HOME/references/phpstan-config.md` "Move to the preset", with `Preset::app()` and the stub `stubs/laravel-project/phpstan.php`. With `calebdw/phpstan-laravel`, the parameters in that stub have other names, and PHPStan does not start with the larastan ones: see `$REPO_INIT_HOME/references/package-setup.md` "Queue rules". That procedure also adds `sandermuller/phpstan-preset` and removes the packages that it brings.
 
 When the user declines, follow "When the user declines" in the same reference. Record the choice in the report.
 

@@ -47,6 +47,7 @@ Install the dependencies first. Without a lock file the version checks do not wo
 | ID | Fix | Not when |
 |---|---|---|
 | `GEN1` | Run `composer install`, then run the script again | |
+| `GEN2` | Run `git status`. Git may refuse the folder (`dubious ownership`), or nothing is added yet. Fix that, then run the script again. Ignore the findings about source files until then | |
 | `BOOST1` | Merge `boost.php` into `.config/boost.php` and delete the first | |
 | `BOOST2` | Add `'quality' => ['rector' => true]` to `withConventions()`, then sync. The slot is off by default, and four synced skills read it | |
 | `BOOST3` | Add `'github' => ['owner' => …, 'repo' => …, 'default_base_branch' => '<branch>']` to `withConventions()`. The schema needs the first two keys as well | Pull requests target another branch than the default one |

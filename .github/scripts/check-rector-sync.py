@@ -13,7 +13,7 @@ phases/audit-composer-plugin.md listed rector.php as an expected file with no
 stub anywhere to create it from. (An earlier defect, a stub without the Pest
 set, is now the preset's job: it adds the set when the plugin is installed.)
 
-Per SPEC Phase 7. Runs on every push/PR touching phases/, references/ or stubs/.
+Per SPEC Phase 7. Runs on a pull request and on a push to main touching phases/, references/ or stubs/.
 """
 
 from __future__ import annotations

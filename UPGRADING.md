@@ -20,6 +20,20 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.32.x → 1.33.0 (package setup check, fewer CI runs)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` and `upgrade` on each repo.
+
+- **Audit and upgrade check how a repo uses the `sandermuller/*` and `hihaho/*` packages.** A read-only PHP script prints each finding with an ID. An upgrade shows the diff for a `FIX` and asks first for an `ASK`. See `references/package-setup.md`.
+- **`sandermuller/laravel-fluent-validation` floor is `^1.60.0`** for `laravel-project`. Before 1.60.0, a crafted key can skip a wildcard rule such as `items.*.price`. There is no advisory, so Dependabot does not report it.
+- **CI runs once per pull request.** The `push` trigger of the stub workflows is only for `main`. A branch without a pull request gets no CI.
+- **An update of only action versions runs one test combination** in the package categories. When branch protection requires jobs of the matrix, those names are not reported on such a pull request, so change the required checks first.
+- **The `laravel-project` stub turns on `casts()` parsing and six queue rules of larastan.** They need larastan 3.12. With `calebdw/phpstan-laravel` the names differ: see `references/package-setup.md` "Queue rules".
+- **`type_perfect.narrow_param` is no longer canonical.** The audit does not ask for it.
+- **New for apps, optional:** ways to make CI cheaper and faster. See `references/ci-costs.md`.
+
+---
+
 ## 1.30.x → 1.31.0 (PHPStan preset, richter)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` and `upgrade` on each repo.

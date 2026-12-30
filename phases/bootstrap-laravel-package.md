@@ -51,7 +51,7 @@ The two variants differ in `composer.json` (spatie has `spatie/laravel-package-t
 
 **Otherwise:** for each file under `$REPO_INIT_HOME/stubs/shared/`, copy to the same relative path in cwd. Substitute placeholders per `$REPO_INIT_HOME/references/placeholder-rules.md`. **Boost config:** the shared boost stub lives at `.config/boost.php` (canonical) — skip it if EITHER `.config/boost.php` OR a legacy root `boost.php` already exists; never create both (boost-core ≥ 0.17 errors on two configs). See `placeholder-rules.md` (Boost config location). When an existing config is kept, apply the upgrade step in `$REPO_INIT_HOME/references/remote-skills.md` to it.
 
-Special handling for `tests/`: copy `tests/Pest.php` only when `test-framework=pest`; skip when `phpunit`. With PHPUnit, also add `'testing' => ['backend_framework' => 'phpunit']` to `withConventions()` in `.config/boost.php`, because the synced skills assume Pest.
+Special handling for `tests/`: copy `tests/Pest.php` only when `test-framework=pest`; skip when `phpunit`.
 
 ### 4. Copy category stubs
 
@@ -72,6 +72,7 @@ Special handling for `tests/`: copy `tests/Pest.php` only when `test-framework=p
 - (pest) `composer.json` `require-dev` contains NO `phpunit/phpunit` (Pest pulls it transitively at the right version; explicit entry can pin a conflicting version)
 - (phpunit) `tests/**/*.php` contain NO pest syntax: `grep -rE '^(test|it)\(|^expect\(' tests/` returns no hits; (pest) inverse check optional
 - (pest) `composer.json` `config.allow-plugins."pestphp/pest-plugin"` is `true`
+- (phpunit) `.config/boost.php` sets `backend_framework` to `phpunit`
 - (pest, or `laravel=^13.0`) `.github/workflows/run-tests.yml` has no `laravel: '12.*'` cells
 
 **If precondition met:** skip — variant already composed.
@@ -96,6 +97,8 @@ Special handling for `tests/`: copy `tests/Pest.php` only when `test-framework=p
 
 - Pest: keep `tests/Pest.php` (copied from shared in step 3).
 - PHPUnit: delete `tests/Pest.php` (if present); rely on `phpunit.xml` (also from shared).
+
+**(e) `.config/boost.php`** — PHPUnit only, also when it is the stub's default: add `'testing' => ['backend_framework' => 'phpunit']` to `withConventions()`. The synced skills assume Pest.
 
 Pick exactly one of these per the user's choice; never both.
 
