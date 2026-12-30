@@ -92,6 +92,7 @@ sandermuller/repo-init/
 │   ├── gitattributes-managed-block.md            # Contract with package-boost's block
 │   ├── upgrade-merge-modes.md                    # Per-file merge mode (§9) — replace/managed-block/append-only/merge-keys/notify-only
 │   ├── dependabot.md                             # Cooldown, ecosystems, repository settings for security updates
+│   ├── ci-costs.md                               # Optional: cheaper and faster CI for a laravel-project
 │   ├── composer-failure-modes.md                 # Common composer install/require failures + resolution playbook
 │   └── placeholder-rules.md                      # StudlyCase derivation + edge cases for §2 placeholders
 └── stubs/
@@ -828,6 +829,7 @@ Brief summary of each reference file's purpose. Each is a flat markdown doc the 
 - `references/upgrade-merge-modes.md` — per-file merge mode declaration: `replace` / `managed-block` / `append-only` / `merge-keys` / `notify-only`. Audit + upgrade phases consult this so OUTDATED detection isn't a blunt whole-file diff (codex v3 #7).
 - `references/composer-failure-modes.md` — common composer-install / require failures (version conflict, package not found, conflicting deps, PHP-version-not-satisfied, transitive lock conflict) with the resolution playbook (re-prompt user for narrower constraints, fall back to per-package require, escalate to user). Cited from bootstrap step 8 and upgrade dep-application steps.
 - `references/dependabot.md` — the Dependabot setup: a 7-day cooldown for version updates, alerts and security updates that skip it, the `npm` entry, and the known gaps.
+- `references/ci-costs.md` — optional CI measures for a `laravel-project`: fewer jobs, concurrency, OPcache with BypassFinals, MySQL and Redis as background steps, shards.
 - `references/placeholder-rules.md` — exact StudlyCase derivation rule, edge cases (digits, mixed case, hyphenated multi-word), examples for every placeholder in §2.
 - `references/laravel-security-canon.md` — §5.8. The security configuration canon for `laravel-project`: the four session-cookie flags as literals, `same_site`, the cookie name, HSTS, the `SecurityHeaders` middleware, `ApplicationIntegrityTest`, and the supporting `app` / `hashing` / `auth` / `cors` values. Records the deviations found in the reference apps.
 

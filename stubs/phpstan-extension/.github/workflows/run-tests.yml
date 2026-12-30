@@ -23,8 +23,10 @@ on:
       - 'composer.lock'
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A push has its own group. One that changes only action versions runs a single test
+  # combination, so it must not cancel the full matrix of the push before it.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # An action update changes only `uses:` lines, so it does not need every matrix job. Any

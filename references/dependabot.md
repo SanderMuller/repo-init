@@ -50,7 +50,15 @@ Start from `stubs/shared/.github/dependabot.yml`. It covers Composer and GitHub 
       open-pull-requests-limit: 10
       cooldown:
         default-days: 7
+      groups:
+        npm-minor-and-patch:
+          update-types: ["minor", "patch"]
   ```
+
+  The group puts all minor and patch updates in one pull request, because each pull request
+  costs a CI run, and another one after the merge. A major update still gets its own. When
+  one package in the group breaks the build, take that one out by hand. Offer the group to a
+  repo whose `npm` entry has none.
 
 - **`registries`** for every other package source in `composer.json` or `package.json`, for
   example Laravel Nova or Flux. Dependabot blocks each host that is not declared, so
@@ -81,7 +89,7 @@ Start from `stubs/shared/.github/dependabot.yml`. It covers Composer and GitHub 
   needs no entry: give the repo read access in the settings of that package.
 - **No `groups` for Composer.** In a group, a direct dependency can skip the cooldown
   ([dependabot-core#16891](https://github.com/dependabot/dependabot-core/issues/16891)).
-  Groups for GitHub Actions are fine.
+  Groups for npm and GitHub Actions are fine.
 - **An `ignore` rule with `versions`, or without `update-types`, also stops security
   updates.** A rule with only `update-types` does not. Give each one a comment with the
   reason, and check it at every audit.
