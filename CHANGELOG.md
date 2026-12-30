@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.33.0](https://github.com/sandermuller/repo-init/compare/1.32.0...1.33.0) - 2026-12-30
+
+### Added
+
+- Added a check of how a repo uses the `sandermuller/*` and `hihaho/*` packages it has (#37). See the [package setup reference](https://github.com/SanderMuller/repo-init/blob/main/references/package-setup.md).
+- Added a check for apps that miss the Blade `@php` rule (#38).
+- Added a [CI cost guide](https://github.com/SanderMuller/repo-init/blob/main/references/ci-costs.md) with optional measures for Laravel apps (#39).
+- Added an audit finding for workflows that run twice per pull request (#33).
+- Added upgrade steps for this release to [UPGRADING.md](https://github.com/SanderMuller/repo-init/blob/main/UPGRADING.md#132x--1330-package-setup-check-fewer-ci-runs).
+
+### Changed
+
+- Raised the `sandermuller/laravel-fluent-validation` floor to `^1.60.0` for `laravel-project` (#37). Before 1.60.0, a crafted key can skip a wildcard rule such as `items.*.price`. There is no advisory, so Dependabot does not report it.
+- Changed the stub workflows to run once per pull request; a push now runs them only on `main` (#33).
+- Changed the package test workflow to run one combination when only action versions change (#34).
+  When branch protection requires jobs of the matrix, change the required checks first: an action update does not report those names, so the pull request cannot merge.
+- Changed the `laravel-project` PHPStan stub to read `casts()` methods and check queue jobs (#37). This needs larastan 3.12 or later. With `calebdw/phpstan-laravel` the parameters have [other names](https://github.com/SanderMuller/repo-init/blob/main/references/package-setup.md#queue-rules).
+- Changed the `npm` entry for Dependabot to group minor and patch updates (#39).
+- Removed `type_perfect.narrow_param` from the PHPStan config and the audit (#37).
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.32.0...1.33.0>
+
 ## [1.32.0](https://github.com/sandermuller/repo-init/compare/1.31.1...1.32.0) - 2026-12-23
 
 ### Added
