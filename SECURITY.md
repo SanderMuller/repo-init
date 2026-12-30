@@ -16,11 +16,12 @@ You'll get an acknowledgement within 72 hours. Coordinated disclosure timeline i
 
 ## What's in scope
 
-`sandermuller/repo-init` ships **only markdown + stub files** — no PHP code, no executable scripts. The security surface is therefore:
+`sandermuller/repo-init` ships markdown, stub files and one PHP script, `checklists/package-setup.php`. The security surface is therefore:
 
 1. **Malicious phase / reference content** — if a phase or reference doc instructs the agent to do something destructive (e.g. silently overwrite `.env`, exfiltrate secrets), that's a security issue. Report it.
 2. **Stub composer.json files** — if a stub lists a typosquatted or malicious package as a dep that gets `composer require`d into target repos by the agent, that's a security issue.
-3. **Skill activation triggers** — if the `repo-init` skill activates on prompts the user didn't intend (e.g. on every "help" prompt), that's a usability bug, not a security issue. Open a regular issue.
+3. **The audit script** — `checklists/package-setup.php` only reads: tracked files, `composer.lock` and `vendor/`. If it writes a file, runs code of the target repo, opens an environment file or contacts a server, that's a security issue.
+4. **Skill activation triggers** — if the `repo-init` skill activates on prompts the user didn't intend (e.g. on every "help" prompt), that's a usability bug, not a security issue. Open a regular issue.
 
 ## What's out of scope
 

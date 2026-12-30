@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/packagist/l/sandermuller/repo-init.svg?style=flat-square)](LICENSE)
 [![Laravel Boost](https://badge.laravel.cloud/boost-badge.svg?style=flat-square)](https://github.com/laravel/boost)
 
-AI playbook + stub library for bootstrapping the canonical Sander / hihaho dev setup. Pure markdown + stub files. **No PHP code in the package itself.** Install globally once, use everywhere — same UX as `composer global require laravel/installer`.
+AI playbook + stub library for bootstrapping the canonical Sander / hihaho dev setup. Markdown and stub files, plus one read-only PHP script for the audit. Install globally once, use everywhere — same UX as `composer global require laravel/installer`.
 
 ## What it does
 
@@ -108,14 +108,14 @@ rm -rf ~/.{claude,cursor,agents,amp,gemini,junie,kiro,opencode}/skills/{repo-ini
 
 ## Design
 
-See [`SPEC.md`](SPEC.md) for the full design (markdown-only + global-install model).
+See [`SPEC.md`](SPEC.md) for the full design.
 
 Highlights:
 
 - Single entry point — [`resources/boost/skills/repo-init/SKILL.md`](resources/boost/skills/repo-init/SKILL.md).
 - 23 self-contained phase playbooks under [`phases/`](phases/).
-- 23 reference docs under [`references/`](references/) (incl. machine-readable [`per-category-deps.yml`](references/per-category-deps.yml) and the [Laravel security canon](references/laravel-security-canon.md)).
-- 5 checklists under [`checklists/`](checklists/).
+- 25 reference files under [`references/`](references/) (incl. machine-readable [`per-category-deps.yml`](references/per-category-deps.yml) and the [Laravel security canon](references/laravel-security-canon.md)).
+- 5 checklists under [`checklists/`](checklists/), and [`package-setup.php`](checklists/package-setup.php), the audit script.
 - 15 stub trees under [`stubs/`](stubs/) — `shared/` + 2 test-framework variants + the opt-in `laravel-local-sentry` and `laravel-richter-ci` + 10 categories (composer-plugin, filament-plugin, laravel-package, laravel-package-spatie, laravel-project, nova-tool, php-package, phpstan-extension, rector-extension, skill-bundle).
 
 ## Dependencies
