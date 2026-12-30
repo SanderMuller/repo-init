@@ -264,6 +264,7 @@ Next:
 - After the push, turn on Dependabot alerts and security updates (`references/dependabot.md` "Repository settings"). Then check that its first jobs succeed ("Check that it works"). Without this, a security fix does not arrive on time.
 - Run `composer qa` to confirm baseline passes.
 - Optional: add the richter report workflow for pull requests (`references/laravel-richter.md` "CI workflow").
+- Optional: make CI cheaper and faster (`references/ci-costs.md`), for example with MySQL and Redis as background steps.
 - Run `composer phpstan` before `composer rector` after a change: PHPStan writes the named-argument manifest that Rector reads. Commit `.config/named-arguments-manifest.json`.
 
 Want to run an audit next (`phases/audit-laravel-project.md`), or are you done with repo-init for now?
