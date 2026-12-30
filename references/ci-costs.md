@@ -137,6 +137,7 @@ steps:
   [image list](https://github.com/actions/runner-images), and pin `runs-on` to the image
   with the version that production runs. When none has it, keep the service container.
 - Use the Redis version that production runs.
+- `actionlint` 1.7.12 does not know `background` and `wait` yet, and reports them as errors.
 - The two `SET GLOBAL` options drop crash safety for speed. Use them only for a database
   that the job throws away.
 
@@ -149,6 +150,7 @@ nobody waits, and each extra shard pays for the setup again.
 jobs:
   test-shards:
     name: tests shard ${{ matrix.shard }}/${{ strategy.job-total }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
