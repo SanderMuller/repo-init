@@ -64,7 +64,7 @@ A step without a status function in its `if:` runs only when every step before i
 So when Rector fails on the default branch right after a package or config change, no cache
 exists for the new key. Every pull request then checks all files again, until a run passes.
 
-Save the cache after a failure too. The `rector-check.yml` stub does this:
+Save the cache after a failure too:
 
 ```yaml
 - name: Save Rector cache
@@ -79,6 +79,10 @@ Save the cache after a failure too. The `rector-check.yml` stub does this:
 
 - This does not hide the failure. In a dry run, Rector caches only the files that it
   finished without a finding or an error, so the next run reports the others again.
+- **When the job also fails on a `[WARNING]` of Rector, do not save after one.** Rector
+  prints some warnings, such as the one about a `vendor` folder in the paths, only while it
+  checks the files again. With a cache, the next run passes. The `rector-check.yml` stub
+  sets a step output for this.
 - A combined `actions/cache` step saves only when the job passes. Split it into
   `actions/cache/restore` and `actions/cache/save`.
 - When Pint shares the cache entry, give its step an `id` too, and add

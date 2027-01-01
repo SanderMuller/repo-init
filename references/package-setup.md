@@ -180,7 +180,7 @@ after each change.
 | `RECTOR6` | Remove the skips. Below Rector 2.9.8 the preset skips `EloquentQueryToModelStaticMethodRector` itself; from 2.9.8 that rule no longer needs a skip | A comment gives a reason for the skip |
 | `RECTOR7` | Remove the `withPaths()` call, or add the folders | A comment gives a reason |
 | `RECTOR8` | Remove the `withConfiguredRule()` call of that rule | |
-| `RECTOR9` | Save the cache after a failed run too: see `ci-costs.md` "Rector cache after a failed run" | `rector.php` calls `reportUnusedSkips()`: Rector leaves that report out of a run with a cache |
+| `RECTOR9` | Save the cache after a failed run too: see `ci-costs.md` "Rector cache after a failed run" | |
 
 ### Runtime packages
 

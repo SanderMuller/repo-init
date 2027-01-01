@@ -270,7 +270,11 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: vendor
-          key: vendor-${{ hashFiles('composer.lock') }}
+          key: vendor-${{ hashFiles('composer.lock', 'rector.php') }}
+      - uses: actions/cache@v6
+        with:
+          path: vendor
+          key: rector-vendor-${{ hashFiles('composer.lock') }}
 YML
 printf '/node_modules/\n' > .gitignore
 mkdir -p rector
