@@ -75,7 +75,7 @@ expect() {
     done
 }
 
-IDS=(BOOST2 BOOST3 BOOST5 BOOST15 PIPE1 PIPE2 PIPE3 RICHTER2 RICHTER5 RICHTER12 RICHTER13 FLUENT1 FLUENT5 STAN1 STAN2 STAN3 STAN4 STAN5 STAN9 STAN10 STAN15 RECTOR1 RECTOR2 RECTOR5 RECTOR6 RECTOR7 RECTOR8 BLADE1 BLADE2 BLADE3)
+IDS=(BOOST2 BOOST3 BOOST5 BOOST15 PIPE1 PIPE2 PIPE3 RICHTER2 RICHTER5 RICHTER12 RICHTER13 FLUENT1 FLUENT5 STAN1 STAN2 STAN3 STAN4 STAN5 STAN9 STAN10 STAN15 RECTOR1 RECTOR2 RECTOR5 RECTOR6 RECTOR7 RECTOR8 RECTOR9 BLADE1 BLADE2 BLADE3)
 
 echo "[check-package-setup] each planted problem is reported..."
 new_repo bad 1.55.0
@@ -124,9 +124,13 @@ jobs:
       - with:
           key: phpstan-${{ hashFiles('composer.lock') }}
       - run: vendor/bin/phpstan analyse
-      - with:
-          key: rector-cache-${{ hashFiles('rector.php') }}
       - run: vendor/bin/rector process --dry-run
+      - name: Save Rector cache
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/rector/
+          key: rector-cache-${{ hashFiles('rector.php') }}
 YML
 cat > rector.php <<'PHP'
 <?php
@@ -162,6 +166,10 @@ if ! grep -q 'RECTOR5 .* app/Gone, app/Lost/\*' "$WORK/bad.out"; then
     echo "FAIL: RECTOR5 must name the lost folder and the pattern in a lost folder"
     EXIT_CODE=1
 fi
+
+# A combined cache step saves only after success, whatever its own condition says.
+perl -pi -e 's/cache\/save\@/cache\@/; s/if: github\.ref.*/if: always()/' .github/workflows/qa.yml
+expect bad present RECTOR9
 
 echo "[check-package-setup] a clean repo gets none of them..."
 new_repo good 1.61.1
@@ -249,6 +257,20 @@ jobs:
       - with:
           key: phpstan-${{ hashFiles('composer.lock', 'app/**/*.php') }}
       - run: vendor/bin/phpstan analyse
+      - uses: actions/cache/restore@v6
+        with:
+          path: .cache/rector/
+          key: rector-${{ hashFiles('composer.lock') }}-${{ github.sha }}
+      - run: vendor/bin/rector process --dry-run
+      - if: always() && github.ref == 'refs/heads/develop'
+        uses: "actions/cache/save@v6"
+        with:
+          path: .cache/rector/
+          key: rector-${{ hashFiles('composer.lock') }}-${{ github.sha }}
+      - uses: actions/cache@v6
+        with:
+          path: vendor
+          key: vendor-${{ hashFiles('composer.lock') }}
 YML
 printf '/node_modules/\n' > .gitignore
 mkdir -p rector
@@ -259,7 +281,7 @@ return Preset::app()
     ->withPaths(['app', 'config/', './database', 'routes', 'tests'])
     ->withSkip([__DIR__ . '/node_modules', __DIR__ . '/app/**/Generated/*']);
 PHP
-expect odd absent BOOST3 BOOST14 PIPE1 RICHTER2 FLUENT1 FLUENT5 STAN9 STAN10 RECTOR5 RECTOR7 QUEUE2 QUEUE8 JSON1 GEN2
+expect odd absent BOOST3 BOOST14 PIPE1 RICHTER2 FLUENT1 FLUENT5 STAN9 STAN10 RECTOR5 RECTOR7 RECTOR9 QUEUE2 QUEUE8 JSON1 GEN2
 perl -pi -e 's/\[\x27app\x27.*tests\x27\]/[__DIR__]/' rector.php
 expect odd absent RECTOR7
 

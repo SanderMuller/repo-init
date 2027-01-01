@@ -73,6 +73,7 @@ jobs:
       # Rector exits 0 on a clean dry run even when it prints a warning, for example
       # about a skipped rule that no set registers. The grep fails the job on a warning.
       - name: Run Rector (dry-run)
+        id: rector
         run: |
           set -o pipefail
           vendor/bin/rector process --dry-run 2>&1 | tee "$RUNNER_TEMP/rector.txt"
@@ -81,8 +82,15 @@ jobs:
             exit 1
           fi
 
+      # Also after a failed run: Rector caches only files that it finished without a
+      # finding, so the next run still reports the failure. Without this, a failure on
+      # main after a package or config change leaves every pull request without a cache.
       - name: Save Rector cache
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.rector_cache.outputs.cache-hit != 'true'
+        if: >-
+          ${{ ! cancelled()
+          && github.event_name == 'push' && github.ref == 'refs/heads/main'
+          && steps.rector.outcome != 'skipped'
+          && steps.rector_cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |

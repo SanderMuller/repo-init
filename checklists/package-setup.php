@@ -628,6 +628,16 @@ if (is_file('rector.php')) {
     }
 
     foreach ($grep('rector', '.github/workflows') as $workflow) {
+        // Without a status function in its condition, a step runs only after success. The save of a combined actions/cache step always does.
+        foreach (preg_split('/^\s*- (?=[\w-]+:)/m', $code($workflow)) ?: [] as $step) {
+            if (preg_match('/uses:\s*[\'"]?actions\/cache(\/save)?@/', $step, $match) === 1 && preg_match('/^\s+key:.*rector|\.cache\/rector/mi', $step) === 1
+                && (! isset($match[1]) || preg_match('/\b(cancelled|always|failure)\(\)/', $step) !== 1)) {
+                $report('RECTOR9', 'FIX', 'LOW', "{$workflow}: a failed run does not save the Rector cache, so after a package or config change every run is slow until one passes.");
+
+                break;
+            }
+        }
+
         preg_match_all('/^\s+key:.*rector.*$/mi', (string) file_get_contents($workflow), $keys);
 
         if ($keys[0] === []) {

@@ -15,6 +15,7 @@ public repository pays nothing on the standard runners, so there only the speed 
 |---|---|
 | [Fewer jobs](#fewer-jobs) | every private app |
 | [Concurrency](#concurrency) | every app that cancels runs |
+| [Rector cache after a failed run](#rector-cache-after-a-failed-run) | every app that caches Rector in CI |
 | [OPcache with BypassFinals](#opcache-with-bypassfinals) | apps with `dg/bypass-finals` 1.11.1 or later |
 | [MySQL and Redis in the background](#mysql-and-redis-in-the-background) | apps whose tests need MySQL or Redis |
 | [Shards](#shards) | suites that take more than about 10 minutes on one runner |
@@ -56,6 +57,32 @@ concurrency:
 
 The `run-tests.yml` stubs of the packages do this, because a push that changes only action
 versions runs one test combination.
+
+## Rector cache after a failed run
+
+A step without a status function in its `if:` runs only when every step before it passed.
+So when Rector fails on the default branch right after a package or config change, no cache
+exists for the new key. Every pull request then checks all files again, until a run passes.
+
+Save the cache after a failure too. The `rector-check.yml` stub does this:
+
+```yaml
+- name: Save Rector cache
+  if: >-
+    ${{ ! cancelled()
+    && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    && steps.rector.outcome != 'skipped'
+    && steps.rector_cache.outputs.cache-hit != 'true' }}
+```
+
+`rector` is the `id` of the step that runs Rector, and `rector_cache` of the restore step.
+
+- This does not hide the failure. In a dry run, Rector caches only the files that it
+  finished without a finding or an error, so the next run reports the others again.
+- A combined `actions/cache` step saves only when the job passes. Split it into
+  `actions/cache/restore` and `actions/cache/save`.
+- When Pint shares the cache entry, give its step an `id` too, and add
+  `steps.pint.outcome == 'success'`. With `--bail`, a failed Pint run is not complete.
 
 ## OPcache with BypassFinals
 
