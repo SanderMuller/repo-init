@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Pre-`1.0.0` releases (0.x.x — historical) introduced breaking changes in MINOR bumps; from 1.0.0 onward repo-init follows standard SemVer (breaking changes ship as MAJOR only). The pre-1.0 entries below remain for reference.
 
+## [1.34.0](https://github.com/sandermuller/repo-init/compare/1.33.0...1.34.0) - 2027-01-02
+
+### Added
+
+- Added the audit finding `RECTOR9` for workflows that save the Rector cache only after a successful run (#40).
+- Added a section about this to the [CI cost guide](https://github.com/SanderMuller/repo-init/blob/main/references/ci-costs.md#rector-cache-after-a-failed-run) (#40).
+
+### Changed
+
+- Changed the `rector-check.yml` stub to save the Rector cache after a failed run, except after a Rector warning (#40).
+
+**Full changelog:** <https://github.com/SanderMuller/repo-init/compare/1.33.0...1.34.0>
+
 ## [1.33.0](https://github.com/sandermuller/repo-init/compare/1.32.0...1.33.0) - 2026-12-30
 
 ### Added
