@@ -20,6 +20,15 @@ The `post-update-cmd` hook re-syncs the skill into `~/.claude/skills/sandermulle
 
 ---
 
+## 1.33.x → 1.34.0 (Rector cache after a failed run)
+
+Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` and `upgrade` on each repo.
+
+- **`rector-check.yml` saves the Rector cache after a failed run on `main` too.** Before, a failure after a package or config change left every pull request without a cache until a run passed. The workflow is replace-mode, so the upgrade phase rewrites it. A run with a Rector warning still saves nothing, because the next run could then pass without showing that warning.
+- **Audit reports other workflows with the same gap as `RECTOR9`.** This includes a combined `actions/cache` step, which never saves after a failure. See `references/ci-costs.md` "Rector cache after a failed run" for the condition to use.
+
+---
+
 ## 1.32.x → 1.33.0 (package setup check, fewer CI runs)
 
 Additive for repo-init itself — `composer global update sandermuller/repo-init`. Re-run `audit` and `upgrade` on each repo.
